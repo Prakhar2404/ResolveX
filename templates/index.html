@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>ResolveX | Smart Complaint Management System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        /* =====================================================
+           RESOLVEX LANDING PAGE
+           ORANGE = DOMINANT
+           BLUE   = SECONDARY
+           BLACK  = MINIMAL
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family:
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #fff9f4 0%,
+                    #f5f8fc 100%
+                );
+
+            color: #151515;
+
+            overflow-x: hidden;
+        }
+
+
+        /* =====================================================
+           NAVBAR
+        ===================================================== */
+
+        .rx-navbar {
+            position: sticky;
+
+            top: 0;
+
+            z-index: 1000;
+
+            width: 100%;
+
+            background:
+                rgba(255, 255, 255, 0.94);
+
+            backdrop-filter: blur(14px);
+
+            border-bottom:
+                1px solid rgba(255,117,24,0.10);
+
+            box-shadow:
+                0 6px 25px rgba(20,40,70,0.06);
+        }
+
+
+        .rx-nav-inner {
+            width: min(1250px, 92%);
+
+            min-height: 78px;
+
+            margin: auto;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 25px;
+        }
+
+
+        .rx-logo {
+            text-decoration: none;
+
+            font-size: 31px;
+
+            font-weight: 900;
+
+            letter-spacing: -1.5px;
+
+            color: #ff7518;
+        }
+
+
+        .rx-logo span {
+            color: #123f78;
+        }
+
+
+        .rx-nav-links {
+            display: flex;
+
+            align-items: center;
+
+            gap: 7px;
+        }
+
+
+        .rx-nav-links a {
+            text-decoration: none;
+
+            color: #526174;
+
+            padding: 10px 14px;
+
+            border-radius: 9px;
+
+            font-size: 13px;
+
+            font-weight: 700;
+
+            transition: 0.25s ease;
+        }
+
+
+        .rx-nav-links a:hover {
+            color: #ff7518;
+
+            background: #fff3e9;
+        }
+
+
+        .rx-nav-portal {
+            background: #ff7518 !important;
+
+            color: white !important;
+
+            padding:
+                11px 18px !important;
+
+            box-shadow:
+                0 7px 18px
+                rgba(255,117,24,0.20);
+        }
+
+
+        .rx-nav-portal:hover {
+            background: #e85d04 !important;
+
+            transform:
+                translateY(-2px);
+        }
+
+
+        /* =====================================================
+           HERO
+        ===================================================== */
+
+        .rx-hero {
+            position: relative;
+
+            min-height: 680px;
+
+            width: min(1250px, 92%);
+
+            margin: auto;
+
+            display: grid;
+
+            grid-template-columns:
+                1.05fr 0.95fr;
+
+            align-items: center;
+
+            gap: 50px;
+
+            padding:
+                70px 0 80px;
+        }
+
+
+        .rx-hero::before {
+            content: "";
+
+            position: absolute;
+
+            width: 400px;
+
+            height: 400px;
+
+            background:
+                rgba(255,117,24,0.10);
+
+            border-radius: 50%;
+
+            left: -220px;
+
+            top: 80px;
+
+            z-index: -1;
+        }
+
+
+        .rx-hero-content {
+            position: relative;
+
+            z-index: 2;
+        }
+
+
+        .rx-eyebrow {
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            background: #fff0e3;
+
+            color: #e85d04;
+
+            padding:
+                8px 14px;
+
+            border-radius: 50px;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            letter-spacing: 0.8px;
+
+            margin-bottom: 20px;
+        }
+
+
+        .rx-eyebrow::before {
+            content: "";
+
+            width: 7px;
+
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: #ff7518;
+        }
+
+
+        .rx-hero h1 {
+            font-size:
+                clamp(45px, 6vw, 76px);
+
+            line-height: 0.98;
+
+            letter-spacing: -3px;
+
+            color: #123f78;
+
+            margin-bottom: 24px;
+
+            font-weight: 900;
+        }
+
+
+        .rx-hero h1 span {
+            color: #ff7518;
+        }
+
+
+        .rx-hero-description {
+            max-width: 650px;
+
+            color: #64748b;
+
+            font-size: 17px;
+
+            line-height: 1.75;
+
+            margin-bottom: 32px;
+        }
+
+
+        /* =====================================================
+           HERO BUTTONS
+        ===================================================== */
+
+        .rx-hero-actions {
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 13px;
+        }
+
+
+        .rx-btn {
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            text-decoration: none;
+
+            border: none;
+
+            cursor: pointer;
+
+            min-height: 51px;
+
+            padding:
+                0 21px;
+
+            border-radius: 11px;
+
+            font-size: 14px;
+
+            font-weight: 800;
+
+            font-family: inherit;
+
+            transition:
+                transform 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+
+        .rx-btn:hover {
+            transform:
+                translateY(-3px);
+        }
+
+
+        .rx-btn-primary {
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ff7518,
+                    #ff8a2a
+                );
+
+            box-shadow:
+                0 10px 24px
+                rgba(255,117,24,0.25);
+        }
+
+
+        .rx-btn-primary:hover {
+            box-shadow:
+                0 15px 30px
+                rgba(255,117,24,0.34);
+        }
+
+
+        .rx-btn-secondary {
+            color: #123f78;
+
+            background: white;
+
+            border:
+                1px solid #dce5ef;
+
+            box-shadow:
+                0 7px 18px
+                rgba(20,40,70,0.06);
+        }
+
+
+        .rx-btn-secondary:hover {
+            border-color:
+                #123f78;
+        }
+
+
+        /* =====================================================
+           HERO VISUAL
+        ===================================================== */
+
+        .rx-hero-visual {
+            position: relative;
+
+            min-height: 480px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+        }
+
+
+        .rx-orbit {
+            position: absolute;
+
+            width: 430px;
+
+            height: 430px;
+
+            border:
+                1px dashed
+                rgba(255,117,24,0.25);
+
+            border-radius: 50%;
+        }
+
+
+        .rx-orbit-two {
+            position: absolute;
+
+            width: 340px;
+
+            height: 340px;
+
+            border:
+                1px solid
+                rgba(18,63,120,0.10);
+
+            border-radius: 50%;
+        }
+
+
+        .rx-center-card {
+            position: relative;
+
+            z-index: 5;
+
+            width: 280px;
+
+            min-height: 280px;
+
+            border-radius: 35px;
+
+            padding: 35px 28px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #ff7518,
+                    #ff8a2a
+                );
+
+            color: white;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            justify-content: center;
+
+            text-align: center;
+
+            box-shadow:
+                0 25px 60px
+                rgba(255,117,24,0.30);
+        }
+
+
+        .rx-center-icon {
+            width: 72px;
+
+            height: 72px;
+
+            border-radius: 22px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background:
+                rgba(255,255,255,0.18);
+
+            border:
+                1px solid
+                rgba(255,255,255,0.30);
+
+            font-size: 33px;
+
+            font-weight: 900;
+
+            margin-bottom: 18px;
+        }
+
+
+        .rx-center-card h2 {
+            font-size: 27px;
+
+            margin-bottom: 9px;
+        }
+
+
+        .rx-center-card p {
+            font-size: 13px;
+
+            line-height: 1.6;
+
+            color:
+                rgba(255,255,255,0.88);
+        }
+
+
+        /* =====================================================
+           FLOATING CARDS
+        ===================================================== */
+
+        .rx-floating {
+            position: absolute;
+
+            z-index: 10;
+
+            background: white;
+
+            border-radius: 15px;
+
+            padding: 13px 16px;
+
+            box-shadow:
+                0 15px 35px
+                rgba(20,40,70,0.12);
+
+            border:
+                1px solid #edf0f4;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+        }
+
+
+        .rx-floating-icon {
+            width: 37px;
+
+            height: 37px;
+
+            border-radius: 10px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-weight: 900;
+        }
+
+
+        .rx-floating strong {
+            display: block;
+
+            color: #123f78;
+
+            font-size: 12px;
+        }
+
+
+        .rx-floating small {
+            color: #94a3b8;
+
+            font-size: 10px;
+        }
+
+
+        .float-one {
+            left: 0;
+
+            top: 80px;
+        }
+
+
+        .float-one .rx-floating-icon {
+            background: #fff0e3;
+
+            color: #ff7518;
+        }
+
+
+        .float-two {
+            right: -5px;
+
+            top: 140px;
+        }
+
+
+        .float-two .rx-floating-icon {
+            background: #edf4ff;
+
+            color: #123f78;
+        }
+
+
+        .float-three {
+            right: 20px;
+
+            bottom: 65px;
+        }
+
+
+        .float-three .rx-floating-icon {
+            background: #eaf8f0;
+
+            color: #18834e;
+        }
+
+
+        /* =====================================================
+           FLOW SECTION
+        ===================================================== */
+
+        .rx-section {
+            width: min(1250px, 92%);
+
+            margin:
+                0 auto 90px;
+        }
+
+
+        .rx-section-heading {
+            text-align: center;
+
+            margin-bottom: 38px;
+        }
+
+
+        .rx-section-heading .rx-eyebrow {
+            margin-bottom: 12px;
+        }
+
+
+        .rx-section-heading h2 {
+            color: #123f78;
+
+            font-size:
+                clamp(29px, 4vw, 43px);
+
+            letter-spacing: -1px;
+
+            margin-bottom: 10px;
+        }
+
+
+        .rx-section-heading p {
+            color: #64748b;
+
+            max-width: 650px;
+
+            margin: auto;
+
+            line-height: 1.7;
+        }
+
+
+        /* =====================================================
+           FLOW CARDS
+        ===================================================== */
+
+        .rx-flow {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 17px;
+        }
+
+
+        .rx-flow-card {
+            background: white;
+
+            border-radius: 21px;
+
+            padding: 28px 22px;
+
+            border:
+                1px solid #edf0f4;
+
+            box-shadow:
+                0 12px 35px
+                rgba(20,40,70,0.07);
+
+            position: relative;
+
+            transition: 0.25s ease;
+        }
+
+
+        .rx-flow-card:hover {
+            transform:
+                translateY(-6px);
+
+            border-color:
+                rgba(255,117,24,0.25);
+
+            box-shadow:
+                0 20px 45px
+                rgba(20,40,70,0.11);
+        }
+
+
+        .rx-step {
+            position: absolute;
+
+            top: 17px;
+
+            right: 18px;
+
+            font-size: 11px;
+
+            color: #c1cad5;
+
+            font-weight: 900;
+        }
+
+
+        .rx-flow-icon {
+            width: 55px;
+
+            height: 55px;
+
+            border-radius: 16px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #fff0e3;
+
+            color: #ff7518;
+
+            font-size: 22px;
+
+            font-weight: 900;
+
+            margin-bottom: 20px;
+        }
+
+
+        .rx-flow-card:nth-child(even)
+        .rx-flow-icon {
+            background: #edf4ff;
+
+            color: #123f78;
+        }
+
+
+        .rx-flow-card h3 {
+            color: #123f78;
+
+            font-size: 18px;
+
+            margin-bottom: 9px;
+        }
+
+
+        .rx-flow-card p {
+            color: #64748b;
+
+            font-size: 13px;
+
+            line-height: 1.7;
+        }
+
+
+        /* =====================================================
+           PORTALS
+        ===================================================== */
+
+        .rx-portals-section {
+            width: min(1250px, 92%);
+
+            margin:
+                0 auto 90px;
+        }
+
+
+        .rx-portals {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 17px;
+        }
+
+
+        .rx-portal {
+            text-decoration: none;
+
+            background: white;
+
+            border-radius: 20px;
+
+            padding: 25px;
+
+            border:
+                1px solid #e8edf3;
+
+            box-shadow:
+                0 10px 30px
+                rgba(20,40,70,0.06);
+
+            transition: 0.25s ease;
+        }
+
+
+        .rx-portal:hover {
+            transform:
+                translateY(-5px);
+
+            border-color:
+                #ff7518;
+
+            box-shadow:
+                0 17px 38px
+                rgba(255,117,24,0.13);
+        }
+
+
+        .rx-portal-icon {
+            width: 48px;
+
+            height: 48px;
+
+            border-radius: 14px;
+
+            background: #fff0e3;
+
+            color: #ff7518;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-weight: 900;
+
+            margin-bottom: 16px;
+        }
+
+
+        .rx-portal:nth-child(even)
+        .rx-portal-icon {
+            background: #edf4ff;
+
+            color: #123f78;
+        }
+
+
+        .rx-portal h3 {
+            color: #123f78;
+
+            margin-bottom: 6px;
+
+            font-size: 17px;
+        }
+
+
+        .rx-portal p {
+            color: #718096;
+
+            font-size: 12px;
+
+            line-height: 1.6;
+        }
+
+
+        /* =====================================================
+           FEATURES
+        ===================================================== */
+
+        .rx-feature-section {
+            width: min(1250px, 92%);
+
+            margin:
+                0 auto 90px;
+        }
+
+
+        .rx-feature-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 18px;
+        }
+
+
+        .rx-feature {
+            background: white;
+
+            border-radius: 20px;
+
+            padding: 28px;
+
+            border:
+                1px solid #edf0f4;
+
+            box-shadow:
+                0 10px 30px
+                rgba(20,40,70,0.06);
+        }
+
+
+        .rx-feature-top {
+            display: flex;
+
+            align-items: center;
+
+            gap: 13px;
+
+            margin-bottom: 15px;
+        }
+
+
+        .rx-feature-icon {
+            width: 44px;
+
+            height: 44px;
+
+            border-radius: 12px;
+
+            background: #fff0e3;
+
+            color: #ff7518;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-weight: 900;
+        }
+
+
+        .rx-feature h3 {
+            color: #123f78;
+
+            font-size: 16px;
+        }
+
+
+        .rx-feature p {
+            color: #64748b;
+
+            font-size: 13px;
+
+            line-height: 1.7;
+        }
+
+
+        /* =====================================================
+           CTA
+        ===================================================== */
+
+        .rx-cta {
+            width: min(1150px, 92%);
+
+            margin:
+                0 auto 80px;
+
+            padding:
+                45px 50px;
+
+            border-radius: 27px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ff7518,
+                    #ff8a2a
+                );
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 30px;
+
+            box-shadow:
+                0 22px 50px
+                rgba(255,117,24,0.23);
+        }
+
+
+        .rx-cta h2 {
+            font-size: 31px;
+
+            margin-bottom: 8px;
+        }
+
+
+        .rx-cta p {
+            color:
+                rgba(255,255,255,0.86);
+
+            line-height: 1.6;
+
+            font-size: 14px;
+        }
+
+
+        .rx-cta .rx-btn-secondary {
+            flex-shrink: 0;
+
+            border: none;
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        .rx-footer {
+            background: #123f78;
+
+            color: white;
+
+            padding:
+                38px 5% 25px;
+        }
+
+
+        .rx-footer-inner {
+            width: min(1250px, 100%);
+
+            margin: auto;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 20px;
+        }
+
+
+        .rx-footer-logo {
+            font-size: 25px;
+
+            font-weight: 900;
+        }
+
+
+        .rx-footer-logo span {
+            color: #ff7518;
+        }
+
+
+        .rx-footer p {
+            color:
+                rgba(255,255,255,0.65);
+
+            font-size: 12px;
+        }
+
+
+        .rx-footer-bottom {
+            width: min(1250px, 100%);
+
+            margin:
+                25px auto 0;
+
+            padding-top: 17px;
+
+            border-top:
+                1px solid
+                rgba(255,255,255,0.12);
+
+            text-align: center;
+
+            color:
+                rgba(255,255,255,0.55);
+
+            font-size: 11px;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 1000px) {
+
+            .rx-hero {
+                grid-template-columns: 1fr;
+
+                text-align: center;
+
+                padding-top: 55px;
+            }
+
+
+            .rx-hero-description {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+
+            .rx-hero-actions {
+                justify-content: center;
+            }
+
+
+            .rx-hero-visual {
+                min-height: 420px;
+            }
+
+
+            .rx-flow {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+
+            .rx-portals {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+
+            .rx-feature-grid {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+        }
+
+
+        @media (max-width: 700px) {
+
+            .rx-nav-inner {
+                min-height: 70px;
+            }
+
+
+            .rx-nav-links a:not(.rx-nav-portal) {
+                display: none;
+            }
+
+
+            .rx-hero {
+                min-height: auto;
+            }
+
+
+            .rx-hero h1 {
+                letter-spacing: -2px;
+            }
+
+
+            .rx-hero-visual {
+                transform:
+                    scale(0.85);
+
+                margin:
+                    -30px 0;
+            }
+
+
+            .rx-flow,
+            .rx-portals,
+            .rx-feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+
+            .rx-cta {
+                flex-direction: column;
+
+                align-items: flex-start;
+
+                padding:
+                    35px 28px;
+            }
+
+
+            .rx-footer-inner {
+                flex-direction: column;
+
+                align-items: flex-start;
+            }
+        }
+
+
+        @media (max-width: 500px) {
+
+            .rx-logo {
+                font-size: 27px;
+            }
+
+
+            .rx-hero {
+                width: 90%;
+
+                padding-top: 40px;
+            }
+
+
+            .rx-hero h1 {
+                font-size: 43px;
+            }
+
+
+            .rx-hero-description {
+                font-size: 15px;
+            }
+
+
+            .rx-hero-visual {
+                transform:
+                    scale(0.68);
+
+                margin:
+                    -90px 0;
+            }
+
+
+            .rx-floating {
+                display: none;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     NAVIGATION
+===================================================== -->
+
+<header class="rx-navbar">
+
+    <div class="rx-nav-inner">
+
+        <a
+            href="{{ url_for('home') }}"
+            class="rx-logo"
+        >
+            Resolve<span>X</span>
+        </a>
+
+
+        <nav class="rx-nav-links">
+
+            <a href="#how-it-works">
+                How It Works
+            </a>
+
+            <a href="#features">
+                Features
+            </a>
+
+            <a href="#portals">
+                Portals
+            </a>
+
+            <a
+                href="{{ url_for('student_login') }}"
+                class="rx-nav-portal"
+            >
+                Student Login
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     HERO
+===================================================== -->
+
+<main>
+
+<section class="rx-hero">
+
+
+    <div class="rx-hero-content">
+
+        <div class="rx-eyebrow">
+            SMART CAMPUS COMPLAINT MANAGEMENT
+        </div>
+
+
+        <h1>
+            Speak Up.
+            <br>
+            Get It <span>Resolved.</span>
+        </h1>
+
+
+        <p class="rx-hero-description">
+
+            ResolveX is a structured complaint management
+            platform that connects students with the right
+            authority, tracks every complaint, and creates
+            a transparent path from problem to resolution.
+
+        </p>
+
+
+        <div class="rx-hero-actions">
+
+            <a
+                href="{{ url_for('student_register') }}"
+                class="rx-btn rx-btn-primary"
+            >
+                Register as Student
+            </a>
+
+
+            <a
+                href="{{ url_for('student_login') }}"
+                class="rx-btn rx-btn-secondary"
+            >
+                Student Login
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         HERO VISUAL
+    ================================================= -->
+
+    <div class="rx-hero-visual">
+
+        <div class="rx-orbit"></div>
+
+        <div class="rx-orbit-two"></div>
+
+
+        <div class="rx-center-card">
+
+            <div class="rx-center-icon">
+                ✓
+            </div>
+
+            <h2>
+                ResolveX
+            </h2>
+
+            <p>
+                One platform for registering,
+                tracking and resolving campus
+                complaints.
+            </p>
+
+        </div>
+
+
+        <div class="rx-floating float-one">
+
+            <div class="rx-floating-icon">
+                !
+            </div>
+
+            <div>
+                <strong>
+                    Complaint Registered
+                </strong>
+
+                <small>
+                    Case successfully created
+                </small>
+            </div>
+
+        </div>
+
+
+        <div class="rx-floating float-two">
+
+            <div class="rx-floating-icon">
+                ↻
+            </div>
+
+            <div>
+                <strong>
+                    Under Review
+                </strong>
+
+                <small>
+                    HOD is reviewing the case
+                </small>
+            </div>
+
+        </div>
+
+
+        <div class="rx-floating float-three">
+
+            <div class="rx-floating-icon">
+                ✓
+            </div>
+
+            <div>
+                <strong>
+                    Resolution
+                </strong>
+
+                <small>
+                    Track the final outcome
+                </small>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     HOW IT WORKS
+===================================================== -->
+
+<section
+    class="rx-section"
+    id="how-it-works"
+>
+
+    <div class="rx-section-heading">
+
+        <div class="rx-eyebrow">
+            SIMPLE • STRUCTURED • TRANSPARENT
+        </div>
+
+        <h2>
+            How ResolveX Works
+        </h2>
+
+        <p>
+            The complaint moves through a defined workflow,
+            ensuring that every issue reaches the appropriate
+            authority.
+        </p>
+
+    </div>
+
+
+    <div class="rx-flow">
+
+
+        <div class="rx-flow-card">
+
+            <span class="rx-step">
+                01
+            </span>
+
+            <div class="rx-flow-icon">
+                +
+            </div>
+
+            <h3>
+                Register
+            </h3>
+
+            <p>
+                The student registers an issue with its
+                description and supporting evidence.
+            </p>
+
+        </div>
+
+
+        <div class="rx-flow-card">
+
+            <span class="rx-step">
+                02
+            </span>
+
+            <div class="rx-flow-icon">
+                →
+            </div>
+
+            <h3>
+                HOD Review
+            </h3>
+
+            <p>
+                The complaint reaches the concerned HOD
+                for investigation and action.
+            </p>
+
+        </div>
+
+
+        <div class="rx-flow-card">
+
+            <span class="rx-step">
+                03
+            </span>
+
+            <div class="rx-flow-icon">
+                ↑
+            </div>
+
+            <h3>
+                Escalation
+            </h3>
+
+            <p>
+                If necessary, an unresolved complaint can
+                be passed to the Director.
+            </p>
+
+        </div>
+
+
+        <div class="rx-flow-card">
+
+            <span class="rx-step">
+                04
+            </span>
+
+            <div class="rx-flow-icon">
+                ✓
+            </div>
+
+            <h3>
+                Resolution
+            </h3>
+
+            <p>
+                The student can track the final status and
+                response through their complaint history.
+            </p>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     PORTALS
+===================================================== -->
+
+<section
+    class="rx-portals-section"
+    id="portals"
+>
+
+    <div class="rx-section-heading">
+
+        <div class="rx-eyebrow">
+            SECURE ACCESS
+        </div>
+
+        <h2>
+            ResolveX Portals
+        </h2>
+
+        <p>
+            Each role has a dedicated workspace designed
+            for its responsibilities.
+        </p>
+
+    </div>
+
+
+    <div class="rx-portals">
+
+
+        <a
+            href="{{ url_for('student_login') }}"
+            class="rx-portal"
+        >
+
+            <div class="rx-portal-icon">
+                S
+            </div>
+
+            <h3>
+                Student
+            </h3>
+
+            <p>
+                Register complaints, update your profile
+                and track complaint history.
+            </p>
+
+        </a>
+
+
+        <a
+            href="{{ url_for('hod_login') }}"
+            class="rx-portal"
+        >
+
+            <div class="rx-portal-icon">
+                H
+            </div>
+
+            <h3>
+                HOD
+            </h3>
+
+            <p>
+                Review and manage complaints assigned
+                to your department.
+            </p>
+
+        </a>
+
+
+        <a
+            href="{{ url_for('director_login') }}"
+            class="rx-portal"
+        >
+
+            <div class="rx-portal-icon">
+                D
+            </div>
+
+            <h3>
+                Director
+            </h3>
+
+            <p>
+                Handle complaints escalated beyond the
+                HOD level.
+            </p>
+
+        </a>
+
+
+        <a
+            href="{{ url_for('admin_login') }}"
+            class="rx-portal"
+        >
+
+            <div class="rx-portal-icon">
+                A
+            </div>
+
+            <h3>
+                Admin
+            </h3>
+
+            <p>
+                Manage the overall complaint management
+                system.
+            </p>
+
+        </a>
+
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     FEATURES
+===================================================== -->
+
+<section
+    class="rx-feature-section"
+    id="features"
+>
+
+    <div class="rx-section-heading">
+
+        <div class="rx-eyebrow">
+            BUILT FOR RESOLUTION
+        </div>
+
+        <h2>
+            Everything in One Place
+        </h2>
+
+        <p>
+            ResolveX brings the complete complaint journey
+            into one organized system.
+        </p>
+
+    </div>
+
+
+    <div class="rx-feature-grid">
+
+
+        <div class="rx-feature">
+
+            <div class="rx-feature-top">
+
+                <div class="rx-feature-icon">
+                    +
+                </div>
+
+                <h3>
+                    Easy Complaint Registration
+                </h3>
+
+            </div>
+
+            <p>
+                Students can clearly describe their problem
+                and submit supporting evidence.
+            </p>
+
+        </div>
+
+
+        <div class="rx-feature">
+
+            <div class="rx-feature-top">
+
+                <div class="rx-feature-icon">
+                    ◉
+                </div>
+
+                <h3>
+                    Evidence Support
+                </h3>
+
+            </div>
+
+            <p>
+                Complaints can contain images and a short
+                video to help authorities understand the issue.
+            </p>
+
+        </div>
+
+
+        <div class="rx-feature">
+
+            <div class="rx-feature-top">
+
+                <div class="rx-feature-icon">
+                    ↻
+                </div>
+
+                <h3>
+                    Status Tracking
+                </h3>
+
+            </div>
+
+            <p>
+                Students can follow the progress of their
+                complaints from registration to resolution.
+            </p>
+
+        </div>
+
+
+        <div class="rx-feature">
+
+            <div class="rx-feature-top">
+
+                <div class="rx-feature-icon">
+                    !
+                </div>
+
+                <h3>
+                    Structured Escalation
+                </h3>
+
+            </div>
+
+            <p>
+                Unresolved cases can move from HOD to Director
+                through the defined workflow.
+            </p>
+
+        </div>
+
+
+        <div class="rx-feature">
+
+            <div class="rx-feature-top">
+
+                <div class="rx-feature-icon">
+                    ✓
+                </div>
+
+                <h3>
+                    Transparent Resolution
+                </h3>
+
+            </div>
+
+            <p>
+                Decisions and responses are associated with
+                the complaint so the student can follow its outcome.
+            </p>
+
+        </div>
+
+
+        <div class="rx-feature">
+
+            <div class="rx-feature-top">
+
+                <div class="rx-feature-icon">
+                    P
+                </div>
+
+                <h3>
+                    Student Profile
+                </h3>
+
+            </div>
+
+            <p>
+                Students can view and update their permitted
+                personal and academic information.
+            </p>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     CTA
+===================================================== -->
+
+<section class="rx-cta">
+
+    <div>
+
+        <h2>
+            Have an issue?
+        </h2>
+
+        <p>
+            Register your complaint and let ResolveX
+            guide it through the right resolution process.
+        </p>
+
+    </div>
+
+
+    <a
+        href="{{ url_for('student_register') }}"
+        class="rx-btn rx-btn-secondary"
+    >
+        Get Started
+    </a>
+
+</section>
+
+
+</main>
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer class="rx-footer">
+
+    <div class="rx-footer-inner">
+
+        <div>
+
+            <div class="rx-footer-logo">
+                Resolve<span>X</span>
+            </div>
+
+            <p>
+                Smart Complaint Management System
+            </p>
+
+        </div>
+
+        <p>
+            A structured path from complaint to resolution.
+        </p>
+
+    </div>
+
+
+    <div class="rx-footer-bottom">
+
+        © 2026 ResolveX.
+        All rights reserved.
+
+    </div>
+
+</footer>
+
+
+</body>
+</html>

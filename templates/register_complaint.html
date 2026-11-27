@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Register Complaint | ResolveX</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        /* =====================================================
+           RESOLVEX - REGISTER COMPLAINT
+           ORANGE = DOMINANT
+           BLUE   = SECONDARY
+           BLACK  = MINIMAL
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        body {
+            min-height: 100vh;
+
+            font-family:
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
+            background:
+                radial-gradient(
+                    circle at 5% 5%,
+                    rgba(255,117,24,0.12),
+                    transparent 28%
+                ),
+
+                radial-gradient(
+                    circle at 95% 90%,
+                    rgba(18,63,120,0.08),
+                    transparent 30%
+                ),
+
+                linear-gradient(
+                    135deg,
+                    #fff9f4,
+                    #f4f8fc
+                );
+
+            color: #151515;
+        }
+
+
+        /* =====================================================
+           NAVBAR
+        ===================================================== */
+
+        .complaint-navbar {
+            min-height: 78px;
+
+            width: 100%;
+
+            background:
+                rgba(255,255,255,0.96);
+
+            border-bottom:
+                1px solid
+                rgba(255,117,24,0.10);
+
+            box-shadow:
+                0 7px 25px
+                rgba(20,40,70,0.07);
+
+            display: flex;
+
+            align-items: center;
+        }
+
+
+        .navbar-inner {
+            width: min(1180px,92%);
+
+            margin: auto;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 20px;
+        }
+
+
+        .brand {
+            text-decoration: none;
+
+            font-size: 30px;
+
+            font-weight: 900;
+
+            letter-spacing: -1.5px;
+
+            color: #ff7518;
+        }
+
+
+        .brand span {
+            color: #123f78;
+        }
+
+
+        .nav-actions {
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+        }
+
+
+        .nav-link {
+            text-decoration: none;
+
+            color: #123f78;
+
+            padding:
+                10px 14px;
+
+            border-radius: 10px;
+
+            font-size: 12px;
+
+            font-weight: 750;
+
+            transition: 0.25s ease;
+        }
+
+
+        .nav-link:hover {
+            color: #ff7518;
+
+            background: #fff0e3;
+        }
+
+
+        .dashboard-link {
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ff7518,
+                    #ff8a2a
+                );
+
+            box-shadow:
+                0 7px 17px
+                rgba(255,117,24,0.20);
+        }
+
+
+        .dashboard-link:hover {
+            color: white;
+
+            transform:
+                translateY(-2px);
+        }
+
+
+        /* =====================================================
+           MAIN
+        ===================================================== */
+
+        .complaint-page {
+            width: min(1080px,92%);
+
+            margin:
+                42px auto 70px;
+        }
+
+
+        /* =====================================================
+           HEADING
+        ===================================================== */
+
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+
+        .heading-badge {
+            display: inline-flex;
+
+            padding:
+                8px 14px;
+
+            border-radius: 50px;
+
+            background: #fff0e3;
+
+            color: #e85d04;
+
+            font-size: 11px;
+
+            font-weight: 850;
+
+            letter-spacing: 1px;
+
+            margin-bottom: 12px;
+        }
+
+
+        .page-heading h1 {
+            color: #123f78;
+
+            font-size:
+                clamp(31px,4vw,45px);
+
+            letter-spacing: -1.5px;
+
+            margin-bottom: 7px;
+        }
+
+
+        .page-heading h1 span {
+            color: #ff7518;
+        }
+
+
+        .page-heading p {
+            color: #64748b;
+
+            font-size: 14px;
+
+            line-height: 1.7;
+
+            max-width: 700px;
+        }
+
+
+        /* =====================================================
+           MAIN FORM CARD
+        ===================================================== */
+
+        .complaint-card {
+            background: white;
+
+            border:
+                1px solid #edf0f4;
+
+            border-radius: 25px;
+
+            padding: 36px;
+
+            box-shadow:
+                0 18px 50px
+                rgba(20,40,70,0.08);
+        }
+
+
+        /* =====================================================
+           TOP INFO
+        ===================================================== */
+
+        .complaint-intro {
+            display: flex;
+
+            align-items: center;
+
+            gap: 15px;
+
+            padding:
+                17px 18px;
+
+            margin-bottom: 28px;
+
+            border-radius: 14px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #fff4ea,
+                    #fffaf6
+                );
+
+            border:
+                1px solid #ffe0c7;
+        }
+
+
+        .intro-icon {
+            width: 45px;
+
+            height: 45px;
+
+            flex-shrink: 0;
+
+            border-radius: 13px;
+
+            background: #ff7518;
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 20px;
+
+            font-weight: 900;
+        }
+
+
+        .complaint-intro h3 {
+            color: #123f78;
+
+            font-size: 14px;
+
+            margin-bottom: 3px;
+        }
+
+
+        .complaint-intro p {
+            color: #64748b;
+
+            font-size: 11px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =====================================================
+           SECTION HEADINGS
+        ===================================================== */
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+
+        .section-title {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            margin-bottom: 17px;
+
+            padding-bottom: 11px;
+
+            border-bottom:
+                1px solid #edf0f4;
+        }
+
+
+        .section-number {
+            width: 29px;
+
+            height: 29px;
+
+            border-radius: 9px;
+
+            background: #ff7518;
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 11px;
+
+            font-weight: 900;
+        }
+
+
+        .section-title h2 {
+            color: #123f78;
+
+            font-size: 17px;
+        }
+
+
+        /* =====================================================
+           FORM GRID
+        ===================================================== */
+
+        .form-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(2,1fr);
+
+            gap:
+                19px;
+        }
+
+
+        .form-group {
+            display: flex;
+
+            flex-direction: column;
+        }
+
+
+        .full-width {
+            grid-column:
+                1 / -1;
+        }
+
+
+        .form-group label {
+            color: #123f78;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            margin-bottom: 7px;
+        }
+
+
+        .required {
+            color: #ff7518;
+        }
+
+
+        .input-wrapper {
+            position: relative;
+        }
+
+
+        .input-icon {
+            position: absolute;
+
+            left: 14px;
+
+            top: 16px;
+
+            color: #ff7518;
+
+            font-size: 13px;
+
+            font-weight: 900;
+
+            pointer-events: none;
+        }
+
+
+        .form-control {
+            width: 100%;
+
+            border:
+                1.5px solid #e2e8f0;
+
+            border-radius: 11px;
+
+            padding:
+                12px 14px;
+
+            background: white;
+
+            color: #1e293b;
+
+            outline: none;
+
+            font-family: inherit;
+
+            font-size: 13px;
+
+            transition: 0.25s ease;
+        }
+
+
+        .input-wrapper .form-control {
+            padding-left: 40px;
+        }
+
+
+        .form-control:focus {
+            border-color:
+                #ff7518;
+
+            box-shadow:
+                0 0 0 4px
+                rgba(255,117,24,0.10);
+        }
+
+
+        textarea.form-control {
+            min-height: 170px;
+
+            resize: vertical;
+
+            line-height: 1.65;
+        }
+
+
+        .field-note {
+            color: #94a3b8;
+
+            font-size: 10px;
+
+            line-height: 1.5;
+
+            margin-top: 6px;
+        }
+
+
+        /* =====================================================
+           CATEGORY
+        ===================================================== */
+
+        .select-wrapper {
+            position: relative;
+        }
+
+
+        select.form-control {
+            appearance: none;
+
+            cursor: pointer;
+
+            padding-right: 40px;
+        }
+
+
+        .select-wrapper::after {
+            content: "⌄";
+
+            position: absolute;
+
+            right: 14px;
+
+            top: 50%;
+
+            transform:
+                translateY(-55%);
+
+            color: #123f78;
+
+            font-size: 15px;
+
+            pointer-events: none;
+        }
+
+
+        /* =====================================================
+           FILE UPLOAD AREA
+        ===================================================== */
+
+        .upload-grid {
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 18px;
+        }
+
+
+        .upload-box {
+            border:
+                1.5px dashed #d8e0e9;
+
+            border-radius: 16px;
+
+            padding: 23px;
+
+            background:
+                #fbfcfd;
+
+            transition:
+                border-color 0.25s ease,
+                background 0.25s ease;
+        }
+
+
+        .upload-box:hover {
+            border-color:
+                #ff7518;
+
+            background:
+                #fffaf6;
+        }
+
+
+        .upload-header {
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            margin-bottom: 13px;
+        }
+
+
+        .upload-icon {
+            width: 43px;
+
+            height: 43px;
+
+            border-radius: 12px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #fff0e3;
+
+            color: #ff7518;
+
+            font-size: 18px;
+
+            font-weight: 900;
+        }
+
+
+        .upload-box:nth-child(2)
+        .upload-icon {
+            background: #edf4ff;
+
+            color: #123f78;
+        }
+
+
+        .upload-header h3 {
+            color: #123f78;
+
+            font-size: 13px;
+
+            margin-bottom: 2px;
+        }
+
+
+        .upload-header p {
+            color: #94a3b8;
+
+            font-size: 10px;
+        }
+
+
+        .file-input {
+            width: 100%;
+
+            padding:
+                9px;
+
+            border:
+                1px solid #e2e8f0;
+
+            border-radius: 9px;
+
+            background: white;
+
+            font-family: inherit;
+
+            font-size: 11px;
+
+            color: #64748b;
+        }
+
+
+        .file-input::file-selector-button {
+            border: none;
+
+            background: #ff7518;
+
+            color: white;
+
+            padding:
+                7px 10px;
+
+            border-radius: 7px;
+
+            margin-right: 8px;
+
+            font-family: inherit;
+
+            font-size: 10px;
+
+            font-weight: 750;
+
+            cursor: pointer;
+        }
+
+
+        /* =====================================================
+           UPLOAD LIMIT
+        ===================================================== */
+
+        .upload-limit {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-top: 8px;
+
+            font-size: 10px;
+
+            color: #94a3b8;
+        }
+
+
+        .limit-highlight {
+            color: #ff7518;
+
+            font-weight: 800;
+        }
+
+
+        /* =====================================================
+           CHECKBOX
+        ===================================================== */
+
+        .confirmation-box {
+            display: flex;
+
+            align-items: flex-start;
+
+            gap: 10px;
+
+            padding:
+                15px 16px;
+
+            background:
+                #f6f8fb;
+
+            border:
+                1px solid #e5eaf0;
+
+            border-radius: 12px;
+
+            margin-top: 22px;
+        }
+
+
+        .confirmation-box input {
+            margin-top: 3px;
+
+            accent-color:
+                #ff7518;
+
+            width: 15px;
+
+            height: 15px;
+        }
+
+
+        .confirmation-box label {
+            color: #64748b;
+
+            font-size: 11px;
+
+            line-height: 1.6;
+
+            cursor: pointer;
+        }
+
+
+        .confirmation-box strong {
+            color: #123f78;
+        }
+
+
+        /* =====================================================
+           BUTTONS
+        ===================================================== */
+
+        .form-actions {
+            margin-top: 30px;
+
+            padding-top: 23px;
+
+            border-top:
+                1px solid #edf0f4;
+
+            display: flex;
+
+            justify-content: flex-end;
+
+            gap: 11px;
+        }
+
+
+        .btn {
+            min-height: 48px;
+
+            padding:
+                0 21px;
+
+            border-radius: 11px;
+
+            font-family: inherit;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            text-decoration: none;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            cursor: pointer;
+
+            transition: 0.25s ease;
+        }
+
+
+        .btn-cancel {
+            background: #f1f5f9;
+
+            color: #475569;
+
+            border:
+                1px solid #e2e8f0;
+        }
+
+
+        .btn-cancel:hover {
+            background: #e2e8f0;
+        }
+
+
+        .btn-submit {
+            border: none;
+
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ff7518,
+                    #ff8a2a
+                );
+
+            box-shadow:
+                0 9px 21px
+                rgba(255,117,24,0.23);
+        }
+
+
+        .btn-submit:hover {
+            transform:
+                translateY(-2px);
+
+            box-shadow:
+                0 13px 27px
+                rgba(255,117,24,0.31);
+        }
+
+
+        /* =====================================================
+           INFORMATION CARD
+        ===================================================== */
+
+        .workflow-note {
+            margin-top: 20px;
+
+            padding:
+                17px 19px;
+
+            border-radius: 13px;
+
+            background:
+                #edf4ff;
+
+            border:
+                1px solid #d7e6fa;
+        }
+
+
+        .workflow-note h3 {
+            color: #123f78;
+
+            font-size: 12px;
+
+            margin-bottom: 7px;
+        }
+
+
+        .workflow-note p {
+            color: #64748b;
+
+            font-size: 10px;
+
+            line-height: 1.65;
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        .complaint-footer {
+            text-align: center;
+
+            color: #94a3b8;
+
+            font-size: 11px;
+
+            padding:
+                0 20px 30px;
+        }
+
+
+        .complaint-footer strong {
+            color: #ff7518;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 750px) {
+
+            .complaint-page {
+                width: 90%;
+
+                margin-top: 28px;
+            }
+
+
+            .complaint-card {
+                padding: 24px 20px;
+            }
+
+
+            .form-grid,
+            .upload-grid {
+                grid-template-columns: 1fr;
+            }
+
+
+            .full-width {
+                grid-column: auto;
+            }
+
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+
+        @media (max-width: 520px) {
+
+            .navbar-inner {
+                width: 90%;
+            }
+
+
+            .brand {
+                font-size: 27px;
+            }
+
+
+            .nav-link:not(.dashboard-link) {
+                display: none;
+            }
+
+
+            .complaint-intro {
+                align-items: flex-start;
+            }
+
+
+            .page-heading h1 {
+                font-size: 31px;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+<header class="complaint-navbar">
+
+    <div class="navbar-inner">
+
+
+        <a
+            href="{{ url_for('student_dashboard') }}"
+            class="brand"
+        >
+            Resolve<span>X</span>
+        </a>
+
+
+        <div class="nav-actions">
+
+            <a
+                href="{{ url_for('student_dashboard') }}"
+                class="nav-link"
+            >
+                Dashboard
+            </a>
+
+
+            <a
+                href="{{ url_for('student_complaint_history') }}"
+                class="nav-link"
+            >
+                Complaint History
+            </a>
+
+
+            <a
+                href="{{ url_for('student_logout') }}"
+                class="nav-link"
+            >
+                Logout
+            </a>
+
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     MAIN PAGE
+===================================================== -->
+
+<main class="complaint-page">
+
+
+    <!-- PAGE HEADING -->
+
+    <div class="page-heading">
+
+        <div class="heading-badge">
+            STUDENT SERVICES
+        </div>
+
+
+        <h1>
+            Register a <span>Complaint</span>
+        </h1>
+
+
+        <p>
+            Tell us about the issue you are facing.
+            Provide accurate information and supporting
+            evidence so the concerned authority can take
+            appropriate action.
+        </p>
+
+    </div>
+
+
+    <!-- =================================================
+         COMPLAINT CARD
+    ================================================== -->
+
+    <section class="complaint-card">
+
+
+        <!-- INTRO -->
+
+        <div class="complaint-intro">
+
+            <div class="intro-icon">
+                !
+            </div>
+
+            <div>
+
+                <h3>
+                    Before submitting your complaint
+                </h3>
+
+                <p>
+                    Please provide clear and truthful information.
+                    Once submitted, your complaint will enter the
+                    ResolveX review workflow.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             FORM
+        ================================================= -->
+
+        <form
+            method="POST"
+            action="{{ url_for('register_complaint') }}"
+            enctype="multipart/form-data"
+            id="complaintForm"
+        >
+
+
+            <!-- =============================================
+                 SECTION 1
+            ============================================== -->
+
+            <div class="form-section">
+
+
+                <div class="section-title">
+
+                    <div class="section-number">
+                        01
+                    </div>
+
+                    <h2>
+                        Complaint Information
+                    </h2>
+
+                </div>
+
+
+                <div class="form-grid">
+
+
+                    <!-- CATEGORY -->
+
+                    <div class="form-group">
+
+                        <label for="category">
+                            Complaint Category
+                            <span class="required">*</span>
+                        </label>
+
+
+                        <div class="input-wrapper select-wrapper">
+
+                            <span class="input-icon">
+                                C
+                            </span>
+
+
+                            <select
+                                id="category"
+                                name="category"
+                                class="form-control"
+                                required
+                            >
+
+                                <option value="">
+                                    Select a category
+                                </option>
+
+                                <option value="Academic">
+                                    Academic
+                                </option>
+
+                                <option value="Infrastructure">
+                                    Infrastructure
+                                </option>
+
+                                <option value="Faculty">
+                                    Faculty / Teaching
+                                </option>
+
+                                <option value="Examination">
+                                    Examination
+                                </option>
+
+                                <option value="Hostel">
+                                    Hostel
+                                </option>
+
+                                <option value="Library">
+                                    Library
+                                </option>
+
+                                <option value="Fees">
+                                    Fees / Accounts
+                                </option>
+
+                                <option value="Transport">
+                                    Transport
+                                </option>
+
+                                <option value="IT">
+                                    IT / Technical
+                                </option>
+
+                                <option value="Other">
+                                    Other
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SUBJECT -->
+
+                    <div class="form-group">
+
+                        <label for="subject">
+                            Complaint Subject
+                            <span class="required">*</span>
+                        </label>
+
+
+                        <div class="input-wrapper">
+
+                            <span class="input-icon">
+                                T
+                            </span>
+
+
+                            <input
+                                type="text"
+                                id="subject"
+                                name="subject"
+                                class="form-control"
+                                placeholder="Briefly describe the issue"
+                                maxlength="150"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+
+                    <div class="form-group full-width">
+
+                        <label for="description">
+                            Detailed Description
+                            <span class="required">*</span>
+                        </label>
+
+
+                        <div class="input-wrapper">
+
+                            <span class="input-icon">
+                                ✎
+                            </span>
+
+
+                            <textarea
+                                id="description"
+                                name="description"
+                                class="form-control"
+                                placeholder="Explain what happened, where it happened, when it happened and any other information that may help us understand the issue..."
+                                maxlength="3000"
+                                required
+                            ></textarea>
+
+                        </div>
+
+
+                        <div class="field-note">
+                            Please provide as much relevant detail as possible.
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 SECTION 2 - EVIDENCE
+            ============================================== -->
+
+            <div class="form-section">
+
+
+                <div class="section-title">
+
+                    <div class="section-number">
+                        02
+                    </div>
+
+                    <h2>
+                        Supporting Evidence
+                    </h2>
+
+                </div>
+
+
+                <div class="upload-grid">
+
+
+                    <!-- IMAGES -->
+
+                    <div class="upload-box">
+
+
+                        <div class="upload-header">
+
+                            <div class="upload-icon">
+                                ▣
+                            </div>
+
+                            <div>
+
+                                <h3>
+                                    Issue Images
+                                </h3>
+
+                                <p>
+                                    Upload visual evidence
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <input
+                            type="file"
+                            id="images"
+                            name="images"
+                            class="file-input"
+                            accept="image/png,image/jpeg,image/jpg,image/webp"
+                            multiple
+                        >
+
+
+                        <div class="upload-limit">
+
+                            <span>
+                                PNG, JPG, JPEG, WEBP
+                            </span>
+
+                            <span class="limit-highlight">
+                                Max 5 images
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- VIDEO -->
+
+                    <div class="upload-box">
+
+
+                        <div class="upload-header">
+
+                            <div class="upload-icon">
+                                ▶
+                            </div>
+
+                            <div>
+
+                                <h3>
+                                    Issue Video
+                                </h3>
+
+                                <p>
+                                    Show the issue clearly
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <input
+                            type="file"
+                            id="video"
+                            name="video"
+                            class="file-input"
+                            accept="video/mp4,video/webm,video/quicktime"
+                        >
+
+
+                        <div class="upload-limit">
+
+                            <span>
+                                MP4, WEBM, MOV
+                            </span>
+
+                            <span class="limit-highlight">
+                                Max 30 seconds
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="field-note">
+                    Evidence is optional, but relevant images or video
+                    can help the concerned authority understand the issue.
+                </div>
+
+
+            </div>
+
+
+            <!-- =============================================
+                 SECTION 3 - CONFIRMATION
+            ============================================== -->
+
+            <div class="form-section">
+
+
+                <div class="section-title">
+
+                    <div class="section-number">
+                        03
+                    </div>
+
+                    <h2>
+                        Confirmation
+                    </h2>
+
+                </div>
+
+
+                <div class="confirmation-box">
+
+
+                    <input
+                        type="checkbox"
+                        id="confirmation"
+                        name="confirmation"
+                        required
+                    >
+
+
+                    <label for="confirmation">
+
+                        I confirm that the information provided
+                        in this complaint is accurate to the best
+                        of my knowledge. I understand that the
+                        complaint will be reviewed by the concerned
+                        authority and may be escalated according
+                        to the ResolveX complaint procedure.
+
+                    </label>
+
+
+                </div>
+
+
+            </div>
+
+
+            <!-- =============================================
+                 WORKFLOW INFORMATION
+            ============================================== -->
+
+            <div class="workflow-note">
+
+                <h3>
+                    What happens after submission?
+                </h3>
+
+                <p>
+                    Your complaint will be registered in the system
+                    and sent through the defined ResolveX workflow.
+                    The concerned HOD can review the complaint,
+                    take action, resolve it, or provide a reason
+                    if it cannot be resolved. If necessary, the
+                    complaint may be passed to the Director.
+                </p>
+
+            </div>
+
+
+            <!-- =============================================
+                 ACTIONS
+            ============================================== -->
+
+            <div class="form-actions">
+
+
+                <a
+                    href="{{ url_for('student_dashboard') }}"
+                    class="btn btn-cancel"
+                >
+                    Cancel
+                </a>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-submit"
+                >
+                    Submit Complaint
+                </button>
+
+
+            </div>
+
+
+        </form>
+
+
+    </section>
+
+</main>
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer class="complaint-footer">
+
+    <strong>ResolveX</strong>
+    &nbsp; • &nbsp;
+    Smart Complaint Management System
+
+</footer>
+
+
+<!-- =====================================================
+     JAVASCRIPT
+     CLIENT-SIDE VALIDATION
+===================================================== -->
+
+<script>
+
+    const complaintForm =
+        document.getElementById("complaintForm");
+
+
+    const imageInput =
+        document.getElementById("images");
+
+
+    const videoInput =
+        document.getElementById("video");
+
+
+    /* =====================================================
+       IMAGE LIMIT
+    ===================================================== */
+
+    imageInput.addEventListener("change", function () {
+
+        const files = this.files;
+
+        if (files.length > 5) {
+
+            alert(
+                "You can upload a maximum of 5 images."
+            );
+
+            this.value = "";
+
+            return;
+        }
+
+
+        for (const file of files) {
+
+            if (!file.type.startsWith("image/")) {
+
+                alert(
+                    "Please select image files only."
+                );
+
+                this.value = "";
+
+                return;
+            }
+
+        }
+
+    });
+
+
+    /* =====================================================
+       VIDEO VALIDATION
+       Maximum duration = 30 seconds
+    ===================================================== */
+
+    videoInput.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (!file) {
+            return;
+        }
+
+
+        if (!file.type.startsWith("video/")) {
+
+            alert(
+                "Please select a valid video file."
+            );
+
+            this.value = "";
+
+            return;
+        }
+
+
+        const video =
+            document.createElement("video");
+
+
+        video.preload = "metadata";
+
+
+        video.onloadedmetadata = function () {
+
+            window.URL.revokeObjectURL(
+                video.src
+            );
+
+
+            if (video.duration > 30) {
+
+                alert(
+                    "The video must be 30 seconds or shorter."
+                );
+
+                videoInput.value = "";
+
+            }
+
+        };
+
+
+        video.onerror = function () {
+
+            alert(
+                "Unable to read the selected video."
+            );
+
+            videoInput.value = "";
+
+        };
+
+
+        video.src =
+            URL.createObjectURL(file);
+
+    });
+
+
+    /* =====================================================
+       FORM SUBMISSION PROTECTION
+    ===================================================== */
+
+    complaintForm.addEventListener(
+        "submit",
+        function (event) {
+
+            const confirmation =
+                document.getElementById(
+                    "confirmation"
+                );
+
+
+            if (!confirmation.checked) {
+
+                event.preventDefault();
+
+                alert(
+                    "Please confirm that the information provided is accurate."
+                );
+
+                return;
+            }
+
+
+            const subject =
+                document.getElementById(
+                    "subject"
+                ).value.trim();
+
+
+            const description =
+                document.getElementById(
+                    "description"
+                ).value.trim();
+
+
+            if (subject.length < 5) {
+
+                event.preventDefault();
+
+                alert(
+                    "Please enter a meaningful complaint subject."
+                );
+
+                return;
+            }
+
+
+            if (description.length < 15) {
+
+                event.preventDefault();
+
+                alert(
+                    "Please provide more details about the complaint."
+                );
+
+                return;
+            }
+
+        }
+    );
+
+</script>
+
+
+</body>
+</html>

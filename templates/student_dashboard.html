@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | ResolveX</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        /* =====================================================
+           RESOLVEX STUDENT DASHBOARD
+           ORANGE = DOMINANT
+           BLUE   = SECONDARY
+           BLACK  = MINIMAL
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            min-height: 100vh;
+
+            font-family:
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
+            color: #151515;
+
+            background:
+
+                radial-gradient(
+                    circle at 5% 5%,
+                    rgba(255,117,24,0.12),
+                    transparent 28%
+                ),
+
+                radial-gradient(
+                    circle at 95% 90%,
+                    rgba(18,63,120,0.08),
+                    transparent 30%
+                ),
+
+                linear-gradient(
+                    135deg,
+                    #fff9f4,
+                    #f4f8fc
+                );
+        }
+
+
+        /* =====================================================
+           NAVBAR
+        ===================================================== */
+
+        .dashboard-navbar {
+
+            width: 100%;
+
+            min-height: 78px;
+
+            background:
+                rgba(255,255,255,0.96);
+
+            border-bottom:
+                1px solid
+                rgba(255,117,24,0.10);
+
+            box-shadow:
+                0 7px 25px
+                rgba(20,40,70,0.07);
+
+            display: flex;
+
+            align-items: center;
+        }
+
+
+        .navbar-inner {
+
+            width:
+                min(1180px,92%);
+
+            margin: auto;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 20px;
+        }
+
+
+        .brand {
+
+            text-decoration: none;
+
+            font-size: 30px;
+
+            font-weight: 900;
+
+            letter-spacing: -1.5px;
+
+            color: #ff7518;
+        }
+
+
+        .brand span {
+
+            color: #123f78;
+        }
+
+
+        .nav-actions {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+        }
+
+
+        .nav-link {
+
+            text-decoration: none;
+
+            color: #123f78;
+
+            padding:
+                10px 14px;
+
+            border-radius: 10px;
+
+            font-size: 12px;
+
+            font-weight: 750;
+
+            transition: 0.25s ease;
+        }
+
+
+        .nav-link:hover {
+
+            color: #ff7518;
+
+            background: #fff0e3;
+        }
+
+
+        .logout-link {
+
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ff7518,
+                    #ff8a2a
+                );
+
+            box-shadow:
+                0 7px 17px
+                rgba(255,117,24,0.20);
+        }
+
+
+        .logout-link:hover {
+
+            color: white;
+
+            transform:
+                translateY(-2px);
+        }
+
+
+        /* =====================================================
+           MAIN
+        ===================================================== */
+
+        .dashboard-page {
+
+            width:
+                min(1180px,92%);
+
+            margin:
+                38px auto 65px;
+        }
+
+
+        /* =====================================================
+           WELCOME HERO
+        ===================================================== */
+
+        .welcome-card {
+
+            position: relative;
+
+            overflow: hidden;
+
+            min-height: 220px;
+
+            border-radius: 26px;
+
+            padding:
+                35px 38px;
+
+            background:
+
+                linear-gradient(
+                    120deg,
+                    #ff7518 0%,
+                    #ff8424 52%,
+                    #123f78 100%
+                );
+
+            color: white;
+
+            box-shadow:
+                0 18px 45px
+                rgba(255,117,24,0.20);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 30px;
+        }
+
+
+        .welcome-card::before {
+
+            content: "";
+
+            position: absolute;
+
+            width: 270px;
+
+            height: 270px;
+
+            border-radius: 50%;
+
+            right: -70px;
+
+            top: -125px;
+
+            background:
+                rgba(255,255,255,0.10);
+        }
+
+
+        .welcome-card::after {
+
+            content: "";
+
+            position: absolute;
+
+            width: 170px;
+
+            height: 170px;
+
+            border-radius: 50%;
+
+            left: 45%;
+
+            bottom: -120px;
+
+            background:
+                rgba(255,255,255,0.08);
+        }
+
+
+        .welcome-content {
+
+            position: relative;
+
+            z-index: 2;
+
+            max-width: 680px;
+        }
+
+
+        .welcome-label {
+
+            display: inline-flex;
+
+            padding:
+                7px 12px;
+
+            border-radius: 50px;
+
+            background:
+                rgba(255,255,255,0.16);
+
+            border:
+                1px solid
+                rgba(255,255,255,0.20);
+
+            font-size: 10px;
+
+            font-weight: 850;
+
+            letter-spacing: 1px;
+
+            margin-bottom: 13px;
+        }
+
+
+        .welcome-content h1 {
+
+            font-size:
+                clamp(29px,4vw,42px);
+
+            letter-spacing:
+                -1.4px;
+
+            line-height: 1.1;
+
+            margin-bottom: 10px;
+        }
+
+
+        .welcome-content p {
+
+            font-size: 13px;
+
+            line-height: 1.7;
+
+            color:
+                rgba(255,255,255,0.88);
+        }
+
+
+        /* =====================================================
+           PROFILE MINI PANEL
+        ===================================================== */
+
+        .welcome-profile {
+
+            position: relative;
+
+            z-index: 3;
+
+            min-width: 235px;
+
+            padding:
+                18px;
+
+            border-radius: 17px;
+
+            background:
+                rgba(255,255,255,0.13);
+
+            border:
+                1px solid
+                rgba(255,255,255,0.18);
+
+            backdrop-filter:
+                blur(12px);
+        }
+
+
+        .mini-profile-top {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            margin-bottom: 13px;
+        }
+
+
+        .mini-avatar {
+
+            width: 48px;
+
+            height: 48px;
+
+            border-radius: 50%;
+
+            background: white;
+
+            color: #ff7518;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 18px;
+
+            font-weight: 900;
+        }
+
+
+        .mini-profile-top h3 {
+
+            font-size: 13px;
+
+            margin-bottom: 3px;
+        }
+
+
+        .mini-profile-top p {
+
+            font-size: 10px;
+
+            color:
+                rgba(255,255,255,0.78);
+        }
+
+
+        .mini-profile-info {
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 8px;
+        }
+
+
+        .mini-info {
+
+            padding:
+                9px;
+
+            border-radius: 9px;
+
+            background:
+                rgba(255,255,255,0.10);
+        }
+
+
+        .mini-info small {
+
+            display: block;
+
+            font-size: 8px;
+
+            opacity: 0.75;
+
+            margin-bottom: 2px;
+        }
+
+
+        .mini-info strong {
+
+            display: block;
+
+            font-size: 10px;
+        }
+
+
+        /* =====================================================
+           SECTION HEADER
+        ===================================================== */
+
+        .section-heading {
+
+            display: flex;
+
+            align-items: flex-end;
+
+            justify-content: space-between;
+
+            gap: 20px;
+
+            margin:
+                31px 0 16px;
+        }
+
+
+        .section-heading h2 {
+
+            color: #123f78;
+
+            font-size: 21px;
+
+            letter-spacing: -0.5px;
+        }
+
+
+        .section-heading p {
+
+            color: #64748b;
+
+            font-size: 11px;
+
+            margin-top: 4px;
+        }
+
+
+        .section-link {
+
+            color: #ff7518;
+
+            text-decoration: none;
+
+            font-size: 11px;
+
+            font-weight: 800;
+        }
+
+
+        .section-link:hover {
+
+            text-decoration: underline;
+        }
+
+
+        /* =====================================================
+           SERVICE CARDS
+        ===================================================== */
+
+        .services-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3,1fr);
+
+            gap: 17px;
+        }
+
+
+        .service-card {
+
+            position: relative;
+
+            overflow: hidden;
+
+            min-height: 195px;
+
+            padding: 24px;
+
+            background: white;
+
+            border:
+                1px solid #edf0f4;
+
+            border-radius: 20px;
+
+            box-shadow:
+                0 12px 32px
+                rgba(20,40,70,0.06);
+
+            text-decoration: none;
+
+            transition:
+                transform 0.25s ease,
+                box-shadow 0.25s ease,
+                border-color 0.25s ease;
+        }
+
+
+        .service-card::after {
+
+            content: "";
+
+            position: absolute;
+
+            width: 100px;
+
+            height: 100px;
+
+            border-radius: 50%;
+
+            right: -50px;
+
+            bottom: -50px;
+
+            background:
+                rgba(255,117,24,0.06);
+        }
+
+
+        .service-card:hover {
+
+            transform:
+                translateY(-6px);
+
+            border-color:
+                rgba(255,117,24,0.22);
+
+            box-shadow:
+                0 20px 40px
+                rgba(20,40,70,0.11);
+        }
+
+
+        .service-icon {
+
+            width: 51px;
+
+            height: 51px;
+
+            border-radius: 15px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #fff0e3;
+
+            color: #ff7518;
+
+            font-size: 21px;
+
+            font-weight: 900;
+
+            margin-bottom: 17px;
+        }
+
+
+        .service-card:nth-child(2)
+        .service-icon {
+
+            background: #edf4ff;
+
+            color: #123f78;
+        }
+
+
+        .service-card:nth-child(3)
+        .service-icon {
+
+            background: #fff0e3;
+
+            color: #e85d04;
+        }
+
+
+        .service-card h3 {
+
+            color: #123f78;
+
+            font-size: 16px;
+
+            margin-bottom: 7px;
+        }
+
+
+        .service-card p {
+
+            color: #64748b;
+
+            font-size: 11px;
+
+            line-height: 1.6;
+
+            max-width: 260px;
+        }
+
+
+        .service-arrow {
+
+            position: absolute;
+
+            right: 22px;
+
+            top: 23px;
+
+            width: 30px;
+
+            height: 30px;
+
+            border-radius: 50%;
+
+            background: #f7f9fb;
+
+            color: #123f78;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 13px;
+
+            font-weight: 900;
+
+            transition: 0.25s ease;
+        }
+
+
+        .service-card:hover
+        .service-arrow {
+
+            background: #ff7518;
+
+            color: white;
+
+            transform:
+                translateX(3px);
+        }
+
+
+        /* =====================================================
+           INFORMATION GRID
+        ===================================================== */
+
+        .information-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                1.25fr 0.75fr;
+
+            gap: 17px;
+
+            margin-top: 17px;
+        }
+
+
+        .info-card {
+
+            background: white;
+
+            border:
+                1px solid #edf0f4;
+
+            border-radius: 20px;
+
+            padding: 24px;
+
+            box-shadow:
+                0 12px 32px
+                rgba(20,40,70,0.06);
+        }
+
+
+        .info-card-header {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            margin-bottom: 20px;
+
+            padding-bottom: 14px;
+
+            border-bottom:
+                1px solid #edf0f4;
+        }
+
+
+        .info-card-header h3 {
+
+            color: #123f78;
+
+            font-size: 15px;
+        }
+
+
+        .info-card-header span {
+
+            color: #ff7518;
+
+            font-size: 10px;
+
+            font-weight: 800;
+        }
+
+
+        /* =====================================================
+           PROFILE DETAILS
+        ===================================================== */
+
+        .details-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2,1fr);
+
+            gap: 13px;
+        }
+
+
+        .detail-item {
+
+            padding:
+                12px 13px;
+
+            border-radius: 11px;
+
+            background:
+                #f8fafc;
+
+            border:
+                1px solid #edf1f5;
+        }
+
+
+        .detail-item small {
+
+            display: block;
+
+            color: #94a3b8;
+
+            font-size: 9px;
+
+            margin-bottom: 4px;
+        }
+
+
+        .detail-item strong {
+
+            display: block;
+
+            color: #334155;
+
+            font-size: 11px;
+
+            word-break: break-word;
+        }
+
+
+        /* =====================================================
+           QUICK ACTIONS
+        ===================================================== */
+
+        .quick-actions {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 10px;
+        }
+
+
+        .quick-action {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 11px;
+
+            padding:
+                12px;
+
+            border-radius: 11px;
+
+            text-decoration: none;
+
+            background:
+                #f8fafc;
+
+            border:
+                1px solid #edf1f5;
+
+            transition: 0.25s ease;
+        }
+
+
+        .quick-action:hover {
+
+            background:
+                #fff4ea;
+
+            border-color:
+                #ffd6b5;
+        }
+
+
+        .quick-action-icon {
+
+            width: 35px;
+
+            height: 35px;
+
+            flex-shrink: 0;
+
+            border-radius: 9px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #fff0e3;
+
+            color: #ff7518;
+
+            font-size: 12px;
+
+            font-weight: 900;
+        }
+
+
+        .quick-action:nth-child(even)
+        .quick-action-icon {
+
+            background: #edf4ff;
+
+            color: #123f78;
+        }
+
+
+        .quick-action div {
+
+            flex: 1;
+        }
+
+
+        .quick-action strong {
+
+            display: block;
+
+            color: #334155;
+
+            font-size: 11px;
+
+            margin-bottom: 2px;
+        }
+
+
+        .quick-action small {
+
+            color: #94a3b8;
+
+            font-size: 9px;
+        }
+
+
+        .quick-arrow {
+
+            color: #94a3b8;
+
+            font-size: 13px;
+        }
+
+
+        /* =====================================================
+           WORKFLOW CARD
+        ===================================================== */
+
+        .workflow-card {
+
+            margin-top: 17px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #123f78,
+                    #174e91
+                );
+
+            border-radius: 20px;
+
+            padding:
+                25px;
+
+            color: white;
+
+            box-shadow:
+                0 14px 35px
+                rgba(18,63,120,0.14);
+        }
+
+
+        .workflow-card h3 {
+
+            font-size: 16px;
+
+            margin-bottom: 5px;
+        }
+
+
+        .workflow-card > p {
+
+            color:
+                rgba(255,255,255,0.72);
+
+            font-size: 10px;
+
+            line-height: 1.6;
+
+            margin-bottom: 21px;
+        }
+
+
+        .workflow-steps {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4,1fr);
+
+            gap: 10px;
+        }
+
+
+        .workflow-step {
+
+            position: relative;
+
+            padding:
+                13px;
+
+            border-radius: 11px;
+
+            background:
+                rgba(255,255,255,0.09);
+
+            border:
+                1px solid
+                rgba(255,255,255,0.09);
+        }
+
+
+        .workflow-number {
+
+            width: 25px;
+
+            height: 25px;
+
+            border-radius: 8px;
+
+            background: #ff7518;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 9px;
+
+            font-weight: 900;
+
+            margin-bottom: 9px;
+        }
+
+
+        .workflow-step strong {
+
+            display: block;
+
+            font-size: 10px;
+
+            margin-bottom: 3px;
+        }
+
+
+        .workflow-step span {
+
+            color:
+                rgba(255,255,255,0.62);
+
+            font-size: 8px;
+
+            line-height: 1.4;
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        .dashboard-footer {
+
+            text-align: center;
+
+            color: #94a3b8;
+
+            font-size: 11px;
+
+            padding:
+                0 20px 30px;
+        }
+
+
+        .dashboard-footer strong {
+
+            color: #ff7518;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 950px) {
+
+            .welcome-card {
+
+                align-items:
+                    flex-start;
+
+                flex-direction:
+                    column;
+            }
+
+
+            .welcome-profile {
+
+                width: 100%;
+            }
+
+
+            .services-grid {
+
+                grid-template-columns:
+                    repeat(2,1fr);
+            }
+
+
+            .information-grid {
+
+                grid-template-columns:
+                    1fr;
+            }
+
+
+            .workflow-steps {
+
+                grid-template-columns:
+                    repeat(2,1fr);
+            }
+        }
+
+
+        @media (max-width: 650px) {
+
+            .navbar-inner {
+
+                width: 90%;
+            }
+
+
+            .brand {
+
+                font-size: 27px;
+            }
+
+
+            .nav-link:not(.logout-link) {
+
+                display: none;
+            }
+
+
+            .dashboard-page {
+
+                width: 90%;
+
+                margin-top: 25px;
+            }
+
+
+            .welcome-card {
+
+                padding: 27px 22px;
+
+                border-radius: 21px;
+            }
+
+
+            .services-grid {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .details-grid {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .workflow-steps {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .section-heading {
+
+                align-items:
+                    flex-start;
+
+                flex-direction:
+                    column;
+
+                gap: 7px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     NAVIGATION
+===================================================== -->
+
+<header class="dashboard-navbar">
+
+    <div class="navbar-inner">
+
+
+        <a
+            href="{{ url_for('student_dashboard') }}"
+            class="brand"
+        >
+            Resolve<span>X</span>
+        </a>
+
+
+        <nav class="nav-actions">
+
+
+            <a
+                href="{{ url_for('student_dashboard') }}"
+                class="nav-link"
+            >
+                Dashboard
+            </a>
+
+
+            <a
+                href="{{ url_for('student_complaint_history') }}"
+                class="nav-link"
+            >
+                Complaint History
+            </a>
+
+
+            <a
+                href="{{ url_for('student_profile') }}"
+                class="nav-link"
+            >
+                Profile
+            </a>
+
+
+            <a
+                href="{{ url_for('student_logout') }}"
+                class="nav-link logout-link"
+            >
+                Logout
+            </a>
+
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     MAIN DASHBOARD
+===================================================== -->
+
+<main class="dashboard-page">
+
+
+    <!-- =================================================
+         WELCOME
+    ================================================== -->
+
+    <section class="welcome-card">
+
+
+        <div class="welcome-content">
+
+
+            <div class="welcome-label">
+                STUDENT PORTAL
+            </div>
+
+
+            <h1>
+
+                Welcome,
+
+                {% if student and student.full_name %}
+                    {{ student.full_name }}
+                {% else %}
+                    Student
+                {% endif %}
+
+                👋
+
+            </h1>
+
+
+            <p>
+                Manage your complaints, track their progress,
+                maintain your profile and access all ResolveX
+                student services from one place.
+            </p>
+
+
+        </div>
+
+
+        <!-- MINI PROFILE -->
+
+        <div class="welcome-profile">
+
+
+            <div class="mini-profile-top">
+
+
+                <div class="mini-avatar">
+
+                    {% if student and student.full_name %}
+                        {{ student.full_name[0]|upper }}
+                    {% else %}
+                        S
+                    {% endif %}
+
+                </div>
+
+
+                <div>
+
+                    <h3>
+
+                        {% if student %}
+                            {{ student.full_name }}
+                        {% else %}
+                            Student
+                        {% endif %}
+
+                    </h3>
+
+
+                    <p>
+                        ResolveX Student Account
+                    </p>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="mini-profile-info">
+
+
+                <div class="mini-info">
+
+                    <small>
+                        COURSE
+                    </small>
+
+                    <strong>
+
+                        {% if student and student.course %}
+                            {{ student.course }}
+                        {% else %}
+                            Not set
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="mini-info">
+
+                    <small>
+                        YEAR
+                    </small>
+
+                    <strong>
+
+                        {% if student and student.year %}
+                            {{ student.year }}
+                        {% else %}
+                            Not set
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+    <!-- =================================================
+         STUDENT SERVICES
+    ================================================== -->
+
+    <div class="section-heading">
+
+
+        <div>
+
+            <h2>
+                Student Services
+            </h2>
+
+            <p>
+                Everything you need to manage your ResolveX account.
+            </p>
+
+        </div>
+
+
+    </div>
+
+
+    <section class="services-grid">
+
+
+        <!-- REGISTER COMPLAINT -->
+
+        <a
+            href="{{ url_for('register_complaint') }}"
+            class="service-card"
+        >
+
+
+            <div class="service-icon">
+                +
+            </div>
+
+
+            <div class="service-arrow">
+                →
+            </div>
+
+
+            <h3>
+                Register Complaint
+            </h3>
+
+
+            <p>
+                Submit a new complaint with detailed information,
+                images and supporting video evidence.
+            </p>
+
+
+        </a>
+
+
+        <!-- COMPLAINT HISTORY -->
+
+        <a
+            href="{{ url_for('student_complaint_history') }}"
+            class="service-card"
+        >
+
+
+            <div class="service-icon">
+                ≡
+            </div>
+
+
+            <div class="service-arrow">
+                →
+            </div>
+
+
+            <h3>
+                Complaint History
+            </h3>
+
+
+            <p>
+                View all complaints submitted by you and track
+                their current resolution status.
+            </p>
+
+
+        </a>
+
+
+        <!-- PROFILE -->
+
+        <a
+            href="{{ url_for('student_profile') }}"
+            class="service-card"
+        >
+
+
+            <div class="service-icon">
+                ◉
+            </div>
+
+
+            <div class="service-arrow">
+                →
+            </div>
+
+
+            <h3>
+                My Profile
+            </h3>
+
+
+            <p>
+                View and update your personal and academic
+                information whenever required.
+            </p>
+
+
+        </a>
+
+
+    </section>
+
+
+    <!-- =================================================
+         INFORMATION AREA
+    ================================================== -->
+
+    <section class="information-grid">
+
+
+        <!-- STUDENT INFORMATION -->
+
+        <div class="info-card">
+
+
+            <div class="info-card-header">
+
+
+                <h3>
+                    Student Information
+                </h3>
+
+
+                <span>
+                    ACCOUNT DETAILS
+                </span>
+
+
+            </div>
+
+
+            <div class="details-grid">
+
+
+                <div class="detail-item">
+
+                    <small>
+                        FULL NAME
+                    </small>
+
+                    <strong>
+
+                        {% if student and student.full_name %}
+                            {{ student.full_name }}
+                        {% else %}
+                            Not available
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <small>
+                        BARCODE / STUDENT ID
+                    </small>
+
+                    <strong>
+
+                        {% if student and student.barcode_number %}
+                            {{ student.barcode_number }}
+                        {% else %}
+                            Not available
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <small>
+                        EMAIL
+                    </small>
+
+                    <strong>
+
+                        {% if student and student.email %}
+                            {{ student.email }}
+                        {% else %}
+                            Not available
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <small>
+                        CONTACT NUMBER
+                    </small>
+
+                    <strong>
+
+                        {% if student and student.contact_number %}
+                            {{ student.contact_number }}
+                        {% else %}
+                            Not available
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <small>
+                        COURSE
+                    </small>
+
+                    <strong>
+
+                        {% if student and student.course %}
+                            {{ student.course }}
+                        {% else %}
+                            Not available
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <small>
+                        ACADEMIC YEAR
+                    </small>
+
+                    <strong>
+
+                        {% if student and student.year %}
+                            {{ student.year }}
+                        {% else %}
+                            Not available
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+        <!-- QUICK ACTIONS -->
+
+        <div class="info-card">
+
+
+            <div class="info-card-header">
+
+                <h3>
+                    Quick Access
+                </h3>
+
+                <span>
+                    ACTIONS
+                </span>
+
+            </div>
+
+
+            <div class="quick-actions">
+
+
+                <a
+                    href="{{ url_for('register_complaint') }}"
+                    class="quick-action"
+                >
+
+                    <div class="quick-action-icon">
+                        +
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            New Complaint
+                        </strong>
+
+                        <small>
+                            Report an issue
+                        </small>
+
+                    </div>
+
+                    <span class="quick-arrow">
+                        →
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="{{ url_for('student_complaint_history') }}"
+                    class="quick-action"
+                >
+
+                    <div class="quick-action-icon">
+                        ≡
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Track Complaints
+                        </strong>
+
+                        <small>
+                            Check current status
+                        </small>
+
+                    </div>
+
+                    <span class="quick-arrow">
+                        →
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="{{ url_for('student_profile') }}"
+                    class="quick-action"
+                >
+
+                    <div class="quick-action-icon">
+                        ◉
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Update Profile
+                        </strong>
+
+                        <small>
+                            Edit your information
+                        </small>
+
+                    </div>
+
+                    <span class="quick-arrow">
+                        →
+                    </span>
+
+                </a>
+
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+    <!-- =================================================
+         RESOLVEX WORKFLOW
+    ================================================== -->
+
+    <section class="workflow-card">
+
+
+        <h3>
+            How ResolveX Works
+        </h3>
+
+
+        <p>
+            Your complaint follows a structured escalation
+            process so that unresolved issues can move to
+            the appropriate authority.
+        </p>
+
+
+        <div class="workflow-steps">
+
+
+            <div class="workflow-step">
+
+                <div class="workflow-number">
+                    01
+                </div>
+
+                <strong>
+                    Submit
+                </strong>
+
+                <span>
+                    Register your complaint with the required details.
+                </span>
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <div class="workflow-number">
+                    02
+                </div>
+
+                <strong>
+                    HOD Review
+                </strong>
+
+                <span>
+                    The concerned HOD reviews and takes action.
+                </span>
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <div class="workflow-number">
+                    03
+                </div>
+
+                <strong>
+                    Escalation
+                </strong>
+
+                <span>
+                    Unresolved complaints can move to the Director.
+                </span>
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <div class="workflow-number">
+                    04
+                </div>
+
+                <strong>
+                    Resolution
+                </strong>
+
+                <span>
+                    The final status and response are recorded.
+                </span>
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+</main>
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer class="dashboard-footer">
+
+    <strong>ResolveX</strong>
+    &nbsp; • &nbsp;
+    Smart Complaint Management System
+
+</footer>
+
+
+</body>
+
+</html>

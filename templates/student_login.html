@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ResolveX | Student Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- =====================================================
+         TOP NAVIGATION
+    ====================================================== -->
+
+    <header class="login-header">
+
+        <div class="brand">
+            <span class="brand-orange">Resolve</span><span class="brand-blue">X</span>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="back-home">
+            ← Back to Home
+        </a>
+
+    </header>
+
+
+    <!-- =====================================================
+         MAIN LOGIN SECTION
+    ====================================================== -->
+
+    <main class="login-page">
+
+        <!-- LEFT INFORMATION SECTION -->
+
+        <section class="login-intro">
+
+            <div class="intro-label">
+                STUDENT PORTAL
+            </div>
+
+            <h1>
+                Welcome back to
+                <span>ResolveX.</span>
+            </h1>
+
+            <p class="intro-description">
+                Sign in to manage your complaints, monitor their
+                progress, update your profile and stay connected
+                with the ResolveX complaint management system.
+            </p>
+
+
+            <!-- FEATURES -->
+
+            <div class="login-features">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon orange-icon">
+                        +
+                    </div>
+
+                    <div>
+                        <strong>Register Complaints</strong>
+
+                        <small>
+                            Submit issues with supporting evidence.
+                        </small>
+                    </div>
+
+                </div>
+
+
+                <div class="feature-card">
+
+                    <div class="feature-icon blue-icon">
+                        =
+                    </div>
+
+                    <div>
+                        <strong>Track Your Complaints</strong>
+
+                        <small>
+                            Follow the status of every complaint.
+                        </small>
+                    </div>
+
+                </div>
+
+
+                <div class="feature-card">
+
+                    <div class="feature-icon orange-icon">
+                        ◉
+                    </div>
+
+                    <div>
+                        <strong>Manage Your Profile</strong>
+
+                        <small>
+                            Keep your student information updated.
+                        </small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             LOGIN CARD
+        ================================================== -->
+
+        <section class="login-card">
+
+            <div class="login-card-decoration"></div>
+
+
+            <!-- LOGIN ICON -->
+
+            <div class="login-icon">
+                ↪
+            </div>
+
+
+            <h2>
+                Student Login
+            </h2>
+
+            <p class="login-subtitle">
+                Enter your registered barcode number and password
+                to continue.
+            </p>
+
+
+            <!-- =================================================
+                 FLASH MESSAGES
+            ================================================== -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    <div class="flash-container">
+
+                        {% for category, message in messages %}
+
+                            <div class="flash-message {{ category }}">
+                                {{ message }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <!-- =================================================
+                 LOGIN FORM
+            ================================================== -->
+
+            <form
+                method="POST"
+                action="{{ url_for('student_login') }}"
+                class="student-login-form"
+                autocomplete="off"
+            >
+
+
+                <!-- BARCODE -->
+
+                <div class="form-group">
+
+                    <label for="barcode_number">
+                        Barcode Number
+                        <span>*</span>
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <div class="input-icon">
+                            ID
+                        </div>
+
+                        <input
+                            type="text"
+                            id="barcode_number"
+                            name="barcode_number"
+                            placeholder="Enter your barcode number"
+                            required
+                            autocomplete="username"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                        <span>*</span>
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <div class="input-icon">
+                            *
+                        </div>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            required
+                            autocomplete="current-password"
+                        >
+
+                        <button
+                            type="button"
+                            class="show-password"
+                            id="togglePassword"
+                        >
+                            SHOW
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LOGIN BUTTON -->
+
+                <button
+                    type="submit"
+                    class="login-submit-button"
+                >
+
+                    <span>
+                        Sign In to ResolveX
+                    </span>
+
+                    <span class="button-arrow">
+                        →
+                    </span>
+
+                </button>
+
+            </form>
+
+
+            <!-- REGISTER -->
+
+            <div class="register-section">
+
+                <p>
+                    Don't have a student account?
+                </p>
+
+                <a href="{{ url_for('student_register') }}">
+                    Create Student Account →
+                </a>
+
+            </div>
+
+
+            <!-- SECURITY MESSAGE -->
+
+            <div class="security-box">
+
+                <strong>
+                    Secure Student Access
+                </strong>
+
+                <span>
+                    Your account credentials are used only for
+                    accessing your ResolveX student portal.
+                </span>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================================
+         PASSWORD TOGGLE
+    ====================================================== -->
+
+    <script>
+
+        const passwordInput =
+            document.getElementById("password");
+
+        const togglePassword =
+            document.getElementById("togglePassword");
+
+
+        togglePassword.addEventListener(
+            "click",
+            function () {
+
+                if (
+                    passwordInput.type === "password"
+                ) {
+
+                    passwordInput.type = "text";
+
+                    togglePassword.textContent = "HIDE";
+
+                }
+
+                else {
+
+                    passwordInput.type = "password";
+
+                    togglePassword.textContent = "SHOW";
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>

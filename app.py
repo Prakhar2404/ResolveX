@@ -1,0 +1,1407 @@
+# ============================================================
+# RESOLVEX
+# COMPLAINT MANAGEMENT SYSTEM
+# MAIN FLASK APPLICATION
+# ============================================================
+
+from flask import (
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    session,
+    flash
+)
+
+from db import get_connection
+
+
+# ============================================================
+# APPLICATION SETUP
+# ============================================================
+
+app = Flask(__name__)
+
+app.secret_key = "resolvex-secret-key-2026"
+
+
+# ============================================================
+# HOME PAGE
+# ============================================================
+
+@app.route("/")
+def home():
+
+    return render_template("index.html")
+
+
+# ============================================================
+# STUDENT LOGIN
+# ============================================================
+
+@app.route("/student-login", methods=["GET", "POST"])
+def student_login():
+
+    # --------------------------------------------------------
+    # OPEN LOGIN PAGE
+    # --------------------------------------------------------
+
+    if request.method == "GET":
+
+        return render_template(
+            "student_login.html"
+        )
+
+
+    # --------------------------------------------------------
+    # RECEIVE LOGIN FORM
+    # --------------------------------------------------------
+
+    barcode_number = request.form.get(
+        "barcode_number",
+        ""
+    ).strip()
+
+    password = request.form.get(
+        "password",
+        ""
+    )
+
+
+    # --------------------------------------------------------
+    # CHECK EMPTY FIELDS
+    # --------------------------------------------------------
+
+    if not barcode_number:
+
+        flash(
+            "Please enter your Student ID / Barcode Number.",
+            "error"
+        )
+
+        return redirect(
+            url_for("student_login")
+        )
+
+
+    if not password:
+
+        flash(
+            "Please enter your password.",
+            "error"
+        )
+
+        return redirect(
+            url_for("student_login")
+        )
+
+
+    # --------------------------------------------------------
+    # DATABASE CONNECTION
+    # --------------------------------------------------------
+
+    conn = get_connection()
+
+
+    if conn is None:
+
+        flash(
+            "Database connection failed. Please check MySQL.",
+            "error"
+        )
+
+        return redirect(
+            url_for("student_login")
+        )
+
+
+    cursor = conn.cursor(
+        dictionary=True
+    )
+
+
+    try:
+
+        # ----------------------------------------------------
+        # FIND STUDENT
+        # ----------------------------------------------------
+
+        query = """
+            SELECT *
+            FROM students
+            WHERE barcode_number = %s
+            AND password = %s
+            LIMIT 1
+        """
+
+
+        cursor.execute(
+            query,
+            (
+                barcode_number,
+                password
+            )
+        )
+
+
+        student = cursor.fetchone()
+
+
+        # ----------------------------------------------------
+        # STUDENT FOUND
+        # ----------------------------------------------------
+
+        if student:
+
+            # Store student information in session
+
+            session["student_id"] = student.get(
+                "student_id"
+            )
+
+            session["student_name"] = student.get(
+                "full_name"
+            )
+
+            session["barcode_number"] = student.get(
+                "barcode_number"
+            )
+
+
+            # Redirect to dashboard
+
+            return redirect(
+                url_for("student_dashboard")
+            )
+
+
+        # ----------------------------------------------------
+        # STUDENT NOT FOUND
+        # ----------------------------------------------------
+
+        flash(
+            "Invalid Student ID / Barcode Number or password.",
+            "error"
+        )
+
+        return redirect(
+            url_for("student_login")
+        )
+
+
+    except Exception as error:
+
+        print(
+            "STUDENT LOGIN ERROR:",
+            error
+        )
+
+        flash(
+            "Something went wrong while logging in.",
+            "error"
+        )
+
+        return redirect(
+            url_for("student_login")
+        )
+
+
+    finally:
+
+        cursor.close()
+        conn.close()
+
+
+# ============================================================
+# STUDENT LOGOUT
+# ============================================================
+
+@app.route("/student-logout")
+def student_logout():
+
+    session.pop(
+        "student_id",
+        None
+    )
+
+    session.pop(
+        "student_name",
+        None
+    )
+
+    session.pop(
+        "barcode_number",
+        None
+    )
+
+
+    flash(
+        "You have been logged out successfully.",
+        "success"
+    )
+
+
+    return redirect(
+        url_for("student_login")
+    )
+
+
+# ============================================================
+# STUDENT DASHBOARD
+# ============================================================
+
+@app.route("/student-dashboard")
+def student_dashboard():
+
+    student_id = session.get(
+        "student_id"
+    )
+
+
+    # --------------------------------------------------------
+    # CHECK LOGIN
+    # --------------------------------------------------------
+
+    if not student_id:
+
+        return redirect(
+            url_for("student_login")
+        )
+
+
+    # --------------------------------------------------------
+    # DATABASE CONNECTION
+    # --------------------------------------------------------
+
+    conn = get_connection()
+
+
+    if conn is None:
+
+        flash(
+            "Database connection failed.",
+            "error"
+        )
+
+        return redirect(
+            url_for("student_login")
+        )
+
+
+    cursor = conn.cursor(
+        dictionary=True
+    )
+
+
+    try:
+
+        # ----------------------------------------------------
+        # GET CURRENT STUDENT
+        # ----------------------------------------------------
+
+        cursor.execute(
+            """
+            SELECT *
+            FROM students
+            WHERE student_id = %s
+            LIMIT 1
+            """,
+            (
+                student_id,
+            )
+        )
+
+
+        student = cursor.fetchone()
+
+
+        if not student:
+
+            session.clear()
+
+            flash(
+                "Student account could not be found.",
+                "error"
+            )
+
+            return redirect(
+                url_for("student_login")
+            )
+
+
+        # ----------------------------------------------------
+        # GET COMPLAINT COUNT
+        # ----------------------------------------------------
+
+        complaint_count = 0
+
+
+        try:
+
+            cursor.execute(
+                """
+                SELECT COUNT(*) AS total
+                FROM complaints
+                WHERE student_id = %s
+                """,
+                (
+                    student_id,
+                )
+            )
+
+
+            result = cursor.fetchone()
+
+
+            if result:
+
+                complaint_count = result.get(
+                    "total",
+                    0
+                )
+
+
+        except Exception:
+
+            # If complaints table has not been created yet,
+            # dashboard still works.
+
+            complaint_count = 0
+
+
+        # ----------------------------------------------------
+        # SHOW DASHBOARD
+        # ----------------------------------------------------
+
+        return render_template(
+            "student_dashboard.html",
+            student=student,
+            complaint_count=complaint_count
+        )
+
+
+    except Exception as error:
+
+        print(
+            "STUDENT DASHBOARD ERROR:",
+            error
+        )
+
+        flash(
+            "Unable to load student dashboard.",
+            "error"
+        )
+
+        return redirect(
+            url_for("student_login")
+        )
+
+
+    finally:
+
+        cursor.close()
+        conn.close()
+
+
+# ============================================================
+# STUDENT REGISTRATION
+# ============================================================
+
+@app.route(
+    "/student-register",
+    methods=["GET", "POST"]
+)
+def student_register():
+
+    # --------------------------------------------------------
+    # SHOW REGISTRATION PAGE
+    # --------------------------------------------------------
+
+    if request.method == "GET":
+
+        return render_template(
+            "student_register.html"
+        )
+
+
+    # --------------------------------------------------------
+    # GET FORM DATA
+    # --------------------------------------------------------
+
+    full_name = request.form.get(
+        "full_name",
+        ""
+    ).strip()
+
+    email = request.form.get(
+        "email",
+        ""
+    ).strip()
+
+    contact_number = request.form.get(
+        "contact_number",
+        ""
+    ).strip()
+
+    barcode_number = request.form.get(
+        "barcode_number",
+        ""
+    ).strip()
+
+    course = request.form.get(
+        "course",
+        ""
+    ).strip()
+
+    year = request.form.get(
+        "year",
+        ""
+    ).strip()
+
+    password = request.form.get(
+        "password",
+        ""
+    )
+
+
+    # --------------------------------------------------------
+    # VALIDATE FORM
+    # --------------------------------------------------------
+
+    if (
+        not full_name
+        or not email
+        or not contact_number
+        or not barcode_number
+        or not course
+        or not year
+        or not password
+    ):
+
+        flash(
+            "Please fill in all required fields.",
+            "error"
+        )
+
+        return redirect(
+            url_for("student_register")
+        )
+
+
+    # --------------------------------------------------------
+    # CREATE CLASS NAME
+    # --------------------------------------------------------
+
+    class_name = (
+        course
+        + " "
+        + year
+    )
+
+
+    # --------------------------------------------------------
+    # DATABASE CONNECTION
+    # --------------------------------------------------------
+
+    conn = get_connection()
+
+
+    if conn is None:
+
+        flash(
+            "Database connection failed.",
+            "error"
+        )
+
+        return redirect(
+            url_for("student_register")
+        )
+
+
+    cursor = conn.cursor(
+        dictionary=True
+    )
+
+
+    try:
+
+        # ----------------------------------------------------
+        # CHECK EXISTING BARCODE
+        # ----------------------------------------------------
+
+        cursor.execute(
+            """
+            SELECT student_id
+            FROM students
+            WHERE barcode_number = %s
+            LIMIT 1
+            """,
+            (
+                barcode_number,
+            )
+        )
+
+
+        existing_student = cursor.fetchone()
+
+
+        if existing_student:
+
+            flash(
+                "This Student ID / Barcode Number is already registered.",
+                "error"
+            )
+
+            return redirect(
+                url_for("student_register")
+            )
+
+
+        # ----------------------------------------------------
+        # INSERT STUDENT
+        # ----------------------------------------------------
+
+        insert_query = """
+            INSERT INTO students
+            (
+                full_name,
+                email,
+                contact_number,
+                barcode_number,
+                course,
+                year,
+                class_name,
+                password
+            )
+            VALUES
+            (
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s
+            )
+        """
+
+
+        cursor.execute(
+            insert_query,
+            (
+                full_name,
+                email,
+                contact_number,
+                barcode_number,
+                course,
+                year,
+                class_name,
+                password
+            )
+        )
+
+
+        conn.commit()
+
+
+        flash(
+            "Registration successful! You can now login.",
+            "success"
+        )
+
+
+        return redirect(
+            url_for("student_login")
+        )
+
+
+    except Exception as error:
+
+        conn.rollback()
+
+
+        print(
+            "STUDENT REGISTRATION ERROR:",
+            error
+        )
+
+
+        flash(
+            "Registration failed. Please check your database structure.",
+            "error"
+        )
+
+
+        return redirect(
+            url_for("student_register")
+        )
+
+
+    finally:
+
+        cursor.close()
+        conn.close()
+
+
+# ============================================================
+# STUDENT PROFILE
+# ============================================================
+
+@app.route(
+    "/student-profile",
+    methods=["GET", "POST"]
+)
+def student_profile():
+
+    student_id = session.get(
+        "student_id"
+    )
+
+
+    if not student_id:
+
+        return redirect(
+            url_for("student_login")
+        )
+
+
+    conn = get_connection()
+
+
+    if conn is None:
+
+        flash(
+            "Database connection failed.",
+            "error"
+        )
+
+        return redirect(
+            url_for("student_dashboard")
+        )
+
+
+    cursor = conn.cursor(
+        dictionary=True
+    )
+
+
+    try:
+
+        # ----------------------------------------------------
+        # UPDATE PROFILE
+        # ----------------------------------------------------
+
+        if request.method == "POST":
+
+            full_name = request.form.get(
+                "full_name",
+                ""
+            ).strip()
+
+            email = request.form.get(
+                "email",
+                ""
+            ).strip()
+
+            contact_number = request.form.get(
+                "contact_number",
+                ""
+            ).strip()
+
+            course = request.form.get(
+                "course",
+                ""
+            ).strip()
+
+            year = request.form.get(
+                "year",
+                ""
+            ).strip()
+
+
+            class_name = (
+                course
+                + " "
+                + year
+            )
+
+
+            update_query = """
+                UPDATE students
+                SET
+                    full_name = %s,
+                    email = %s,
+                    contact_number = %s,
+                    course = %s,
+                    year = %s,
+                    class_name = %s
+                WHERE student_id = %s
+            """
+
+
+            cursor.execute(
+                update_query,
+                (
+                    full_name,
+                    email,
+                    contact_number,
+                    course,
+                    year,
+                    class_name,
+                    student_id
+                )
+            )
+
+
+            conn.commit()
+
+
+            session["student_name"] = (
+                full_name
+            )
+
+
+            flash(
+                "Your profile has been updated successfully.",
+                "success"
+            )
+
+
+            return redirect(
+                url_for("student_profile")
+            )
+
+
+        # ----------------------------------------------------
+        # LOAD PROFILE
+        # ----------------------------------------------------
+
+        cursor.execute(
+            """
+            SELECT *
+            FROM students
+            WHERE student_id = %s
+            LIMIT 1
+            """,
+            (
+                student_id,
+            )
+        )
+
+
+        student = cursor.fetchone()
+
+
+        if not student:
+
+            session.clear()
+
+            return redirect(
+                url_for("student_login")
+            )
+
+
+        return render_template(
+            "profile.html",
+            student=student
+        )
+
+
+    except Exception as error:
+
+        print(
+            "PROFILE ERROR:",
+            error
+        )
+
+
+        flash(
+            "Unable to load or update your profile.",
+            "error"
+        )
+
+
+        return redirect(
+            url_for("student_dashboard")
+        )
+
+
+    finally:
+
+        cursor.close()
+        conn.close()
+
+
+# ============================================================
+# REGISTER COMPLAINT
+# ============================================================
+
+@app.route(
+    "/register-complaint",
+    methods=["GET", "POST"]
+)
+def register_complaint():
+
+    student_id = session.get(
+        "student_id"
+    )
+
+
+    if not student_id:
+
+        return redirect(
+            url_for("student_login")
+        )
+
+
+    # --------------------------------------------------------
+    # SHOW COMPLAINT PAGE
+    # --------------------------------------------------------
+
+    if request.method == "GET":
+
+        return render_template(
+            "register_complaint.html"
+        )
+
+
+    # --------------------------------------------------------
+    # GET COMPLAINT DETAILS
+    # --------------------------------------------------------
+
+    complaint_title = request.form.get(
+        "complaint_title",
+        ""
+    ).strip()
+
+    complaint_description = request.form.get(
+        "complaint_description",
+        ""
+    ).strip()
+
+
+    if not complaint_title:
+
+        flash(
+            "Please enter a complaint title.",
+            "error"
+        )
+
+        return redirect(
+            url_for("register_complaint")
+        )
+
+
+    if not complaint_description:
+
+        flash(
+            "Please describe your complaint.",
+            "error"
+        )
+
+        return redirect(
+            url_for("register_complaint")
+        )
+
+
+    conn = get_connection()
+
+
+    if conn is None:
+
+        flash(
+            "Database connection failed.",
+            "error"
+        )
+
+        return redirect(
+            url_for("register_complaint")
+        )
+
+
+    cursor = conn.cursor()
+
+
+    try:
+
+        # ----------------------------------------------------
+        # INSERT COMPLAINT
+        # ----------------------------------------------------
+
+        cursor.execute(
+            """
+            INSERT INTO complaints
+            (
+                student_id,
+                complaint_title,
+                complaint_description,
+                status
+            )
+            VALUES
+            (
+                %s,
+                %s,
+                %s,
+                %s
+            )
+            """,
+            (
+                student_id,
+                complaint_title,
+                complaint_description,
+                "Pending"
+            )
+        )
+
+
+        conn.commit()
+
+
+        flash(
+            "Your complaint has been registered successfully.",
+            "success"
+        )
+
+
+        return redirect(
+            url_for(
+                "student_complaint_history"
+            )
+        )
+
+
+    except Exception as error:
+
+        conn.rollback()
+
+
+        print(
+            "COMPLAINT REGISTRATION ERROR:",
+            error
+        )
+
+
+        flash(
+            "Unable to register complaint. Please check the complaints table.",
+            "error"
+        )
+
+
+        return redirect(
+            url_for("register_complaint")
+        )
+
+
+    finally:
+
+        cursor.close()
+        conn.close()
+
+
+# ============================================================
+# STUDENT COMPLAINT HISTORY
+# ============================================================
+
+@app.route("/student-complaint-history")
+def student_complaint_history():
+
+    student_id = session.get(
+        "student_id"
+    )
+
+
+    if not student_id:
+
+        return redirect(
+            url_for("student_login")
+        )
+
+
+    conn = get_connection()
+
+
+    if conn is None:
+
+        flash(
+            "Database connection failed.",
+            "error"
+        )
+
+        return redirect(
+            url_for("student_dashboard")
+        )
+
+
+    cursor = conn.cursor(
+        dictionary=True
+    )
+
+
+    try:
+
+        cursor.execute(
+            """
+            SELECT *
+            FROM complaints
+            WHERE student_id = %s
+            ORDER BY complaint_id DESC
+            """,
+            (
+                student_id,
+            )
+        )
+
+
+        complaints = cursor.fetchall()
+
+
+        return render_template(
+            "complaint_history.html",
+            complaints=complaints
+        )
+
+
+    except Exception as error:
+
+        print(
+            "COMPLAINT HISTORY ERROR:",
+            error
+        )
+
+
+        flash(
+            "Unable to load complaint history.",
+            "error"
+        )
+
+
+        return redirect(
+            url_for("student_dashboard")
+        )
+
+
+    finally:
+
+        cursor.close()
+        conn.close()
+
+
+# ============================================================
+# HOD LOGIN
+# ============================================================
+
+@app.route(
+    "/hod-login",
+    methods=["GET", "POST"]
+)
+def hod_login():
+
+    if request.method == "GET":
+
+        return render_template(
+            "hod_login.html"
+        )
+
+
+    username = request.form.get(
+        "username",
+        ""
+    ).strip()
+
+    password = request.form.get(
+        "password",
+        ""
+    )
+
+
+    # --------------------------------------------------------
+    # TEMPORARY HOD LOGIN
+    # --------------------------------------------------------
+    # We will connect this to the HOD database table after
+    # the HOD database structure is finalized.
+    # --------------------------------------------------------
+
+    if (
+        username == "hod"
+        and password == "hod123"
+    ):
+
+        session["hod_logged_in"] = True
+
+        session["hod_username"] = username
+
+
+        return redirect(
+            url_for("hod_dashboard")
+        )
+
+
+    flash(
+        "Invalid HOD username or password.",
+        "error"
+    )
+
+
+    return redirect(
+        url_for("hod_login")
+    )
+
+
+# ============================================================
+# HOD LOGOUT
+# ============================================================
+
+@app.route("/hod-logout")
+def hod_logout():
+
+    session.pop(
+        "hod_logged_in",
+        None
+    )
+
+    session.pop(
+        "hod_username",
+        None
+    )
+
+
+    return redirect(
+        url_for("hod_login")
+    )
+
+
+# ============================================================
+# HOD DASHBOARD
+# ============================================================
+
+@app.route("/hod-dashboard")
+def hod_dashboard():
+
+    if not session.get(
+        "hod_logged_in"
+    ):
+
+        return redirect(
+            url_for("hod_login")
+        )
+
+
+    conn = get_connection()
+
+
+    if conn is None:
+
+        flash(
+            "Database connection failed.",
+            "error"
+        )
+
+        return redirect(
+            url_for("hod_login")
+        )
+
+
+    cursor = conn.cursor(
+        dictionary=True
+    )
+
+
+    complaints = []
+
+
+    try:
+
+        cursor.execute(
+            """
+            SELECT
+                complaints.*,
+                students.full_name,
+                students.course,
+                students.year
+            FROM complaints
+            LEFT JOIN students
+                ON complaints.student_id =
+                   students.student_id
+            ORDER BY complaints.complaint_id DESC
+            """
+        )
+
+
+        complaints = cursor.fetchall()
+
+
+    except Exception as error:
+
+        print(
+            "HOD DASHBOARD ERROR:",
+            error
+        )
+
+
+        flash(
+            "Unable to load complaint information.",
+            "error"
+        )
+
+
+    finally:
+
+        cursor.close()
+        conn.close()
+
+
+    return render_template(
+        "hod_dashboard.html",
+        complaints=complaints
+    )
+
+
+# ============================================================
+# DIRECTOR LOGIN
+# ============================================================
+
+@app.route("/director-login")
+def director_login():
+
+    return """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>ResolveX - Director</title>
+    </head>
+
+    <body>
+
+        <h2>Director Login</h2>
+
+        <p>
+            Director module is under development.
+        </p>
+
+        <a href="/">
+            Return to ResolveX
+        </a>
+
+    </body>
+    </html>
+    """
+
+
+# ============================================================
+# ADMIN LOGIN
+# ============================================================
+
+@app.route("/admin-login")
+def admin_login():
+
+    return """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>ResolveX - Admin</title>
+    </head>
+
+    <body>
+
+        <h2>Admin Login</h2>
+
+        <p>
+            Admin module is under development.
+        </p>
+
+        <a href="/">
+            Return to ResolveX
+        </a>
+
+    </body>
+    </html>
+    """
+
+
+# ============================================================
+# 404 ERROR
+# ============================================================
+
+@app.errorhandler(404)
+def page_not_found(error):
+
+    return """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>ResolveX - Page Not Found</title>
+    </head>
+
+    <body>
+
+        <h2>Page Not Found</h2>
+
+        <p>
+            The requested page does not exist.
+        </p>
+
+        <a href="/">
+            Return to ResolveX
+        </a>
+
+    </body>
+    </html>
+    """, 404
+
+
+# ============================================================
+# 500 ERROR
+# ============================================================
+
+@app.errorhandler(500)
+def internal_server_error(error):
+
+    return """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>ResolveX - Server Error</title>
+    </head>
+
+    <body>
+
+        <h2>Something went wrong</h2>
+
+        <p>
+            Please check the Flask terminal for the error.
+        </p>
+
+        <a href="/">
+            Return to ResolveX
+        </a>
+
+    </body>
+    </html>
+    """, 500
+
+
+# ============================================================
+# START APPLICATION
+# ============================================================
+
+if __name__ == "__main__":
+
+    print("")
+    print("==============================================")
+    print("           RESOLVEX IS STARTING")
+    print("==============================================")
+    print("Student Login : /student-login")
+    print("Student Register : /student-register")
+    print("Student Dashboard : /student-dashboard")
+    print("HOD Login : /hod-login")
+    print("==============================================")
+    print("")
+
+
+    app.run(
+        debug=True,
+        host="127.0.0.1",
+        port=5000
+    )
