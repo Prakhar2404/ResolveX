@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ResolveX | Select Login Portal</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* =====================================================
+           RESOLVEX - LOGIN PORTAL SELECTOR
+           Orange = Dominant (#ff7518 / #ff7a00)
+           Blue   = Secondary (#123f78 / #104f8c)
+           Black  = Minimal (#111827 / #171717)
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(255, 117, 24, 0.12), transparent 35%),
+                radial-gradient(circle at 90% 90%, rgba(18, 63, 120, 0.08), transparent 35%),
+                linear-gradient(135deg, #fffaf5, #f4f8fc);
+            display: flex;
+            flex-direction: column;
+            color: #111827;
+        }
+
+        /* Top Header */
+        .portal-header {
+            width: 100%;
+            padding: 24px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(18, 63, 120, 0.08);
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .portal-brand {
+            font-size: 26px;
+            font-weight: 900;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+            color: #123f78;
+        }
+
+        .portal-brand span {
+            color: #ff7518;
+        }
+
+        .portal-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #123f78;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: white;
+            border: 1px solid rgba(18, 63, 120, 0.15);
+            transition: all 0.2s ease;
+        }
+
+        .portal-back-btn:hover {
+            border-color: #ff7518;
+            color: #ff7518;
+            transform: translateX(-3px);
+            box-shadow: 0 4px 12px rgba(255, 117, 24, 0.12);
+        }
+
+        /* Main Container */
+        .portal-main {
+            flex: 1;
+            width: min(1180px, 92%);
+            margin: 0 auto;
+            padding: 50px 0 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .portal-intro {
+            text-align: center;
+            max-width: 680px;
+            margin-bottom: 45px;
+        }
+
+        .portal-eyebrow {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #ff7518;
+            background: rgba(255, 117, 24, 0.12);
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        .portal-intro h1 {
+            font-size: clamp(2rem, 3.5vw, 2.75rem);
+            font-weight: 900;
+            line-height: 1.15;
+            letter-spacing: -0.5px;
+            color: #111827;
+            margin-bottom: 14px;
+        }
+
+        .portal-intro h1 span {
+            color: #ff7518;
+        }
+
+        .portal-intro p {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #4b5563;
+        }
+
+        /* 3-Card Grid */
+        .portal-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+        }
+
+        .portal-card {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid rgba(18, 63, 120, 0.10);
+            padding: 34px 28px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .portal-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: transparent;
+            transition: background 0.25s ease;
+        }
+
+        .portal-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 117, 24, 0.4);
+            box-shadow: 0 20px 45px rgba(255, 117, 24, 0.14);
+        }
+
+        .portal-card:hover::before {
+            background: linear-gradient(90deg, #ff7518, #123f78);
+        }
+
+        .portal-card:active {
+            transform: translateY(-4px) scale(0.99);
+        }
+
+        /* Card Icon */
+        .portal-icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 22px;
+            transition: transform 0.3s ease;
+        }
+
+        .portal-card:hover .portal-icon-box {
+            transform: scale(1.08);
+        }
+
+        .icon-student {
+            background: rgba(255, 117, 24, 0.12);
+            color: #ff7518;
+        }
+
+        .icon-hod {
+            background: rgba(18, 63, 120, 0.10);
+            color: #123f78;
+        }
+
+        .icon-director {
+            background: rgba(234, 88, 12, 0.10);
+            color: #c2410c;
+        }
+
+        .portal-icon-box svg {
+            width: 30px;
+            height: 30px;
+        }
+
+        /* Role Badge */
+        .portal-role-badge {
+            align-self: flex-start;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .badge-student {
+            background: #fff3e8;
+            color: #d95d08;
+        }
+
+        .badge-hod {
+            background: #eef5fc;
+            color: #0d4a8f;
+        }
+
+        .badge-director {
+            background: #fef3eb;
+            color: #9a3412;
+        }
+
+        .portal-card h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 10px;
+        }
+
+        .portal-card p.portal-desc {
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #6b7280;
+            margin-bottom: 24px;
+            flex: 1;
+        }
+
+        /* Feature List */
+        .portal-perks {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 28px 0;
+            border-top: 1px dashed rgba(18, 63, 120, 0.12);
+            padding-top: 18px;
+        }
+
+        .portal-perks li {
+            font-size: 12.5px;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .portal-perks li:last-child {
+            margin-bottom: 0;
+        }
+
+        .portal-perks li svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            color: #ff7518;
+        }
+
+        /* CTA Button */
+        .portal-action-btn {
+            width: 100%;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 800;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-student {
+            background: #ff7518;
+            color: white;
+        }
+
+        .btn-student:hover {
+            background: #e6640c;
+        }
+
+        .btn-hod {
+            background: #123f78;
+            color: white;
+        }
+
+        .btn-hod:hover {
+            background: #0b3161;
+        }
+
+        .btn-director {
+            background: #1f2937;
+            color: white;
+        }
+
+        .btn-director:hover {
+            background: #111827;
+        }
+
+        .portal-action-btn svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .portal-card:hover .portal-action-btn svg {
+            transform: translateX(4px);
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 960px) {
+            .portal-grid {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+            }
+            .portal-main {
+                padding: 30px 0 50px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+    <header class="portal-header">
+        <a href="{{ url_for('home') }}" class="portal-brand">
+            Resolve<span>X</span>
+        </a>
+
+        <a href="{{ url_for('home') }}" class="portal-back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px;">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Back to Home
+        </a>
+    </header>
+
+
+    <!-- =====================================================
+         MAIN PORTAL SELECTION
+    ====================================================== -->
+    <main class="portal-main">
+
+        <div class="portal-intro">
+            <span class="portal-eyebrow">Authentication Portals</span>
+            <h1>Choose Your <span>Role</span> to Log In</h1>
+            <p>
+                Select your designated role below to securely access the ResolveX complaint management system.
+            </p>
+        </div>
+
+        <div class="portal-grid">
+
+            <!-- 1. STUDENT OPTION -->
+            <a href="{{ url_for('student_login') }}" class="portal-card">
+                <div class="portal-icon-box icon-student">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                    </svg>
+                </div>
+
+                <span class="portal-role-badge badge-student">Student</span>
+                <h2>Student Portal</h2>
+                <p class="portal-desc">
+                    Log in with your barcode or student ID to submit complaints, attach proof, and track live status.
+                </p>
+
+                <ul class="portal-perks">
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Submit complaints with photo & video proof
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Track real-time resolution progress
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Manage student profile & complaint history
+                    </li>
+                </ul>
+
+                <div class="portal-action-btn btn-student">
+                    <span>Login as Student</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </div>
+            </a>
+
+
+            <!-- 2. HOD OPTION -->
+            <a href="{{ url_for('hod_login') }}" class="portal-card">
+                <div class="portal-icon-box icon-hod">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                </div>
+
+                <span class="portal-role-badge badge-hod">Department Head</span>
+                <h2>HOD Portal</h2>
+                <p class="portal-desc">
+                    Access departmental grievances, review submitted student evidence, and provide official resolution remarks.
+                </p>
+
+                <ul class="portal-perks">
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Review assigned departmental complaints
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Update complaint statuses & provide remarks
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Direct communication with campus students
+                    </li>
+                </ul>
+
+                <div class="portal-action-btn btn-hod">
+                    <span>Login as HOD</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </div>
+            </a>
+
+
+            <!-- 3. DIRECTOR OPTION -->
+            <a href="{{ url_for('director_login') }}" class="portal-card">
+                <div class="portal-icon-box icon-director">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </div>
+
+                <span class="portal-role-badge badge-director">Executive</span>
+                <h2>Director Portal</h2>
+                <p class="portal-desc">
+                    Comprehensive campus oversight, institutional review of escalated complaints, and administrative governance.
+                </p>
+
+                <ul class="portal-perks">
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Campus-wide grievance monitoring
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Escalated case intervention & executive notes
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Institutional resolution performance audits
+                    </li>
+                </ul>
+
+                <div class="portal-action-btn btn-director">
+                    <span>Login as Director</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </div>
+            </a>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
