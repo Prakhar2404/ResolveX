@@ -436,10 +436,16 @@
             font-weight: 900;
 
             pointer-events: none;
+
+            z-index: 2;
         }
 
         .form-control,
-        .form-select {
+        .form-select,
+        .input-wrapper input,
+        .input-wrapper select,
+        .form-group .input-wrapper input,
+        .form-group .input-wrapper select {
             width: 100%;
 
             height: 46px;
@@ -456,7 +462,7 @@
             outline: none;
 
             padding:
-                0 12px 0 38px;
+                0 12px 0 46px !important;
 
             font-family: inherit;
 

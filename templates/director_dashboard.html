@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Director Dashboard | ResolveX</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* =====================================================
+           RESOLVEX - DIRECTOR DASHBOARD
+           Theme: Executive Navy (#0b3161) + Orange Accent (#ff7518)
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background:
+                radial-gradient(circle at 5% 5%, rgba(255, 117, 24, 0.10), transparent 30%),
+                radial-gradient(circle at 95% 95%, rgba(11, 49, 97, 0.10), transparent 30%),
+                linear-gradient(135deg, #fffaf5, #f1f5f9);
+            min-height: 100vh;
+            color: #111827;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Bar */
+        .topbar {
+            height: 80px;
+            background: linear-gradient(135deg, #0b3161, #123f78);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6%;
+            box-shadow: 0 8px 25px rgba(11, 49, 97, 0.25);
+            color: white;
+        }
+
+        .topbar-brand {
+            font-size: 24px;
+            font-weight: 900;
+            text-decoration: none;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+
+        .topbar-brand span {
+            color: #ff7518;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .role-pill {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .logout-btn {
+            background: #ff7518;
+            color: white;
+            text-decoration: none;
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: #e6640c;
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            width: min(1280px, 92%);
+            margin: 0 auto;
+            padding: 36px 0 60px;
+        }
+
+        .welcome-header {
+            margin-bottom: 30px;
+        }
+
+        .welcome-header h1 {
+            font-size: 28px;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .welcome-header p {
+            color: #64748b;
+            font-size: 14.5px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 36px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 18px;
+            padding: 24px;
+            border: 1px solid rgba(11, 49, 97, 0.08);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #64748b;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .stat-total .value { color: #0b3161; }
+        .stat-pending .value { color: #f59e0b; }
+        .stat-progress .value { color: #3b82f6; }
+        .stat-resolved .value { color: #10b981; }
+
+        /* Flash Message */
+        .flash-container {
+            margin-bottom: 24px;
+        }
+
+        .flash-message {
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #16a34a;
+        }
+
+        .flash-message.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+
+        /* Complaints Section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .complaints-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .complaint-card {
+            background: white;
+            border-radius: 18px;
+            border: 1px solid rgba(11, 49, 97, 0.10);
+            padding: 26px 28px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .complaint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .complaint-title-group h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .complaint-meta {
+            font-size: 13px;
+            color: #64748b;
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .complaint-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-badge {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .badge-in-progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .badge-resolved {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        .complaint-desc {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #334155;
+            background: #f8fafc;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border-left: 3px solid #ff7518;
+        }
+
+        /* Remarks Section */
+        .remarks-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .remark-box {
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .hod-remark-box {
+            background: #f0f7ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+        }
+
+        .director-remark-box {
+            background: #fff8f1;
+            border: 1px solid #fed7aa;
+            color: #9a3412;
+        }
+
+        .remark-box strong {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 4px;
+        }
+
+        /* Director Action Form */
+        .director-action-form {
+            background: #fafafa;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-top: 8px;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .director-action-form input[type="text"] {
+            flex: 1;
+            min-width: 260px;
+            height: 42px;
+            padding: 0 14px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 13.5px;
+            outline: none;
+        }
+
+        .director-action-form input[type="text"]:focus {
+            border-color: #ff7518;
+        }
+
+        .director-action-form select {
+            height: 42px;
+            padding: 0 14px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 13.5px;
+            background: white;
+            outline: none;
+            font-weight: 600;
+        }
+
+        .director-action-form button {
+            height: 42px;
+            padding: 0 20px;
+            background: #0b3161;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .director-action-form button:hover {
+            background: #ff7518;
+        }
+
+        .empty-state {
+            background: white;
+            border-radius: 18px;
+            padding: 50px 20px;
+            text-align: center;
+            color: #64748b;
+            font-size: 15px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        @media (max-width: 860px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .remarks-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <a href="{{ url_for('director_dashboard') }}" class="topbar-brand">
+            Resolve<span>X</span> Director
+        </a>
+
+        <div class="topbar-right">
+            <span class="role-pill">Executive Admin</span>
+            <a href="{{ url_for('director_logout') }}" class="logout-btn">
+                Logout
+            </a>
+        </div>
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="welcome-header">
+            <h1>Director Executive Portal</h1>
+            <p>Institutional oversight of all campus complaints and student grievances across departments.</p>
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- STATS GRID -->
+        <div class="stats-grid">
+            <div class="stat-card stat-total">
+                <span class="label">Total Complaints</span>
+                <span class="value">{{ total_count }}</span>
+            </div>
+            <div class="stat-card stat-pending">
+                <span class="label">Pending Review</span>
+                <span class="value">{{ pending_count }}</span>
+            </div>
+            <div class="stat-card stat-progress">
+                <span class="label">In Progress</span>
+                <span class="value">{{ progress_count }}</span>
+            </div>
+            <div class="stat-card stat-resolved">
+                <span class="label">Resolved</span>
+                <span class="value">{{ resolved_count }}</span>
+            </div>
+        </div>
+
+        <!-- COMPLAINTS LIST -->
+        <div class="section-header">
+            <h2>Campus Grievance Log ({{ complaints|length }})</h2>
+        </div>
+
+        {% if complaints %}
+            <div class="complaints-list">
+                {% for c in complaints %}
+                    <div class="complaint-card">
+                        <div class="complaint-header">
+                            <div class="complaint-title-group">
+                                <h3>#{{ c.complaint_id }} - {{ c.title }}</h3>
+                                <div class="complaint-meta">
+                                    <span><b>Student:</b> {{ c.full_name or 'Anonymous' }} ({{ c.course or 'General' }}, Year {{ c.year or '-' }})</span>
+                                    <span>&bull;</span>
+                                    <span><b>Category:</b> {{ c.category }}</span>
+                                    <span>&bull;</span>
+                                    <span><b>Submitted:</b> {{ c.created_at }}</span>
+                                </div>
+                            </div>
+
+                            <span class="status-badge
+                                {% if c.status == 'Pending' %}badge-pending
+                                {% elif c.status == 'In Progress' %}badge-in-progress
+                                {% elif c.status == 'Resolved' %}badge-resolved
+                                {% else %}badge-pending{% endif %}">
+                                {{ c.status }}
+                            </span>
+                        </div>
+
+                        <div class="complaint-desc">
+                            {{ c.description }}
+                        </div>
+
+                        <div class="remarks-grid">
+                            <div class="remark-box hod-remark-box">
+                                <strong>HOD Remark:</strong>
+                                {{ c.hod_remark or 'No remark provided by HOD yet.' }}
+                            </div>
+
+                            <div class="remark-box director-remark-box">
+                                <strong>Director Executive Note:</strong>
+                                {{ c.director_remark or 'No director note added.' }}
+                            </div>
+                        </div>
+
+                        <!-- Update Director Remark & Status -->
+                        <form
+                            method="POST"
+                            action="{{ url_for('director_update_remark', complaint_id=c.complaint_id) }}"
+                            class="director-action-form"
+                        >
+                            <input
+                                type="text"
+                                name="director_remark"
+                                placeholder="Add or update Director directive/remark..."
+                                value="{{ c.director_remark or '' }}"
+                                required
+                            >
+
+                            <select name="status">
+                                <option value="Pending" {% if c.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="In Progress" {% if c.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                <option value="Resolved" {% if c.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                            </select>
+
+                            <button type="submit">
+                                Update Directive
+                            </button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                No complaints recorded in the campus database at this time.
+            </div>
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

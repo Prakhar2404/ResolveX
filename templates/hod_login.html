@@ -473,10 +473,14 @@
             font-weight: 800;
 
             pointer-events: none;
+
+            z-index: 2;
         }
 
 
-        .form-control {
+        .form-control,
+        .input-wrapper input,
+        .form-group .input-wrapper input {
 
             width: 100%;
 
@@ -488,7 +492,7 @@
             border-radius: 12px;
 
             padding:
-                0 15px 0 44px;
+                0 15px 0 48px !important;
 
             font-family: inherit;
 

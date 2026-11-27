@@ -134,13 +134,13 @@ def student_login():
     try:
 
         # ----------------------------------------------------
-        # FIND STUDENT
+        # FIND STUDENT (BY BARCODE OR EMAIL)
         # ----------------------------------------------------
 
         query = """
             SELECT *
             FROM students
-            WHERE barcode_number = %s
+            WHERE (barcode_number = %s OR email = %s)
             AND password = %s
             LIMIT 1
         """
@@ -149,6 +149,7 @@ def student_login():
         cursor.execute(
             query,
             (
+                barcode_number,
                 barcode_number,
                 password
             )
@@ -1272,31 +1273,212 @@ def hod_dashboard():
 # DIRECTOR LOGIN
 # ============================================================
 
-@app.route("/director-login")
+@app.route("/director-login", methods=["GET", "POST"])
 def director_login():
 
-    return """
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>ResolveX - Director</title>
-    </head>
+    if request.method == "GET":
 
-    <body>
+        return render_template(
+            "director_login.html"
+        )
 
-        <h2>Director Login</h2>
 
-        <p>
-            Director module is under development.
-        </p>
+    username = request.form.get(
+        "username",
+        ""
+    ).strip()
 
-        <a href="/">
-            Return to ResolveX
-        </a>
+    password = request.form.get(
+        "password",
+        ""
+    )
 
-    </body>
-    </html>
-    """
+
+    # Default Director Credentials: director / director123
+    if (
+        username == "director"
+        and password == "director123"
+    ):
+
+        session["director_logged_in"] = True
+        session["director_username"] = username
+
+        return redirect(
+            url_for("director_dashboard")
+        )
+
+
+    flash(
+        "Invalid Director credentials. Please check username and password.",
+        "error"
+    )
+
+    return redirect(
+        url_for("director_login")
+    )
+
+
+# ============================================================
+# DIRECTOR LOGOUT
+# ============================================================
+
+@app.route("/director-logout")
+def director_logout():
+
+    session.pop(
+        "director_logged_in",
+        None
+    )
+
+    session.pop(
+        "director_username",
+        None
+    )
+
+    return redirect(
+        url_for("director_login")
+    )
+
+
+# ============================================================
+# DIRECTOR DASHBOARD
+# ============================================================
+
+@app.route("/director-dashboard")
+def director_dashboard():
+
+    if not session.get("director_logged_in"):
+
+        return redirect(
+            url_for("director_login")
+        )
+
+
+    conn = get_connection()
+
+    if conn is None:
+
+        flash(
+            "Database connection failed.",
+            "error"
+        )
+
+        return render_template(
+            "director_dashboard.html",
+            complaints=[],
+            total_count=0,
+            pending_count=0,
+            progress_count=0,
+            resolved_count=0
+        )
+
+
+    cursor = conn.cursor(
+        dictionary=True
+    )
+
+    complaints = []
+
+    try:
+
+        cursor.execute(
+            """
+            SELECT
+                complaints.*,
+                students.full_name,
+                students.course,
+                students.year
+            FROM complaints
+            LEFT JOIN students
+                ON complaints.student_id = students.student_id
+            ORDER BY complaints.complaint_id DESC
+            """
+        )
+
+        complaints = cursor.fetchall()
+
+    except Exception as error:
+
+        print("DIRECTOR DASHBOARD ERROR:", error)
+        flash("Unable to load campus complaints.", "error")
+
+    finally:
+
+        cursor.close()
+        conn.close()
+
+
+    total_count = len(complaints)
+    pending_count = sum(1 for c in complaints if c.get("status") == "Pending")
+    progress_count = sum(1 for c in complaints if c.get("status") == "In Progress")
+    resolved_count = sum(1 for c in complaints if c.get("status") == "Resolved")
+
+    return render_template(
+        "director_dashboard.html",
+        complaints=complaints,
+        total_count=total_count,
+        pending_count=pending_count,
+        progress_count=progress_count,
+        resolved_count=resolved_count
+    )
+
+
+# ============================================================
+# DIRECTOR UPDATE REMARK & STATUS
+# ============================================================
+
+@app.route("/director-update-remark/<int:complaint_id>", methods=["POST"])
+def director_update_remark(complaint_id):
+
+    if not session.get("director_logged_in"):
+
+        return redirect(
+            url_for("director_login")
+        )
+
+
+    director_remark = request.form.get("director_remark", "").strip()
+    status = request.form.get("status", "In Progress")
+
+    conn = get_connection()
+
+    if conn is None:
+
+        flash("Database error occurred.", "error")
+        return redirect(url_for("director_dashboard"))
+
+
+    cursor = conn.cursor()
+
+    try:
+
+        cursor.execute(
+            """
+            UPDATE complaints
+            SET director_remark = %s, status = %s
+            WHERE complaint_id = %s
+            """,
+            (
+                director_remark,
+                status,
+                complaint_id
+            )
+        )
+
+        conn.commit()
+        flash(f"Complaint #{complaint_id} updated successfully.", "success")
+
+    except Exception as error:
+
+        print("DIRECTOR UPDATE REMARK ERROR:", error)
+        flash("Failed to update complaint directive.", "error")
+
+    finally:
+
+        cursor.close()
+        conn.close()
+
+    return redirect(url_for("director_dashboard"))
 
 
 # ============================================================

@@ -538,6 +538,30 @@ body {
     transition: 0.2s ease;
 }
 
+/* Ensure inputs with icons inside .input-wrapper have proper left padding */
+.input-wrapper input,
+.input-wrapper select,
+.input-wrapper textarea,
+.input-wrapper .form-control,
+.form-group .input-wrapper input,
+.form-group .input-wrapper select,
+.form-group .input-wrapper textarea,
+.form-group .input-wrapper .form-control {
+    padding-left: 48px !important;
+}
+
+.input-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--orange);
+    font-size: 16px;
+    font-weight: 800;
+    pointer-events: none;
+    z-index: 2;
+}
+
 
 .form-group input:focus,
 .form-group select:focus,

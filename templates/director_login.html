@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Director Login | ResolveX</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* =====================================================
+           RESOLVEX - DIRECTOR LOGIN
+           Executive Theme: Orange Accent (#ff7518) + Deep Navy (#0b3161)
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(255, 117, 24, 0.12), transparent 35%),
+                radial-gradient(circle at 90% 90%, rgba(11, 49, 97, 0.12), transparent 35%),
+                linear-gradient(135deg, #fffaf5, #f1f5f9);
+            display: flex;
+            flex-direction: column;
+            color: #111827;
+        }
+
+        /* Top Header */
+        .login-header {
+            width: 100%;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(11, 49, 97, 0.08);
+        }
+
+        .brand {
+            font-size: 26px;
+            font-weight: 900;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+            color: #0b3161;
+        }
+
+        .brand .brand-orange {
+            color: #ff7518;
+        }
+
+        .back-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: #0b3161;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            background: white;
+            border: 1px solid rgba(11, 49, 97, 0.15);
+            transition: all 0.2s ease;
+        }
+
+        .back-home:hover {
+            border-color: #ff7518;
+            color: #ff7518;
+            transform: translateX(-3px);
+            box-shadow: 0 4px 12px rgba(255, 117, 24, 0.12);
+        }
+
+        /* Main Container */
+        .login-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px 60px;
+        }
+
+        .director-card {
+            width: min(480px, 100%);
+            background: white;
+            border-radius: 24px;
+            padding: 44px 38px;
+            box-shadow: 0 20px 50px rgba(11, 49, 97, 0.10);
+            border: 1px solid rgba(11, 49, 97, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .director-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ff7518, #0b3161);
+        }
+
+        .director-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: #9a3412;
+            background: #fef3eb;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .director-card h1 {
+            font-size: 26px;
+            font-weight: 900;
+            color: #111827;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .director-card p.subtitle {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        /* Demo Box */
+        .demo-credentials-box {
+            background: #fff8f1;
+            border: 1px dashed #ff7518;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            font-size: 12.5px;
+            color: #9a3412;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .demo-credentials-box strong {
+            color: #ff7518;
+            font-size: 11px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        /* Flash Message */
+        .flash-container {
+            margin-bottom: 20px;
+        }
+
+        .flash-message {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .flash-message.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .form-group label span {
+            color: #ef4444;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ff7518;
+            font-size: 16px;
+            font-weight: 800;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .input-wrapper input,
+        .form-group .input-wrapper input {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px 0 48px !important;
+            font-size: 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            background: #f8fafc;
+            color: #0f172a;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .input-wrapper input[type="password"] {
+            padding-right: 65px !important;
+        }
+
+        .input-wrapper input:focus {
+            background: white;
+            border-color: #ff7518;
+            box-shadow: 0 0 0 4px rgba(255, 117, 24, 0.12);
+        }
+
+        .show-password {
+            position: absolute;
+            right: 12px;
+            background: transparent;
+            border: none;
+            color: #0b3161;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 6px;
+        }
+
+        .show-password:hover {
+            color: #ff7518;
+            background: rgba(255, 117, 24, 0.08);
+        }
+
+        /* Submit Button */
+        .login-submit-button {
+            width: 100%;
+            height: 48px;
+            background: #0b3161;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 20px rgba(11, 49, 97, 0.25);
+            margin-top: 24px;
+        }
+
+        .login-submit-button:hover {
+            background: #072244;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(11, 49, 97, 0.32);
+        }
+
+        .login-submit-button:active {
+            transform: translateY(0);
+        }
+
+        .footer-note {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #f1f5f9;
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP NAVIGATION -->
+    <header class="login-header">
+        <a href="{{ url_for('home') }}" class="brand">
+            <span class="brand-orange">Resolve</span>X
+        </a>
+
+        <a href="{{ url_for('login') }}" class="back-home">
+            ← Back to Portals
+        </a>
+    </header>
+
+
+    <!-- MAIN LOGIN CARD -->
+    <main class="login-container">
+
+        <div class="director-card">
+
+            <div class="director-badge">
+                Executive Leadership
+            </div>
+
+            <h1>Director Login</h1>
+            <p class="subtitle">
+                Authorized institutional access for high-level grievance oversight, escalations, and campus governance.
+            </p>
+
+            <!-- DEMO CREDENTIALS -->
+            <div class="demo-credentials-box">
+                <strong>Director Credentials:</strong>
+                <div>Username: <b>director</b></div>
+                <div>Password: <b>director123</b></div>
+            </div>
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container">
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form
+                method="POST"
+                action="{{ url_for('director_login') }}"
+                autocomplete="off"
+            >
+                <div class="form-group">
+                    <label for="username">
+                        Director Username <span>*</span>
+                    </label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">#</span>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="e.g. director"
+                            required
+                            autocomplete="username"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">
+                        Password <span>*</span>
+                    </label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">•</span>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter password"
+                            required
+                            autocomplete="current-password"
+                        >
+
+                        <button
+                            type="button"
+                            class="show-password"
+                            id="togglePassword"
+                        >
+                            SHOW
+                        </button>
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    class="login-submit-button"
+                >
+                    <span>Sign In as Director</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </form>
+
+            <div class="footer-note">
+                Institutional administration portal &bull; ResolveX Governance
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        const passwordInput = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
+
+        togglePassword.addEventListener("click", function () {
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                togglePassword.textContent = "HIDE";
+            } else {
+                passwordInput.type = "password";
+                togglePassword.textContent = "SHOW";
+            }
+        });
+    </script>
+
+</body>
+</html>
