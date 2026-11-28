@@ -1,1424 +1,483 @@
-{% extends "base.html" %}
-
-{% block title %}Complaint History | ResolveX{% endblock %}
-
-{% block content %}
-
-<div class="history-page">
-
-    <!-- =========================
-         PAGE HEADER
-    ========================== -->
-    <section class="history-hero">
-
-        <div class="history-hero-content">
-
-            <div class="eyebrow">
-                RESOLVEX • STUDENT SERVICES
-            </div>
-
-            <h1>
-                My Complaint <span>History</span>
-            </h1>
-
-            <p>
-                Track your registered complaints, their current status,
-                and responses from the concerned authority.
-            </p>
-
-        </div>
-
-        <div class="history-hero-icon">
-            <div class="history-icon-circle">
-                <span>✓</span>
-            </div>
-        </div>
-
-    </section>
-
-
-    <!-- =========================
-         SUMMARY
-    ========================== -->
-
-    {% if complaints %}
-
-    <section class="history-summary">
-
-        <div class="history-stat">
-
-            <div class="history-stat-icon">
-                #
-            </div>
-
-            <div>
-                <span>Total Complaints</span>
-                <strong>{{ complaints|length }}</strong>
-            </div>
-
-        </div>
-
-
-        <div class="history-stat">
-
-            <div class="history-stat-icon">
-                ↻
-            </div>
-
-            <div>
-                <span>Active Cases</span>
-
-                <strong>
-                    {{
-                        complaints
-                        |selectattr("status", "ne", "Resolved")
-                        |selectattr("status", "ne", "Denied")
-                        |list
-                        |length
-                    }}
-                </strong>
-            </div>
-
-        </div>
-
-
-        <div class="history-stat">
-
-            <div class="history-stat-icon">
-                ✓
-            </div>
-
-            <div>
-                <span>Resolved</span>
-
-                <strong>
-                    {{
-                        complaints
-                        |selectattr("status", "equalto", "Resolved")
-                        |list
-                        |length
-                    }}
-                </strong>
-            </div>
-
-        </div>
-
-    </section>
-
-    {% endif %}
-
-
-    <!-- =========================
-         COMPLAINT LIST
-    ========================== -->
-
-    <section class="history-section">
-
-        <div class="section-heading">
-
-            <div>
-                <div class="eyebrow">
-                    CASE RECORDS
-                </div>
-
-                <h2>
-                    Your registered complaints
-                </h2>
-
-                <p>
-                    Every complaint remains available here so you can
-                    follow its progress.
-                </p>
-            </div>
-
-        </div>
-
-
-        {% if complaints %}
-
-        <div class="complaint-history-list">
-
-            {% for complaint in complaints %}
-
-            <article class="history-card">
-
-                <!-- =========================
-                     CARD TOP
-                ========================== -->
-
-                <div class="history-card-top">
-
-                    <div class="complaint-number">
-
-                        <span>
-                            COMPLAINT
-                        </span>
-
-                        <strong>
-                            #{{ complaint.complaint_id }}
-                        </strong>
-
-                    </div>
-
-
-                    <div class="complaint-status">
-
-                        {% if complaint.status == "Resolved" %}
-
-                            <span class="status-badge status-resolved">
-                                <span class="status-dot"></span>
-                                Resolved
-                            </span>
-
-                        {% elif complaint.status == "Denied" %}
-
-                            <span class="status-badge status-denied">
-                                <span class="status-dot"></span>
-                                Denied
-                            </span>
-
-                        {% elif complaint.status == "In Progress" %}
-
-                            <span class="status-badge status-progress">
-                                <span class="status-dot"></span>
-                                In Progress
-                            </span>
-
-                        {% elif complaint.status == "Passed to Director" %}
-
-                            <span class="status-badge status-director">
-                                <span class="status-dot"></span>
-                                Passed to Director
-                            </span>
-
-                        {% else %}
-
-                            <span class="status-badge status-pending">
-                                <span class="status-dot"></span>
-                                {{ complaint.status or "Pending" }}
-                            </span>
-
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-
-                <!-- =========================
-                     TITLE
-                ========================== -->
-
-                <div class="history-card-title">
-
-                    <h3>
-                        {{ complaint.title }}
-                    </h3>
-
-                    {% if complaint.category %}
-
-                    <span class="category-tag">
-                        {{ complaint.category }}
-                    </span>
-
-                    {% endif %}
-
-                </div>
-
-
-                <!-- =========================
-                     DESCRIPTION
-                ========================== -->
-
-                <div class="complaint-description">
-
-                    <div class="description-label">
-                        COMPLAINT DESCRIPTION
-                    </div>
-
-                    <p>
-                        {{ complaint.description }}
-                    </p>
-
-                </div>
-
-
-                <!-- =========================
-                     AUTHORITY RESPONSE
-                ========================== -->
-
-                {% if complaint.hod_remark %}
-
-                <div class="authority-response">
-
-                    <div class="response-icon">
-                        ✓
-                    </div>
-
-                    <div class="response-content">
-
-                        <span>
-                            HOD RESPONSE
-                        </span>
-
-                        <p>
-                            {{ complaint.hod_remark }}
-                        </p>
-
-                    </div>
-
-                </div>
-
-                {% endif %}
-
-
-                <!-- =========================
-                     DIRECTOR RESPONSE
-                ========================== -->
-
-                {% if complaint.director_remark %}
-
-                <div class="authority-response director-response">
-
-                    <div class="response-icon">
-                        D
-                    </div>
-
-                    <div class="response-content">
-
-                        <span>
-                            DIRECTOR RESPONSE
-                        </span>
-
-                        <p>
-                            {{ complaint.director_remark }}
-                        </p>
-
-                    </div>
-
-                </div>
-
-                {% endif %}
-
-
-                <!-- =========================
-                     ATTACHMENTS
-                ========================== -->
-
-                {% set has_images = complaint.image1 or complaint.image2 or complaint.image3 or complaint.image4 or complaint.image5 %}
-
-                {% if has_images or complaint.video %}
-
-                <div class="evidence-section">
-
-                    <div class="description-label">
-                        SUBMITTED EVIDENCE
-                    </div>
-
-
-                    {% if has_images %}
-
-                    <div class="evidence-grid">
-
-                        {% if complaint.image1 %}
-                        <a href="{{ url_for('static', filename='uploads/images/' ~ complaint.image1) }}"
-                           target="_blank"
-                           class="evidence-item">
-
-                            <img
-                                src="{{ url_for('static', filename='uploads/images/' ~ complaint.image1) }}"
-                                alt="Complaint image 1"
-                            >
-
-                            <span>Image 1</span>
-
-                        </a>
-                        {% endif %}
-
-
-                        {% if complaint.image2 %}
-                        <a href="{{ url_for('static', filename='uploads/images/' ~ complaint.image2) }}"
-                           target="_blank"
-                           class="evidence-item">
-
-                            <img
-                                src="{{ url_for('static', filename='uploads/images/' ~ complaint.image2) }}"
-                                alt="Complaint image 2"
-                            >
-
-                            <span>Image 2</span>
-
-                        </a>
-                        {% endif %}
-
-
-                        {% if complaint.image3 %}
-                        <a href="{{ url_for('static', filename='uploads/images/' ~ complaint.image3) }}"
-                           target="_blank"
-                           class="evidence-item">
-
-                            <img
-                                src="{{ url_for('static', filename='uploads/images/' ~ complaint.image3) }}"
-                                alt="Complaint image 3"
-                            >
-
-                            <span>Image 3</span>
-
-                        </a>
-                        {% endif %}
-
-
-                        {% if complaint.image4 %}
-                        <a href="{{ url_for('static', filename='uploads/images/' ~ complaint.image4) }}"
-                           target="_blank"
-                           class="evidence-item">
-
-                            <img
-                                src="{{ url_for('static', filename='uploads/images/' ~ complaint.image4) }}"
-                                alt="Complaint image 4"
-                            >
-
-                            <span>Image 4</span>
-
-                        </a>
-                        {% endif %}
-
-
-                        {% if complaint.image5 %}
-                        <a href="{{ url_for('static', filename='uploads/images/' ~ complaint.image5) }}"
-                           target="_blank"
-                           class="evidence-item">
-
-                            <img
-                                src="{{ url_for('static', filename='uploads/images/' ~ complaint.image5) }}"
-                                alt="Complaint image 5"
-                            >
-
-                            <span>Image 5</span>
-
-                        </a>
-                        {% endif %}
-
-                    </div>
-
-                    {% endif %}
-
-
-                    {% if complaint.video %}
-
-                    <div class="video-evidence">
-
-                        <video controls>
-
-                            <source
-                                src="{{ url_for('static', filename='uploads/videos/' ~ complaint.video) }}"
-                                type="video/mp4"
-                            >
-
-                            Your browser does not support video playback.
-
-                        </video>
-
-                    </div>
-
-                    {% endif %}
-
-                </div>
-
-                {% endif %}
-
-
-                <!-- =========================
-                     CARD FOOTER
-                ========================== -->
-
-                <div class="history-card-footer">
-
-                    <div class="case-info">
-
-                        <span class="info-label">
-                            CASE STATUS
-                        </span>
-
-                        <span class="info-value">
-                            {{ complaint.status or "Pending" }}
-                        </span>
-
-                    </div>
-
-
-                    <div class="case-info">
-
-                        <span class="info-label">
-                            RESOLUTION FLOW
-                        </span>
-
-                        <span class="info-value">
-
-                            {% if complaint.status == "Passed to Director" %}
-                                HOD → Director
-
-                            {% elif complaint.status == "Resolved" %}
-                                Resolved
-
-                            {% elif complaint.status == "Denied" %}
-                                Decision issued
-
-                            {% elif complaint.status == "In Progress" %}
-                                HOD Review
-
-                            {% else %}
-                                HOD Review
-                            {% endif %}
-
-                        </span>
-
-                    </div>
-
-                </div>
-
-            </article>
-
-            {% endfor %}
-
-        </div>
-
-
-        {% else %}
-
-        <!-- =========================
-             EMPTY STATE
-        ========================== -->
-
-        <div class="empty-history">
-
-            <div class="empty-history-icon">
-                +
-            </div>
-
-            <div class="eyebrow">
-                NO CASES YET
-            </div>
-
-            <h2>
-                Your complaint history is empty
-            </h2>
-
-            <p>
-                You haven't registered any complaints yet.
-                Once you submit an issue, its complete progress
-                will appear here.
-            </p>
-
-            <a
-                href="{{ url_for('register_complaint') }}"
-                class="btn btn-primary"
-            >
-                Register a Complaint
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResolveX — Grievance History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .history-container {
+            flex: 1;
+            width: min(1160px, 92%);
+            margin: 36px auto 60px;
+        }
+
+        .history-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 32px 36px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .history-header h1 {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--navy);
+            margin-bottom: 6px;
+        }
+
+        .history-header p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* FILTER BAR */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            padding: 6px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn:hover {
+            color: var(--navy);
+            border-color: var(--border-strong);
+        }
+
+        .filter-btn.active {
+            background: var(--navy);
+            color: #ffffff;
+            border-color: var(--navy);
+        }
+
+        /* COMPLAINT CARDS */
+        .complaints-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .complaint-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 28px 32px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .complaint-card:hover {
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .case-id-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--navy);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .case-category {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            padding: 3px 10px;
+            border-radius: var(--radius-full);
+        }
+
+        .complaint-title {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: var(--navy);
+            margin-bottom: 10px;
+        }
+
+        .complaint-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            white-space: pre-wrap;
+        }
+
+        /* REMARK BLOCKS */
+        .remarks-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-top: 18px;
+            margin-bottom: 16px;
+        }
+
+        .remark-card {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--brand-blue);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+        }
+
+        .remark-card.director {
+            border-left-color: var(--accent);
+        }
+
+        .remark-author {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--brand-blue);
+            margin-bottom: 4px;
+        }
+
+        .remark-card.director .remark-author {
+            color: var(--accent);
+        }
+
+        .remark-content {
+            font-size: 13.5px;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        /* ATTACHMENTS */
+        .evidence-strip {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .evidence-strip h4 {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .evidence-thumbs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .evidence-thumb {
+            width: 72px;
+            height: 72px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .evidence-thumb:hover {
+            transform: scale(1.05);
+            border-color: var(--accent);
+        }
+
+        .video-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: var(--radius-md);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--navy);
+            text-decoration: none;
+        }
+
+        .video-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .empty-state {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-full);
+            background: var(--canvas);
+            border: 1px solid var(--border-strong);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--navy);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header class="rx-navbar">
+        <div class="rx-nav-inner">
+            <a href="{{ url_for('student_dashboard') }}" class="rx-brand">
+                Resolve<span class="mark">X</span>
             </a>
 
+            <div class="rx-nav-links">
+                <a href="{{ url_for('student_dashboard') }}" class="rx-nav-item">Dashboard</a>
+                <a href="{{ url_for('register_complaint') }}" class="rx-nav-item">File Grievance</a>
+                <a href="{{ url_for('student_complaint_history') }}" class="rx-nav-item active">History</a>
+                <a href="{{ url_for('student_profile') }}" class="rx-nav-item">Profile</a>
+            </div>
+
+            <div class="rx-nav-auth">
+                <a href="{{ url_for('student_logout') }}" class="rx-btn rx-btn-secondary rx-btn-sm">
+                    Log Out
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="history-container">
+
+        <!-- HEADER -->
+        <div class="history-header">
+            <div>
+                <h1>Grievance History & Audit Trail</h1>
+                <p>Track investigation remarks, review status transitions, and examine administrative outcomes.</p>
+            </div>
+            <a href="{{ url_for('register_complaint') }}" class="rx-btn rx-btn-primary rx-btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 14px; height: 14px;">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                File New Grievance
+            </a>
         </div>
 
+        <!-- FLASH ALERTS -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- FILTER PILLS -->
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterComplaints('all')">All Grievances ({{ complaints|length }})</button>
+            <button class="filter-btn" onclick="filterComplaints('Pending')">Pending</button>
+            <button class="filter-btn" onclick="filterComplaints('In Progress')">In Progress</button>
+            <button class="filter-btn" onclick="filterComplaints('Resolved')">Resolved</button>
+            <button class="filter-btn" onclick="filterComplaints('Denied')">Denied</button>
+        </div>
+
+        <!-- COMPLAINT LIST -->
+        {% if complaints and complaints|length > 0 %}
+            <div class="complaints-list" id="complaintsList">
+                {% for c in complaints %}
+                    <div class="complaint-card" data-status="{{ c.status }}">
+                        <div class="card-top-bar">
+                            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                                <span class="case-id-tag">#CASE-{{ c.complaint_id }}</span>
+                                <span class="case-category">{{ c.category or 'General' }}</span>
+                                <span style="font-size: 12px; color: var(--text-muted);">
+                                    Filed: {{ c.created_at.strftime('%b %d, %Y') if c.created_at else 'Recorded' }}
+                                </span>
+                            </div>
+
+                            {% if c.status == 'Resolved' %}
+                                <span class="rx-badge badge-resolved">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="width: 12px; height: 12px;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    Resolved
+                                </span>
+                            {% elif c.status == 'Denied' %}
+                                <span class="rx-badge badge-denied">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="width: 12px; height: 12px;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                    Denied
+                                </span>
+                            {% elif c.status == 'In Progress' %}
+                                <span class="rx-badge badge-progress">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 12px; height: 12px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                    In Progress
+                                </span>
+                            {% else %}
+                                <span class="rx-badge badge-pending">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 12px; height: 12px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                    Pending Review
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <h2 class="complaint-title">{{ c.title }}</h2>
+                        <div class="complaint-desc">{{ c.description }}</div>
+
+                        <!-- OFFICIAL REMARKS -->
+                        {% if c.hod_remark or c.director_remark %}
+                            <div class="remarks-container">
+                                {% if c.hod_remark %}
+                                    <div class="remark-card">
+                                        <div class="remark-author">Department Head Investigation Note</div>
+                                        <div class="remark-content">{{ c.hod_remark }}</div>
+                                    </div>
+                                {% endif %}
+
+                                {% if c.director_remark %}
+                                    <div class="remark-card director">
+                                        <div class="remark-author">Executive Director Closing Directive</div>
+                                        <div class="remark-content">{{ c.director_remark }}</div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <!-- EVIDENCE ATTACHMENTS -->
+                        {% set has_images = c.image1 or c.image2 or c.image3 or c.image4 or c.image5 %}
+                        {% if has_images or c.video %}
+                            <div class="evidence-strip">
+                                <h4>Submitted Evidence</h4>
+                                <div class="evidence-thumbs">
+                                    {% if c.image1 %}
+                                        <a href="{{ url_for('static', filename='uploads/images/' ~ c.image1) }}" target="_blank">
+                                            <img src="{{ url_for('static', filename='uploads/images/' ~ c.image1) }}" alt="Evidence 1" class="evidence-thumb">
+                                        </a>
+                                    {% endif %}
+                                    {% if c.image2 %}
+                                        <a href="{{ url_for('static', filename='uploads/images/' ~ c.image2) }}" target="_blank">
+                                            <img src="{{ url_for('static', filename='uploads/images/' ~ c.image2) }}" alt="Evidence 2" class="evidence-thumb">
+                                        </a>
+                                    {% endif %}
+                                    {% if c.image3 %}
+                                        <a href="{{ url_for('static', filename='uploads/images/' ~ c.image3) }}" target="_blank">
+                                            <img src="{{ url_for('static', filename='uploads/images/' ~ c.image3) }}" alt="Evidence 3" class="evidence-thumb">
+                                        </a>
+                                    {% endif %}
+                                    {% if c.video %}
+                                        <a href="{{ url_for('static', filename='uploads/videos/' ~ c.video) }}" target="_blank" class="video-pill">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
+                                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                            </svg>
+                                            View Video Clip
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 26px; height: 26px;">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                </div>
+                <h3>No Grievances Registered</h3>
+                <p>You have not registered any grievances yet. If you encounter any academic or campus issues, our portal is ready to assist.</p>
+                <a href="{{ url_for('register_complaint') }}" class="rx-btn rx-btn-primary">
+                    File First Grievance
+                </a>
+            </div>
         {% endif %}
 
-    </section>
-
-
-    <!-- =========================
-         BACK TO DASHBOARD
-    ========================== -->
-
-    <div class="history-footer-action">
-
-        <a
-            href="{{ url_for('student_dashboard') }}"
-            class="btn btn-secondary"
-        >
-            ← Back to Dashboard
-        </a>
-
-    </div>
-
-</div>
-
-
-<style>
-
-/* =====================================================
-   RESOLVEX — COMPLAINT HISTORY
-   Orange = dominant
-   Blue = secondary
-   Black = minimal
-===================================================== */
-
-.history-page {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 35px 22px 70px;
-}
-
-
-/* =========================
-   HERO
-========================= */
-
-.history-hero {
-    background:
-        linear-gradient(
-            135deg,
-            rgba(255, 126, 20, 0.98),
-            rgba(255, 145, 35, 0.92)
-        );
-
-    border-radius: 28px;
-
-    padding: 48px 52px;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    color: white;
-
-    box-shadow:
-        0 22px 55px rgba(255, 126, 20, 0.22);
-
-    position: relative;
-
-    overflow: hidden;
-
-    margin-bottom: 28px;
-}
-
-.history-hero::after {
-    content: "";
-
-    position: absolute;
-
-    width: 320px;
-    height: 320px;
-
-    right: -110px;
-    top: -150px;
-
-    border-radius: 50%;
-
-    background: rgba(255,255,255,0.10);
-}
-
-.history-hero-content {
-    position: relative;
-    z-index: 2;
-
-    max-width: 720px;
-}
-
-.history-hero .eyebrow {
-    color: rgba(255,255,255,0.78);
-}
-
-.history-hero h1 {
-    font-size: clamp(2rem, 4vw, 3.2rem);
-
-    margin: 8px 0 12px;
-
-    line-height: 1.08;
-
-    letter-spacing: -1px;
-}
-
-.history-hero h1 span {
-    color: #0b4382;
-}
-
-.history-hero p {
-    margin: 0;
-
-    max-width: 650px;
-
-    line-height: 1.7;
-
-    color: rgba(255,255,255,0.88);
-}
-
-.history-hero-icon {
-    position: relative;
-
-    z-index: 2;
-}
-
-.history-icon-circle {
-    width: 92px;
-    height: 92px;
-
-    border-radius: 50%;
-
-    background: rgba(255,255,255,0.16);
-
-    border: 1px solid rgba(255,255,255,0.35);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    font-size: 38px;
-
-    font-weight: 800;
-}
-
-
-/* =========================
-   SUMMARY
-========================= */
-
-.history-summary {
-    display: grid;
-
-    grid-template-columns:
-        repeat(3, 1fr);
-
-    gap: 18px;
-
-    margin-bottom: 35px;
-}
-
-.history-stat {
-    background: white;
-
-    border-radius: 18px;
-
-    padding: 22px;
-
-    display: flex;
-    align-items: center;
-
-    gap: 16px;
-
-    border: 1px solid #eee;
-
-    box-shadow:
-        0 10px 30px rgba(10,40,70,0.07);
-
-    transition:
-        transform 0.25s ease,
-        box-shadow 0.25s ease;
-}
-
-.history-stat:hover {
-    transform: translateY(-4px);
-
-    box-shadow:
-        0 16px 35px rgba(10,40,70,0.11);
-}
-
-.history-stat-icon {
-    width: 48px;
-    height: 48px;
-
-    border-radius: 14px;
-
-    background: #fff0e4;
-
-    color: #ff7e14;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    font-size: 22px;
-
-    font-weight: 900;
-}
-
-.history-stat span {
-    display: block;
-
-    font-size: 0.82rem;
-
-    color: #718096;
-
-    margin-bottom: 3px;
-}
-
-.history-stat strong {
-    font-size: 1.65rem;
-
-    color: #0b4382;
-}
-
-
-/* =========================
-   SECTION
-========================= */
-
-.history-section {
-    margin-top: 10px;
-}
-
-.section-heading {
-    display: flex;
-    justify-content: space-between;
-
-    margin-bottom: 22px;
-}
-
-.section-heading h2 {
-    margin: 5px 0;
-
-    color: #0b4382;
-
-    font-size: 1.8rem;
-}
-
-.section-heading p {
-    color: #718096;
-
-    margin: 0;
-
-    line-height: 1.6;
-}
-
-
-/* =========================
-   EYEBROW
-========================= */
-
-.eyebrow {
-    font-size: 0.72rem;
-
-    font-weight: 900;
-
-    letter-spacing: 1.6px;
-
-    color: #ff7e14;
-}
-
-
-/* =========================
-   COMPLAINT CARD
-========================= */
-
-.complaint-history-list {
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 22px;
-}
-
-.history-card {
-    background: white;
-
-    border-radius: 24px;
-
-    border: 1px solid #e8edf2;
-
-    box-shadow:
-        0 12px 35px rgba(15, 45, 75, 0.08);
-
-    overflow: hidden;
-
-    transition:
-        transform 0.25s ease,
-        box-shadow 0.25s ease;
-}
-
-.history-card:hover {
-    transform: translateY(-3px);
-
-    box-shadow:
-        0 20px 45px rgba(15, 45, 75, 0.12);
-}
-
-
-/* =========================
-   CARD TOP
-========================= */
-
-.history-card-top {
-    padding: 20px 24px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: space-between;
-
-    border-bottom: 1px solid #edf0f3;
-
-    background:
-        linear-gradient(
-            90deg,
-            #fffaf6,
-            #ffffff
-        );
-}
-
-.complaint-number span {
-    display: block;
-
-    font-size: 0.68rem;
-
-    font-weight: 800;
-
-    color: #8b96a3;
-
-    letter-spacing: 1.2px;
-}
-
-.complaint-number strong {
-    display: block;
-
-    margin-top: 2px;
-
-    font-size: 1.1rem;
-
-    color: #0b4382;
-}
-
-
-/* =========================
-   STATUS
-========================= */
-
-.status-badge {
-    display: inline-flex;
-
-    align-items: center;
-
-    gap: 7px;
-
-    padding: 8px 13px;
-
-    border-radius: 999px;
-
-    font-size: 0.78rem;
-
-    font-weight: 800;
-}
-
-.status-dot {
-    width: 7px;
-    height: 7px;
-
-    border-radius: 50%;
-
-    display: inline-block;
-}
-
-.status-resolved {
-    background: #e9f8ef;
-    color: #207044;
-}
-
-.status-resolved .status-dot {
-    background: #31a85b;
-}
-
-.status-denied {
-    background: #fff0f0;
-    color: #b22e2e;
-}
-
-.status-denied .status-dot {
-    background: #d83a3a;
-}
-
-.status-progress {
-    background: #edf4ff;
-    color: #165895;
-}
-
-.status-progress .status-dot {
-    background: #2675bb;
-}
-
-.status-director {
-    background: #fff0e4;
-    color: #d85f08;
-}
-
-.status-director .status-dot {
-    background: #ff7e14;
-}
-
-.status-pending {
-    background: #fff8df;
-    color: #8c6900;
-}
-
-.status-pending .status-dot {
-    background: #e1ad00;
-}
-
-
-/* =========================
-   TITLE
-========================= */
-
-.history-card-title {
-    padding: 25px 25px 12px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: space-between;
-
-    gap: 15px;
-}
-
-.history-card-title h3 {
-    margin: 0;
-
-    color: #161616;
-
-    font-size: 1.35rem;
-}
-
-.category-tag {
-    flex-shrink: 0;
-
-    padding: 7px 11px;
-
-    background: #eef5fc;
-
-    color: #0b4382;
-
-    border-radius: 8px;
-
-    font-size: 0.72rem;
-
-    font-weight: 800;
-}
-
-
-/* =========================
-   DESCRIPTION
-========================= */
-
-.complaint-description {
-    padding: 5px 25px 22px;
-}
-
-.description-label {
-    color: #ff7e14;
-
-    font-size: 0.68rem;
-
-    font-weight: 900;
-
-    letter-spacing: 1.3px;
-
-    margin-bottom: 8px;
-}
-
-.complaint-description p {
-    margin: 0;
-
-    color: #4d5966;
-
-    line-height: 1.7;
-
-    white-space: pre-line;
-}
-
-
-/* =========================
-   AUTHORITY RESPONSE
-========================= */
-
-.authority-response {
-    margin: 0 25px 22px;
-
-    padding: 17px;
-
-    border-radius: 14px;
-
-    background: #f2f8ff;
-
-    border-left: 4px solid #0b4382;
-
-    display: flex;
-
-    gap: 13px;
-}
-
-.authority-response.director-response {
-    background: #fff4ea;
-
-    border-left-color: #ff7e14;
-}
-
-.response-icon {
-    width: 32px;
-    height: 32px;
-
-    border-radius: 9px;
-
-    background: #0b4382;
-
-    color: white;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    font-weight: 900;
-}
-
-.director-response .response-icon {
-    background: #ff7e14;
-}
-
-.response-content span {
-    display: block;
-
-    color: #0b4382;
-
-    font-size: 0.68rem;
-
-    font-weight: 900;
-
-    letter-spacing: 1px;
-
-    margin-bottom: 4px;
-}
-
-.director-response .response-content span {
-    color: #d86009;
-}
-
-.response-content p {
-    margin: 0;
-
-    color: #4d5966;
-
-    line-height: 1.6;
-}
-
-
-/* =========================
-   EVIDENCE
-========================= */
-
-.evidence-section {
-    margin: 0 25px 22px;
-
-    padding-top: 18px;
-
-    border-top: 1px solid #edf0f3;
-}
-
-.evidence-grid {
-    display: grid;
-
-    grid-template-columns:
-        repeat(5, minmax(90px, 1fr));
-
-    gap: 10px;
-}
-
-.evidence-item {
-    height: 110px;
-
-    border-radius: 12px;
-
-    overflow: hidden;
-
-    position: relative;
-
-    display: block;
-
-    background: #eef1f4;
-
-    text-decoration: none;
-}
-
-.evidence-item img {
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
-
-    transition:
-        transform 0.3s ease;
-}
-
-.evidence-item:hover img {
-    transform: scale(1.06);
-}
-
-.evidence-item span {
-    position: absolute;
-
-    left: 7px;
-    bottom: 7px;
-
-    background: rgba(0,0,0,0.65);
-
-    color: white;
-
-    border-radius: 5px;
-
-    padding: 4px 7px;
-
-    font-size: 0.65rem;
-
-    font-weight: 700;
-}
-
-.video-evidence {
-    margin-top: 15px;
-
-    max-width: 500px;
-
-    border-radius: 14px;
-
-    overflow: hidden;
-
-    background: #111;
-}
-
-.video-evidence video {
-    width: 100%;
-
-    display: block;
-}
-
-
-/* =========================
-   CARD FOOTER
-========================= */
-
-.history-card-footer {
-    padding: 17px 25px;
-
-    border-top: 1px solid #edf0f3;
-
-    background: #fafbfc;
-
-    display: flex;
-
-    justify-content: space-between;
-
-    gap: 20px;
-}
-
-.case-info {
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 3px;
-}
-
-.info-label {
-    font-size: 0.64rem;
-
-    font-weight: 900;
-
-    color: #8a95a1;
-
-    letter-spacing: 1px;
-}
-
-.info-value {
-    font-size: 0.85rem;
-
-    font-weight: 800;
-
-    color: #0b4382;
-}
-
-
-/* =========================
-   EMPTY STATE
-========================= */
-
-.empty-history {
-    background: white;
-
-    border-radius: 25px;
-
-    padding: 65px 25px;
-
-    text-align: center;
-
-    border: 1px solid #e8edf2;
-
-    box-shadow:
-        0 12px 35px rgba(15,45,75,0.07);
-}
-
-.empty-history-icon {
-    width: 70px;
-    height: 70px;
-
-    border-radius: 20px;
-
-    background: #fff0e4;
-
-    color: #ff7e14;
-
-    font-size: 35px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    margin: 0 auto 18px;
-}
-
-.empty-history h2 {
-    margin: 7px 0;
-
-    color: #0b4382;
-}
-
-.empty-history p {
-    max-width: 540px;
-
-    margin: 0 auto 25px;
-
-    color: #718096;
-
-    line-height: 1.7;
-}
-
-
-/* =========================
-   BUTTONS
-========================= */
-
-.btn {
-    display: inline-flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    text-decoration: none;
-
-    border: none;
-
-    cursor: pointer;
-
-    border-radius: 11px;
-
-    padding: 12px 19px;
-
-    font-weight: 800;
-
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.btn:hover {
-    transform: translateY(-2px);
-}
-
-.btn-primary {
-    background: #ff7e14;
-
-    color: white;
-
-    box-shadow:
-        0 8px 18px rgba(255,126,20,0.2);
-}
-
-.btn-secondary {
-    background: #0b4382;
-
-    color: white;
-}
-
-.history-footer-action {
-    display: flex;
-
-    justify-content: center;
-
-    margin-top: 30px;
-}
-
-
-/* =========================
-   MOBILE
-========================= */
-
-@media (max-width: 800px) {
-
-    .history-page {
-        padding: 20px 14px 50px;
-    }
-
-    .history-hero {
-        padding: 32px 25px;
-    }
-
-    .history-hero-icon {
-        display: none;
-    }
-
-    .history-summary {
-        grid-template-columns: 1fr;
-    }
-
-    .history-card-title {
-        align-items: flex-start;
-
-        flex-direction: column;
-    }
-
-    .history-card-footer {
-        flex-direction: column;
-    }
-
-    .evidence-grid {
-        grid-template-columns:
-            repeat(2, 1fr);
-    }
-
-}
-
-@media (max-width: 500px) {
-
-    .history-hero h1 {
-        font-size: 2rem;
-    }
-
-    .history-card-top {
-        align-items: flex-start;
-
-        flex-direction: column;
-
-        gap: 12px;
-    }
-
-    .history-card-title,
-    .complaint-description,
-    .evidence-section {
-        padding-left: 18px;
-        padding-right: 18px;
-    }
-
-    .authority-response {
-        margin-left: 18px;
-        margin-right: 18px;
-    }
-
-    .history-card-footer {
-        padding-left: 18px;
-        padding-right: 18px;
-    }
-
-}
-
-</style>
-
-{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="rx-footer">
+        <div class="rx-footer-inner">
+            <div class="rx-footer-copy">
+                ResolveX &copy; 2026. Secure Institutional Grievance System.
+            </div>
+            <div class="rx-footer-links">
+                <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('register_complaint') }}">File Grievance</a>
+                <a href="{{ url_for('student_profile') }}">Profile</a>
+                <a href="{{ url_for('student_logout') }}">Sign Out</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function filterComplaints(status) {
+            const btns = document.querySelectorAll('.filter-btn');
+            btns.forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const cards = document.querySelectorAll('.complaint-card');
+            cards.forEach(card => {
+                if (status === 'all' || card.getAttribute('data-status') === status) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>

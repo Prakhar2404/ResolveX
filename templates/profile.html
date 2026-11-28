@@ -1,1679 +1,390 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>My Profile | ResolveX</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResolveX — Student Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
-
-        /* =====================================================
-           RESOLVEX STUDENT PROFILE
-           ORANGE = DOMINANT
-           BLUE   = SECONDARY
-           BLACK  = MINIMAL
-        ===================================================== */
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            min-height: 100vh;
-
-            font-family:
-                "Segoe UI",
-                Arial,
-                sans-serif;
-
-            background:
-                radial-gradient(
-                    circle at 5% 10%,
-                    rgba(255,117,24,0.10),
-                    transparent 28%
-                ),
-
-                linear-gradient(
-                    135deg,
-                    #fff9f4,
-                    #f4f8fc
-                );
-
-            color: #151515;
-        }
-
-
-        /* =====================================================
-           NAVBAR
-        ===================================================== */
-
-        .profile-navbar {
-            width: 100%;
-
-            min-height: 78px;
-
-            background:
-                rgba(255,255,255,0.96);
-
-            border-bottom:
-                1px solid rgba(255,117,24,0.10);
-
-            box-shadow:
-                0 7px 25px
-                rgba(20,40,70,0.07);
-
-            display: flex;
-
-            align-items: center;
-        }
-
-
-        .navbar-inner {
-            width: min(1180px, 92%);
-
-            margin: auto;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: space-between;
-
-            gap: 20px;
-        }
-
-
-        .brand {
-            text-decoration: none;
-
-            font-size: 30px;
-
-            font-weight: 900;
-
-            letter-spacing: -1.5px;
-
-            color: #ff7518;
-        }
-
-
-        .brand span {
-            color: #123f78;
-        }
-
-
-        .nav-actions {
-            display: flex;
-
-            align-items: center;
-
-            gap: 10px;
-        }
-
-
-        .nav-link {
-            text-decoration: none;
-
-            color: #123f78;
-
-            padding:
-                10px 15px;
-
-            border-radius: 10px;
-
-            font-size: 13px;
-
-            font-weight: 750;
-
-            transition: 0.25s ease;
-        }
-
-
-        .nav-link:hover {
-            background: #fff0e3;
-
-            color: #ff7518;
-        }
-
-
-        .logout-link {
-            color: white;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #ff7518,
-                    #ff8a2a
-                );
-
-            box-shadow:
-                0 7px 17px
-                rgba(255,117,24,0.20);
-        }
-
-
-        .logout-link:hover {
-            color: white;
-
-            transform:
-                translateY(-2px);
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #e85d04,
-                    #ff7518
-                );
-        }
-
-
-        /* =====================================================
-           MAIN
-        ===================================================== */
-
-        .profile-page {
-            width: min(1180px, 92%);
-
-            margin:
-                42px auto 70px;
-        }
-
-
-        /* =====================================================
-           PAGE HEADING
-        ===================================================== */
-
-        .page-heading {
-            margin-bottom: 28px;
-        }
-
-
-        .heading-badge {
-            display: inline-flex;
-
-            align-items: center;
-
-            background: #fff0e3;
-
-            color: #e85d04;
-
-            padding:
-                8px 14px;
-
-            border-radius: 50px;
-
-            font-size: 11px;
-
-            font-weight: 850;
-
-            letter-spacing: 1px;
-
-            margin-bottom: 12px;
-        }
-
-
-        .page-heading h1 {
-            color: #123f78;
-
-            font-size:
-                clamp(30px, 4vw, 43px);
-
-            letter-spacing: -1.2px;
-
-            margin-bottom: 7px;
-        }
-
-
-        .page-heading p {
-            color: #64748b;
-
-            font-size: 14px;
-
-            line-height: 1.6;
-        }
-
-
-        /* =====================================================
-           PROFILE LAYOUT
-        ===================================================== */
-
-        .profile-grid {
+        .profile-container {
+            flex: 1;
+            width: min(1080px, 92%);
+            margin: 36px auto 60px;
             display: grid;
-
-            grid-template-columns:
-                0.75fr 1.35fr;
-
-            gap: 22px;
-
-            align-items: start;
+            grid-template-columns: 360px 1fr;
+            gap: 36px;
+            align-items: flex-start;
         }
 
-
-        /* =====================================================
-           LEFT PROFILE CARD
-        ===================================================== */
-
-        .profile-card {
-            background: white;
-
-            border:
-                1px solid #edf0f4;
-
-            border-radius: 24px;
-
-            padding: 30px;
-
-            box-shadow:
-                0 15px 40px
-                rgba(20,40,70,0.08);
-        }
-
-
-        .profile-cover {
-            height: 105px;
-
-            margin:
-                -30px -30px 0;
-
-            border-radius:
-                24px 24px 0 0;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #ff7518,
-                    #ff8a2a
-                );
-
+        /* ID CREDENTIAL CARD */
+        .id-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 36px 30px;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
             position: relative;
-
             overflow: hidden;
         }
 
-
-        .profile-cover::after {
+        .id-card::before {
             content: "";
-
             position: absolute;
-
-            width: 180px;
-
-            height: 180px;
-
-            border-radius: 50%;
-
-            right: -55px;
-
-            top: -85px;
-
-            background:
-                rgba(255,255,255,0.12);
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--navy);
         }
 
-
-        .profile-avatar {
-            width: 100px;
-
-            height: 100px;
-
-            margin:
-                -50px auto 16px;
-
-            position: relative;
-
-            z-index: 3;
-
-            border-radius: 50%;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #123f78,
-                    #1c5ca5
-                );
-
-            border:
-                6px solid white;
-
-            box-shadow:
-                0 10px 25px
-                rgba(18,63,120,0.20);
-
-            color: white;
-
-            font-size: 31px;
-
-            font-weight: 900;
-        }
-
-
-        .profile-summary {
-            text-align: center;
-
-            padding-bottom: 22px;
-
-            border-bottom:
-                1px solid #edf0f4;
-        }
-
-
-        .profile-summary h2 {
-            color: #123f78;
-
-            font-size: 22px;
-
-            margin-bottom: 5px;
-        }
-
-
-        .profile-summary p {
-            color: #64748b;
-
-            font-size: 13px;
-
-            margin-bottom: 13px;
-        }
-
-
-        .student-status {
+        .student-avatar {
+            width: 76px;
+            height: 76px;
+            border-radius: var(--radius-full);
+            background: var(--navy-subtle);
+            border: 2px solid var(--border-strong);
+            color: var(--navy);
             display: inline-flex;
-
             align-items: center;
-
-            gap: 7px;
-
-            padding:
-                6px 11px;
-
-            border-radius: 50px;
-
-            background: #eaf8f0;
-
-            color: #18834e;
-
-            font-size: 11px;
-
-            font-weight: 800;
-        }
-
-
-        .status-dot {
-            width: 7px;
-
-            height: 7px;
-
-            background: #20a05a;
-
-            border-radius: 50%;
-        }
-
-
-        /* =====================================================
-           QUICK INFORMATION
-        ===================================================== */
-
-        .quick-info {
-            margin-top: 22px;
-
-            display: flex;
-
-            flex-direction: column;
-
-            gap: 13px;
-        }
-
-
-        .quick-item {
-            display: flex;
-
-            align-items: center;
-
-            gap: 12px;
-        }
-
-
-        .quick-icon {
-            width: 38px;
-
-            height: 38px;
-
-            flex-shrink: 0;
-
-            border-radius: 11px;
-
-            background: #fff0e3;
-
-            color: #ff7518;
-
-            display: flex;
-
-            align-items: center;
-
             justify-content: center;
-
-            font-size: 13px;
-
-            font-weight: 900;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 16px;
         }
 
-
-        .quick-item:nth-child(even)
-        .quick-icon {
-            background: #edf4ff;
-
-            color: #123f78;
+        .id-card h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--navy);
+            margin-bottom: 4px;
         }
 
-
-        .quick-item small {
-            display: block;
-
-            color: #94a3b8;
-
-            font-size: 10px;
-
-            margin-bottom: 2px;
+        .id-course-year {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
         }
 
-
-        .quick-item strong {
-            color: #334155;
-
-            font-size: 12px;
-
-            word-break: break-word;
+        .barcode-visual-box {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 24px;
         }
 
-
-        /* =====================================================
-           RIGHT FORM CARD
-        ===================================================== */
-
-        .edit-card {
-            background: white;
-
-            border:
-                1px solid #edf0f4;
-
-            border-radius: 24px;
-
-            padding: 34px;
-
-            box-shadow:
-                0 15px 40px
-                rgba(20,40,70,0.08);
+        .barcode-stripes {
+            height: 40px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--navy) 0px,
+                var(--navy) 2px,
+                transparent 2px,
+                transparent 5px,
+                var(--navy) 5px,
+                var(--navy) 8px,
+                transparent 8px,
+                transparent 10px,
+                var(--navy) 10px,
+                var(--navy) 14px,
+                transparent 14px,
+                transparent 16px
+            );
+            margin-bottom: 10px;
+            opacity: 0.85;
         }
 
+        .barcode-digits {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--navy);
+            letter-spacing: 2px;
+        }
 
-        .card-header {
-            display: flex;
-
+        .status-stamp {
+            display: inline-flex;
             align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--status-resolved-text);
+            background: var(--status-resolved-bg);
+            border: 1px solid var(--status-resolved-border);
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+        }
 
-            justify-content: space-between;
+        /* EDIT FORM CARD */
+        .profile-form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            box-shadow: var(--shadow-sm);
+        }
 
-            gap: 20px;
-
+        .profile-form-header {
             margin-bottom: 28px;
-
+            border-bottom: 1px solid var(--border);
             padding-bottom: 20px;
-
-            border-bottom:
-                1px solid #edf0f4;
         }
 
-
-        .card-header h2 {
-            color: #123f78;
-
-            font-size: 23px;
-
-            margin-bottom: 5px;
-        }
-
-
-        .card-header p {
-            color: #64748b;
-
-            font-size: 12px;
-        }
-
-
-        .edit-badge {
-            background: #fff0e3;
-
-            color: #ff7518;
-
-            border-radius: 10px;
-
-            padding:
-                9px 12px;
-
-            font-size: 10px;
-
+        .profile-form-header h1 {
+            font-size: 24px;
             font-weight: 800;
-
-            white-space: nowrap;
+            letter-spacing: -0.4px;
+            color: var(--navy);
+            margin-bottom: 6px;
         }
 
-
-        /* =====================================================
-           ALERTS
-        ===================================================== */
-
-        .success-message {
-            padding:
-                13px 15px;
-
-            border-radius: 11px;
-
-            margin-bottom: 20px;
-
-            background: #eaf8f0;
-
-            border:
-                1px solid #b8e6ca;
-
-            color: #187444;
-
-            font-size: 13px;
-
-            font-weight: 650;
+        .profile-form-header p {
+            font-size: 13.5px;
+            color: var(--text-secondary);
         }
 
-
-        .error-message {
-            padding:
-                13px 15px;
-
-            border-radius: 11px;
-
-            margin-bottom: 20px;
-
-            background: #fff1f1;
-
-            border:
-                1px solid #fecaca;
-
-            color: #b42318;
-
-            font-size: 13px;
-
-            font-weight: 650;
-        }
-
-
-        /* =====================================================
-           FORM GRID
-        ===================================================== */
-
-        .form-grid {
+        .form-grid-2 {
             display: grid;
-
-            grid-template-columns:
-                repeat(2, 1fr);
-
-            gap:
-                20px 18px;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
         }
 
-
-        .form-group {
-            display: flex;
-
-            flex-direction: column;
-        }
-
-
-        .full-width {
-            grid-column:
-                1 / -1;
-        }
-
-
-        .form-group label {
-            color: #123f78;
-
-            font-size: 12px;
-
-            font-weight: 800;
-
-            margin-bottom: 7px;
-        }
-
-
-        .field-note {
-            color: #94a3b8;
-
-            font-size: 10px;
-
+        .disabled-note {
+            font-size: 11.5px;
+            color: var(--text-muted);
             margin-top: 5px;
         }
 
-
-        .input-wrapper {
-            position: relative;
-        }
-
-
-        .input-icon {
-            position: absolute;
-
-            left: 14px;
-
-            top: 50%;
-
-            transform:
-                translateY(-50%);
-
-            color: #ff7518;
-
-            font-weight: 900;
-
-            pointer-events: none;
-
-            z-index: 2;
-        }
-
-
-        .form-control,
-        .input-wrapper input,
-        .input-wrapper select,
-        .form-group .input-wrapper input,
-        .form-group .input-wrapper select {
-            width: 100%;
-
-            height: 48px;
-
-            padding:
-                0 14px 0 46px !important;
-
-            border:
-                1.5px solid #e2e8f0;
-
-            border-radius: 11px;
-
-            background: #fff;
-
-            color: #1e293b;
-
-            outline: none;
-
-            font-family: inherit;
-
-            font-size: 13px;
-
-            transition: 0.25s ease;
-        }
-
-
-        .form-control:focus {
-            border-color:
-                #ff7518;
-
-            box-shadow:
-                0 0 0 4px
-                rgba(255,117,24,0.10);
-        }
-
-
-        .form-control:disabled,
-        .readonly {
-            background:
-                #f7f9fb;
-
-            color:
-                #64748b;
-
-            cursor:
-                not-allowed;
-        }
-
-
-        /* =====================================================
-           SELECT
-        ===================================================== */
-
-        select.form-control {
-            appearance: none;
-
-            padding-right: 35px;
-
-            cursor: pointer;
-        }
-
-
-        .select-wrapper::after {
-            content: "⌄";
-
-            position: absolute;
-
-            right: 14px;
-
-            top: 50%;
-
-            transform:
-                translateY(-55%);
-
-            color: #123f78;
-
-            font-size: 15px;
-
-            pointer-events: none;
-        }
-
-
-        /* =====================================================
-           FORM ACTIONS
-        ===================================================== */
-
-        .form-actions {
-            margin-top: 28px;
-
-            padding-top: 22px;
-
-            border-top:
-                1px solid #edf0f4;
-
-            display: flex;
-
-            justify-content: flex-end;
-
-            gap: 11px;
-        }
-
-
-        .btn {
-            min-height: 46px;
-
-            padding:
-                0 19px;
-
-            border-radius: 10px;
-
-            font-family: inherit;
-
-            font-size: 12px;
-
-            font-weight: 800;
-
-            cursor: pointer;
-
-            text-decoration: none;
-
-            display: inline-flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            transition: 0.25s ease;
-        }
-
-
-        .btn-cancel {
-            background: #f1f5f9;
-
-            color: #475569;
-
-            border:
-                1px solid #e2e8f0;
-        }
-
-
-        .btn-cancel:hover {
-            background: #e2e8f0;
-        }
-
-
-        .btn-save {
-            border: none;
-
-            color: white;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #ff7518,
-                    #ff8a2a
-                );
-
-            box-shadow:
-                0 8px 19px
-                rgba(255,117,24,0.22);
-        }
-
-
-        .btn-save:hover {
-            transform:
-                translateY(-2px);
-
-            box-shadow:
-                0 12px 25px
-                rgba(255,117,24,0.30);
-        }
-
-
-        /* =====================================================
-           SECURITY NOTE
-        ===================================================== */
-
-        .security-note {
-            margin-top: 20px;
-
-            padding:
-                13px 15px;
-
-            border-radius: 11px;
-
-            background: #f5f8fc;
-
-            border:
-                1px solid #e5ebf2;
-
-            display: flex;
-
-            align-items: flex-start;
-
-            gap: 10px;
-        }
-
-
-        .security-icon {
-            color: #123f78;
-
-            font-weight: 900;
-
-            font-size: 14px;
-        }
-
-
-        .security-note p {
-            color: #64748b;
-
-            font-size: 10px;
-
-            line-height: 1.6;
-        }
-
-
-        /* =====================================================
-           FOOTER
-        ===================================================== */
-
-        .profile-footer {
-            text-align: center;
-
-            color: #94a3b8;
-
-            font-size: 11px;
-
-            padding:
-                0 20px 30px;
-        }
-
-
-        .profile-footer strong {
-            color: #ff7518;
-        }
-
-
-        /* =====================================================
-           RESPONSIVE
-        ===================================================== */
-
-        @media (max-width: 900px) {
-
-            .profile-grid {
+        @media (max-width: 860px) {
+            .profile-container {
                 grid-template-columns: 1fr;
             }
-
-
-            .profile-card {
-                max-width: 650px;
-
-                width: 100%;
-
-                margin: auto;
-            }
-        }
-
-
-        @media (max-width: 650px) {
-
-            .navbar-inner {
-                width: 90%;
-            }
-
-
-            .brand {
-                font-size: 27px;
-            }
-
-
-            .nav-link:not(.logout-link) {
-                display: none;
-            }
-
-
-            .profile-page {
-                width: 90%;
-
-                margin-top: 28px;
-            }
-
-
-            .edit-card {
-                padding: 24px 20px;
-            }
-
-
-            .form-grid {
+            .form-grid-2 {
                 grid-template-columns: 1fr;
             }
-
-
-            .full-width {
-                grid-column: auto;
-            }
-
-
-            .card-header {
-                align-items: flex-start;
-
-                flex-direction: column;
-            }
-
-
-            .form-actions {
-                flex-direction: column-reverse;
-            }
-
-
-            .btn {
-                width: 100%;
+            .profile-form-card {
+                padding: 28px 20px;
             }
         }
-
     </style>
 </head>
-
-
 <body>
 
-
-<!-- =====================================================
-     NAVBAR
-===================================================== -->
-
-<header class="profile-navbar">
-
-    <div class="navbar-inner">
-
-
-        <a
-            href="{{ url_for('student_dashboard') }}"
-            class="brand"
-        >
-            Resolve<span>X</span>
-        </a>
-
-
-        <div class="nav-actions">
-
-            <a
-                href="{{ url_for('student_dashboard') }}"
-                class="nav-link"
-            >
-                Dashboard
+    <!-- NAVBAR -->
+    <header class="rx-navbar">
+        <div class="rx-nav-inner">
+            <a href="{{ url_for('student_dashboard') }}" class="rx-brand">
+                Resolve<span class="mark">X</span>
             </a>
 
+            <div class="rx-nav-links">
+                <a href="{{ url_for('student_dashboard') }}" class="rx-nav-item">Dashboard</a>
+                <a href="{{ url_for('register_complaint') }}" class="rx-nav-item">File Grievance</a>
+                <a href="{{ url_for('student_complaint_history') }}" class="rx-nav-item">History</a>
+                <a href="{{ url_for('student_profile') }}" class="rx-nav-item active">Profile</a>
+            </div>
 
-            <a
-                href="{{ url_for('student_complaint_history') }}"
-                class="nav-link"
-            >
-                Complaint History
-            </a>
-
-
-            <a
-                href="{{ url_for('student_logout') }}"
-                class="nav-link logout-link"
-            >
-                Logout
-            </a>
-
+            <div class="rx-nav-auth">
+                <a href="{{ url_for('student_logout') }}" class="rx-btn rx-btn-secondary rx-btn-sm">
+                    Log Out
+                </a>
+            </div>
         </div>
+    </header>
 
-    </div>
+    <main class="profile-container">
 
-</header>
+        <!-- LEFT: STUDENT CREDENTIAL BADGE -->
+        <aside class="id-card">
+            <div class="student-avatar">
+                {{ student.full_name[:2].upper() if student and student.full_name else 'ST' }}
+            </div>
+            <h2>{{ student.full_name if student else 'Student' }}</h2>
+            <div class="id-course-year">
+                {{ student.course or 'Academic Program' }} &bull; {{ student.year or 'Enrolled' }}
+            </div>
 
+            <div class="barcode-visual-box">
+                <div class="barcode-stripes"></div>
+                <div class="barcode-digits">{{ student.barcode_number if student else '00000000' }}</div>
+            </div>
 
-<!-- =====================================================
-     MAIN PROFILE
-===================================================== -->
+            <span class="status-stamp">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="width: 12px; height: 12px;">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Verified Student ID
+            </span>
+        </aside>
 
-<main class="profile-page">
+        <!-- RIGHT: EDITABLE DETAILS FORM -->
+        <div class="profile-form-card">
+            <div class="profile-form-header">
+                <h1>Academic Profile Information</h1>
+                <p>Update your contact details and academic program configuration.</p>
+            </div>
 
-
-    <!-- PAGE HEADING -->
-
-    <div class="page-heading">
-
-        <div class="heading-badge">
-            STUDENT SERVICES
-        </div>
-
-        <h1>
-            My Profile
-        </h1>
-
-        <p>
-            View and update the information associated
-            with your ResolveX student account.
-        </p>
-
-    </div>
-
-
-    <!-- =================================================
-         PROFILE GRID
-    ================================================== -->
-
-    <div class="profile-grid">
-
-
-        <!-- =============================================
-             PROFILE SUMMARY
-        ============================================== -->
-
-        <section class="profile-card">
-
-
-            <div class="profile-cover"></div>
-
-
-            <div class="profile-avatar">
-
-                {% if student and student.full_name %}
-
-                    {{ student.full_name[0]|upper }}
-
-                {% else %}
-
-                    S
-
+            <!-- FLASH ALERTS -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container">
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
                 {% endif %}
+            {% endwith %}
 
-            </div>
+            <form method="POST" action="{{ url_for('student_profile') }}" autocomplete="off">
 
-
-            <div class="profile-summary">
-
-
-                <h2>
-
-                    {% if student and student.full_name %}
-
-                        {{ student.full_name }}
-
-                    {% else %}
-
-                        Student
-
-                    {% endif %}
-
-                </h2>
-
-
-                <p>
-                    ResolveX Student
-                </p>
-
-
-                <div class="student-status">
-
-                    <span class="status-dot"></span>
-
-                    Active Account
-
+                <div class="form-group">
+                    <label for="full_name">Legal Full Name <span class="req">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </span>
+                        <input
+                            type="text"
+                            id="full_name"
+                            name="full_name"
+                            value="{{ student.full_name if student else '' }}"
+                            required
+                        >
+                    </div>
                 </div>
 
-            </div>
-
-
-            <!-- QUICK INFORMATION -->
-
-            <div class="quick-info">
-
-
-                <div class="quick-item">
-
-                    <div class="quick-icon">
-                        #
-                    </div>
-
-                    <div>
-
-                        <small>
-                            Roll / Barcode Number
-                        </small>
-
-                        <strong>
-
-                            {% if student %}
-                                {{ student.barcode_number or "Not available" }}
-                            {% else %}
-                                Not available
-                            {% endif %}
-
-                        </strong>
-
-                    </div>
-
-                </div>
-
-
-                <div class="quick-item">
-
-                    <div class="quick-icon">
-                        C
-                    </div>
-
-                    <div>
-
-                        <small>
-                            Course
-                        </small>
-
-                        <strong>
-
-                            {% if student %}
-                                {{ student.course or "Not available" }}
-                            {% else %}
-                                Not available
-                            {% endif %}
-
-                        </strong>
-
-                    </div>
-
-                </div>
-
-
-                <div class="quick-item">
-
-                    <div class="quick-icon">
-                        Y
-                    </div>
-
-                    <div>
-
-                        <small>
-                            Academic Year
-                        </small>
-
-                        <strong>
-
-                            {% if student %}
-                                {{ student.year or "Not available" }}
-                            {% else %}
-                                Not available
-                            {% endif %}
-
-                        </strong>
-
-                    </div>
-
-                </div>
-
-
-                <div class="quick-item">
-
-                    <div class="quick-icon">
-                        @
-                    </div>
-
-                    <div>
-
-                        <small>
-                            Email
-                        </small>
-
-                        <strong>
-
-                            {% if student %}
-                                {{ student.email or "Not available" }}
-                            {% else %}
-                                Not available
-                            {% endif %}
-
-                        </strong>
-
-                    </div>
-
-                </div>
-
-
-            </div>
-
-        </section>
-
-
-        <!-- =============================================
-             EDIT PROFILE
-        ============================================== -->
-
-        <section class="edit-card">
-
-
-            <div class="card-header">
-
-                <div>
-
-                    <h2>
-                        Personal Information
-                    </h2>
-
-                    <p>
-                        Keep your account information up to date.
-                    </p>
-
-                </div>
-
-
-                <div class="edit-badge">
-                    EDIT PROFILE
-                </div>
-
-            </div>
-
-
-            <!-- SUCCESS -->
-
-            {% if success %}
-
-            <div class="success-message">
-                {{ success }}
-            </div>
-
-            {% endif %}
-
-
-            <!-- ERROR -->
-
-            {% if error %}
-
-            <div class="error-message">
-                {{ error }}
-            </div>
-
-            {% endif %}
-
-
-            <!-- =========================================
-                 UPDATE FORM
-            ========================================== -->
-
-            <form
-                method="POST"
-                action="{{ url_for('student_profile') }}"
-            >
-
-
-                <div class="form-grid">
-
-
-                    <!-- FULL NAME -->
-
-                    <div class="form-group full-width">
-
-                        <label for="full_name">
-                            Full Name
-                        </label>
-
-                        <div class="input-wrapper">
-
-                            <span class="input-icon">
-                                A
-                            </span>
-
-                            <input
-                                type="text"
-                                id="full_name"
-                                name="full_name"
-                                class="form-control"
-                                value="{{ student.full_name if student else '' }}"
-                                placeholder="Enter your full name"
-                                required
-                            >
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- EMAIL -->
-
+                <div class="form-grid-2">
                     <div class="form-group">
-
-                        <label for="email">
-                            Email Address
-                        </label>
-
+                        <label for="email">Campus Email Address <span class="req">*</span></label>
                         <div class="input-wrapper">
-
                             <span class="input-icon">
-                                @
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                </svg>
                             </span>
-
                             <input
                                 type="email"
                                 id="email"
                                 name="email"
-                                class="form-control"
                                 value="{{ student.email if student else '' }}"
-                                placeholder="Enter your email"
                                 required
                             >
-
                         </div>
-
                     </div>
 
-
-                    <!-- CONTACT -->
-
                     <div class="form-group">
-
-                        <label for="contact_number">
-                            Contact Number
-                        </label>
-
+                        <label for="contact_number">Contact Telephone <span class="req">*</span></label>
                         <div class="input-wrapper">
-
                             <span class="input-icon">
-                                #
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                </svg>
                             </span>
-
-                            <input
-                                type="tel"
-                                id="contact_number"
-                                name="contact_number"
-                                class="form-control"
-                                value="{{ student.contact_number if student else '' }}"
-                                placeholder="Enter contact number"
-                            >
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- BARCODE -->
-
-                    <div class="form-group">
-
-                        <label for="barcode_number">
-                            Barcode / Student ID
-                        </label>
-
-                        <div class="input-wrapper">
-
-                            <span class="input-icon">
-                                #
-                            </span>
-
                             <input
                                 type="text"
-                                id="barcode_number"
-                                name="barcode_number"
-                                class="form-control readonly"
-                                value="{{ student.barcode_number if student else '' }}"
-                                readonly
+                                id="contact_number"
+                                name="contact_number"
+                                value="{{ student.contact_number if student else '' }}"
+                                required
                             >
-
                         </div>
-
-                        <span class="field-note">
-                            Student ID cannot be changed.
-                        </span>
-
                     </div>
+                </div>
 
-
-                    <!-- COURSE -->
-
+                <div class="form-grid-2">
                     <div class="form-group">
-
-                        <label for="course">
-                            Course
-                        </label>
-
-                        <div class="input-wrapper select-wrapper">
-
+                        <label for="course">Program of Study</label>
+                        <div class="input-wrapper">
                             <span class="input-icon">
-                                C
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                                </svg>
                             </span>
-
-                            <select
+                            <input
+                                type="text"
                                 id="course"
                                 name="course"
-                                class="form-control"
-                                required
+                                value="{{ student.course or '' }}"
+                                placeholder="e.g. B.Tech Computer Science"
                             >
-
-                                <option value="">
-                                    Select Course
-                                </option>
-
-                                <option
-                                    value="BTech"
-                                    {% if student and student.course == "BTech" %}
-                                    selected
-                                    {% endif %}
-                                >
-                                    BTech
-                                </option>
-
-                                <option
-                                    value="BCA"
-                                    {% if student and student.course == "BCA" %}
-                                    selected
-                                    {% endif %}
-                                >
-                                    BCA
-                                </option>
-
-                                <option
-                                    value="MBA"
-                                    {% if student and student.course == "MBA" %}
-                                    selected
-                                    {% endif %}
-                                >
-                                    MBA
-                                </option>
-
-                                <option
-                                    value="Nursing"
-                                    {% if student and student.course == "Nursing" %}
-                                    selected
-                                    {% endif %}
-                                >
-                                    Nursing
-                                </option>
-
-                                <option
-                                    value="Pharmacy"
-                                    {% if student and student.course == "Pharmacy" %}
-                                    selected
-                                    {% endif %}
-                                >
-                                    Pharmacy
-                                </option>
-
-                            </select>
-
                         </div>
-
                     </div>
-
-
-                    <!-- YEAR -->
 
                     <div class="form-group">
-
-                        <label for="year">
-                            Academic Year
-                        </label>
-
-                        <div class="input-wrapper select-wrapper">
-
+                        <label for="year">Year of Study</label>
+                        <div class="input-wrapper">
                             <span class="input-icon">
-                                Y
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
                             </span>
-
-                            <select
+                            <input
+                                type="text"
                                 id="year"
                                 name="year"
-                                class="form-control"
-                                required
+                                value="{{ student.year or '' }}"
+                                placeholder="e.g. 3rd Year"
                             >
-
-                                <option value="">
-                                    Select Year
-                                </option>
-
-                                <option
-                                    value="First Year"
-                                    {% if student and student.year == "First Year" %}
-                                    selected
-                                    {% endif %}
-                                >
-                                    First Year
-                                </option>
-
-                                <option
-                                    value="Second Year"
-                                    {% if student and student.year == "Second Year" %}
-                                    selected
-                                    {% endif %}
-                                >
-                                    Second Year
-                                </option>
-
-                                <option
-                                    value="Third Year"
-                                    {% if student and student.year == "Third Year" %}
-                                    selected
-                                    {% endif %}
-                                >
-                                    Third Year
-                                </option>
-
-                                <option
-                                    value="Fourth Year"
-                                    {% if student and student.year == "Fourth Year" %}
-                                    selected
-                                    {% endif %}
-                                >
-                                    Fourth Year
-                                </option>
-
-                            </select>
-
                         </div>
-
                     </div>
-
-
                 </div>
 
-
-                <!-- =========================================
-                     ACTIONS
-                ========================================== -->
-
-                <div class="form-actions">
-
-
-                    <a
-                        href="{{ url_for('student_dashboard') }}"
-                        class="btn btn-cancel"
-                    >
-                        Back to Dashboard
-                    </a>
-
-
-                    <button
-                        type="submit"
-                        class="btn btn-save"
-                    >
-                        Save Changes
-                    </button>
-
-
+                <div class="form-group">
+                    <label for="barcode_static">Institutional Barcode Identifier</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="4" y1="9" x2="20" y2="9"></line>
+                                <line x1="4" y1="15" x2="20" y2="15"></line>
+                                <line x1="10" y1="3" x2="8" y2="21"></line>
+                                <line x1="16" y1="3" x2="14" y2="21"></line>
+                            </svg>
+                        </span>
+                        <input
+                            type="text"
+                            id="barcode_static"
+                            value="{{ student.barcode_number if student else '' }}"
+                            disabled
+                            style="background: var(--canvas); cursor: not-allowed; opacity: 0.8;"
+                        >
+                    </div>
+                    <div class="disabled-note">Institutional barcode is tied to your physical campus card and cannot be modified online.</div>
                 </div>
 
+                <button type="submit" class="rx-btn rx-btn-primary" style="margin-top: 12px; height: 46px; padding: 0 28px;">
+                    Save Profile Changes
+                </button>
 
             </form>
+        </div>
 
+    </main>
 
-            <!-- SECURITY -->
-
-            <div class="security-note">
-
-                <div class="security-icon">
-                    🔒
-                </div>
-
-                <p>
-                    Your student ID / barcode number is kept
-                    unchanged to protect your account identity.
-                    Only the information permitted by the
-                    system can be updated from this page.
-                </p>
-
+    <!-- FOOTER -->
+    <footer class="rx-footer">
+        <div class="rx-footer-inner">
+            <div class="rx-footer-copy">
+                ResolveX &copy; 2026. Secure Institutional Grievance System.
             </div>
-
-
-        </section>
-
-
-    </div>
-
-</main>
-
-
-<!-- =====================================================
-     FOOTER
-===================================================== -->
-
-<footer class="profile-footer">
-
-    <strong>ResolveX</strong>
-    &nbsp; • &nbsp;
-    Smart Complaint Management System
-
-</footer>
-
+            <div class="rx-footer-links">
+                <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('register_complaint') }}">File Grievance</a>
+                <a href="{{ url_for('student_complaint_history') }}">History</a>
+                <a href="{{ url_for('student_logout') }}">Sign Out</a>
+            </div>
+        </div>
+    </footer>
 
 </body>
-
 </html>

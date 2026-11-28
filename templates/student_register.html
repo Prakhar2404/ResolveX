@@ -1,1385 +1,349 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Student Registration | ResolveX</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResolveX — Student Registration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
-
-        /* =====================================================
-           RESOLVEX STUDENT REGISTRATION
-           ORANGE = DOMINANT
-           BLUE   = SECONDARY
-           BLACK  = MINIMAL
-        ===================================================== */
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        .register-container {
+            flex: 1;
+            width: min(840px, 92%);
+            margin: 40px auto 70px;
         }
 
-        body {
-            min-height: 100vh;
-
-            font-family:
-                "Segoe UI",
-                Arial,
-                sans-serif;
-
-            color: #151515;
-
-            background:
-                radial-gradient(
-                    circle at 5% 10%,
-                    rgba(255,117,24,0.14),
-                    transparent 30%
-                ),
-                radial-gradient(
-                    circle at 95% 90%,
-                    rgba(18,63,120,0.10),
-                    transparent 30%
-                ),
-                linear-gradient(
-                    135deg,
-                    #fff9f4,
-                    #f3f7fc
-                );
-
-            display: flex;
-            flex-direction: column;
-        }
-
-
-        /* =====================================================
-           NAVBAR
-        ===================================================== */
-
-        .register-navbar {
-            width: 100%;
-            height: 78px;
-
-            background:
-                rgba(255,255,255,0.96);
-
-            border-bottom:
-                1px solid
-                rgba(255,117,24,0.10);
-
-            box-shadow:
-                0 7px 25px
-                rgba(20,40,70,0.07);
-
-            display: flex;
-            align-items: center;
-        }
-
-        .navbar-inner {
-            width: min(1180px,92%);
-            margin: auto;
-
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .brand {
-            text-decoration: none;
-
-            font-size: 30px;
-            font-weight: 900;
-
-            letter-spacing: -1.5px;
-
-            color: #ff7518;
-        }
-
-        .brand span {
-            color: #123f78;
-        }
-
-        .back-link {
-            text-decoration: none;
-
-            color: #123f78;
-
-            font-size: 12px;
-            font-weight: 800;
-
-            padding: 10px 15px;
-
-            border-radius: 10px;
-
-            transition: 0.25s ease;
-        }
-
-        .back-link:hover {
-            color: #ff7518;
-            background: #fff0e3;
-        }
-
-
-        /* =====================================================
-           MAIN
-        ===================================================== */
-
-        .register-page {
-            width: min(1050px,92%);
-
-            margin:
-                32px auto 55px;
-
-            display: grid;
-
-            grid-template-columns:
-                0.75fr 1.25fr;
-
-            gap: 35px;
-
-            align-items: start;
-        }
-
-
-        /* =====================================================
-           LEFT INFORMATION PANEL
-        ===================================================== */
-
-        .registration-intro {
-            padding:
-                25px 10px;
-        }
-
-        .intro-badge {
-            display: inline-flex;
-
-            padding:
-                8px 13px;
-
-            border-radius: 50px;
-
-            background: #fff0e3;
-
-            color: #e85d04;
-
-            font-size: 10px;
-            font-weight: 850;
-
-            letter-spacing: 1px;
-
-            margin-bottom: 17px;
-        }
-
-        .registration-intro h1 {
-            color: #123f78;
-
-            font-size:
-                clamp(32px,4.5vw,48px);
-
-            line-height: 1.05;
-
-            letter-spacing: -1.8px;
-
-            margin-bottom: 15px;
-        }
-
-        .registration-intro h1 span {
-            color: #ff7518;
-        }
-
-        .registration-intro > p {
-            max-width: 400px;
-
-            color: #64748b;
-
-            font-size: 12px;
-
-            line-height: 1.75;
-
-            margin-bottom: 25px;
-        }
-
-
-        /* =====================================================
-           REGISTRATION BENEFITS
-        ===================================================== */
-
-        .benefits {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .benefit {
-            display: flex;
-            align-items: center;
-
-            gap: 11px;
-
-            padding:
-                11px 12px;
-
-            background:
-                rgba(255,255,255,0.78);
-
-            border:
-                1px solid #edf0f4;
-
-            border-radius: 12px;
-
-            max-width: 410px;
-        }
-
-        .benefit-icon {
-            width: 34px;
-            height: 34px;
-
-            flex-shrink: 0;
-
-            border-radius: 9px;
-
-            background: #fff0e3;
-
-            color: #ff7518;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            font-size: 13px;
-            font-weight: 900;
-        }
-
-        .benefit:nth-child(even)
-        .benefit-icon {
-            background: #edf4ff;
-            color: #123f78;
-        }
-
-        .benefit strong {
-            display: block;
-
-            color: #334155;
-
-            font-size: 10px;
-
-            margin-bottom: 2px;
-        }
-
-        .benefit span {
-            display: block;
-
-            color: #94a3b8;
-
-            font-size: 8px;
-        }
-
-
-        /* =====================================================
-           REGISTRATION CARD
-        ===================================================== */
-
-        .register-card {
-            background: white;
-
-            border:
-                1px solid #edf0f4;
-
-            border-radius: 25px;
-
-            padding: 31px;
-
-            box-shadow:
-                0 20px 55px
-                rgba(20,40,70,0.10);
-
+        .register-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 44px 40px;
+            box-shadow: var(--shadow-lg);
             position: relative;
-
-            overflow: hidden;
         }
 
-        .register-card::before {
+        .register-box::before {
             content: "";
-
             position: absolute;
-
-            width: 150px;
-            height: 150px;
-
-            border-radius: 50%;
-
-            background:
-                rgba(255,117,24,0.07);
-
-            right: -65px;
-            top: -65px;
+            top: 0;
+            left: 36px;
+            right: 36px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 0 0 4px 4px;
         }
 
         .register-header {
-            position: relative;
-            z-index: 2;
-
-            margin-bottom: 25px;
+            margin-bottom: 32px;
+            text-align: center;
         }
 
-        .register-icon {
-            width: 52px;
-            height: 52px;
+        .register-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent);
+            background: var(--accent-subtle);
+            border: 1px solid var(--accent-border);
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            margin-bottom: 12px;
+        }
 
-            border-radius: 15px;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #ff7518,
-                    #ff8a2a
-                );
-
-            color: white;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            font-size: 20px;
+        .register-header h1 {
+            font-size: 28px;
             font-weight: 900;
-
-            margin-bottom: 14px;
-
-            box-shadow:
-                0 9px 20px
-                rgba(255,117,24,0.22);
-        }
-
-        .register-header h2 {
-            color: #123f78;
-
-            font-size: 25px;
-
-            letter-spacing: -0.7px;
-
-            margin-bottom: 5px;
+            color: var(--navy);
+            letter-spacing: -0.6px;
+            margin-bottom: 8px;
         }
 
         .register-header p {
-            color: #94a3b8;
-
-            font-size: 10px;
-
-            line-height: 1.6;
+            font-size: 14px;
+            color: var(--text-secondary);
         }
 
-
-        /* =====================================================
-           FORM
-        ===================================================== */
-
-        .form-grid {
+        .form-grid-2 {
             display: grid;
-
-            grid-template-columns:
-                1fr 1fr;
-
-            gap:
-                0 15px;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
         }
-
-        .form-group {
-            margin-bottom: 17px;
-        }
-
-        .form-group.full-width {
-            grid-column: 1 / -1;
-        }
-
-        .form-group label {
-            display: block;
-
-            color: #123f78;
-
-            font-size: 10px;
-
-            font-weight: 800;
-
-            margin-bottom: 7px;
-        }
-
-        .required {
-            color: #ff7518;
-        }
-
-        .input-wrapper {
-            position: relative;
-        }
-
-        .input-icon {
-            position: absolute;
-
-            left: 13px;
-            top: 50%;
-
-            transform:
-                translateY(-50%);
-
-            color: #ff7518;
-
-            font-size: 10px;
-
-            font-weight: 900;
-
-            pointer-events: none;
-
-            z-index: 2;
-        }
-
-        .form-control,
-        .form-select,
-        .input-wrapper input,
-        .input-wrapper select,
-        .form-group .input-wrapper input,
-        .form-group .input-wrapper select {
-            width: 100%;
-
-            height: 46px;
-
-            border:
-                1.5px solid #e2e8f0;
-
-            border-radius: 10px;
-
-            background: white;
-
-            color: #1e293b;
-
-            outline: none;
-
-            padding:
-                0 12px 0 46px !important;
-
-            font-family: inherit;
-
-            font-size: 11px;
-
-            transition: 0.25s ease;
-        }
-
-        .form-select {
-            cursor: pointer;
-        }
-
-        .form-control:focus,
-        .form-select:focus {
-            border-color: #ff7518;
-
-            box-shadow:
-                0 0 0 4px
-                rgba(255,117,24,0.10);
-        }
-
-        .form-control::placeholder {
-            color: #b0bac7;
-        }
-
-
-        /* =====================================================
-           PASSWORD
-        ===================================================== */
-
-        .password-wrapper {
-            position: relative;
-        }
-
-        .password-wrapper .form-control {
-            padding-right: 48px;
-        }
-
-        .password-toggle {
-            position: absolute;
-
-            right: 10px;
-            top: 50%;
-
-            transform:
-                translateY(-50%);
-
-            border: none;
-
-            background: transparent;
-
-            color: #94a3b8;
-
-            cursor: pointer;
-
-            font-size: 9px;
-
-            font-weight: 800;
-
-            padding: 5px;
-        }
-
-        .password-toggle:hover {
-            color: #ff7518;
-        }
-
-
-        /* =====================================================
-           FORM NOTE
-        ===================================================== */
-
-        .form-note {
-            grid-column: 1 / -1;
-
-            margin:
-                2px 0 17px;
-
-            padding:
-                10px 12px;
-
-            border-radius: 9px;
-
-            background: #f8fafc;
-
-            border:
-                1px solid #edf1f5;
-
-            color: #94a3b8;
-
-            font-size: 9px;
-
-            line-height: 1.5;
-        }
-
-        .form-note strong {
-            color: #123f78;
-        }
-
-
-        /* =====================================================
-           REGISTER BUTTON
-        ===================================================== */
-
-        .register-button {
-            width: 100%;
-
-            height: 49px;
-
-            border: none;
-
-            border-radius: 11px;
-
-            color: white;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #ff7518,
-                    #ff8a2a
-                );
-
-            font-family: inherit;
-
-            font-size: 12px;
-
-            font-weight: 850;
-
-            cursor: pointer;
-
-            box-shadow:
-                0 10px 23px
-                rgba(255,117,24,0.24);
-
-            transition: 0.25s ease;
-        }
-
-        .register-button:hover {
-            transform:
-                translateY(-2px);
-
-            box-shadow:
-                0 14px 28px
-                rgba(255,117,24,0.31);
-        }
-
-        .register-button:active {
-            transform:
-                translateY(0);
-        }
-
-
-        /* =====================================================
-           LOGIN LINK
-        ===================================================== */
-
-        .login-section {
-            margin-top: 20px;
-
-            padding-top: 18px;
-
-            border-top:
-                1px solid #edf0f4;
-
-            text-align: center;
-        }
-
-        .login-section p {
-            color: #94a3b8;
-
-            font-size: 10px;
-
-            margin-bottom: 7px;
-        }
-
-        .login-link {
-            color: #ff7518;
-
-            text-decoration: none;
-
-            font-size: 11px;
-
-            font-weight: 850;
-        }
-
-        .login-link:hover {
-            text-decoration: underline;
-        }
-
-
-        /* =====================================================
-           FOOTER
-        ===================================================== */
 
         .register-footer {
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-subtle);
             text-align: center;
-
-            color: #94a3b8;
-
-            font-size: 10px;
-
-            padding:
-                0 20px 25px;
+            font-size: 13.5px;
+            color: var(--text-secondary);
         }
 
-        .register-footer strong {
-            color: #ff7518;
+        .register-footer a {
+            color: var(--navy);
+            font-weight: 700;
         }
 
+        .register-footer a:hover {
+            color: var(--accent);
+        }
 
-        /* =====================================================
-           RESPONSIVE
-        ===================================================== */
-
-        @media (max-width: 850px) {
-
-            .register-page {
+        @media (max-width: 680px) {
+            .form-grid-2 {
                 grid-template-columns: 1fr;
-
-                max-width: 600px;
+                gap: 16px;
             }
-
-            .registration-intro {
-                text-align: center;
-
-                padding:
-                    10px;
-            }
-
-            .registration-intro > p {
-                margin-left: auto;
-                margin-right: auto;
-            }
-
-            .benefits {
-                align-items: center;
-            }
-
-            .benefit {
-                width: 100%;
-
-                text-align: left;
+            .register-box {
+                padding: 30px 22px;
             }
         }
-
-
-        @media (max-width: 560px) {
-
-            .navbar-inner {
-                width: 90%;
-            }
-
-            .brand {
-                font-size: 27px;
-            }
-
-            .register-page {
-                width: 90%;
-
-                margin-top: 20px;
-            }
-
-            .register-card {
-                padding:
-                    25px 19px;
-
-                border-radius: 20px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .form-group.full-width {
-                grid-column: auto;
-            }
-
-            .form-note {
-                grid-column: auto;
-            }
-
-            .registration-intro h1 {
-                font-size: 36px;
-            }
-        }
-
     </style>
-
 </head>
-
-
 <body>
 
-
-<!-- =====================================================
-     NAVBAR
-===================================================== -->
-
-<header class="register-navbar">
-
-    <div class="navbar-inner">
-
-        <a
-            href="{{ url_for('home') }}"
-            class="brand"
-        >
-            Resolve<span>X</span>
-        </a>
-
-        <a
-            href="{{ url_for('student_login') }}"
-            class="back-link"
-        >
-            ← Student Login
-        </a>
-
-    </div>
-
-</header>
-
-
-<!-- =====================================================
-     MAIN REGISTRATION PAGE
-===================================================== -->
-
-<main class="register-page">
-
-
-    <!-- =================================================
-         LEFT INTRODUCTION
-    ================================================== -->
-
-    <section class="registration-intro">
-
-
-        <div class="intro-badge">
-            STUDENT REGISTRATION
-        </div>
-
-
-        <h1>
-            Join
-            <span>ResolveX.</span>
-        </h1>
-
-
-        <p>
-            Create your student account to register complaints,
-            track their progress, manage your profile and
-            participate in a transparent complaint resolution
-            process.
-        </p>
-
-
-        <div class="benefits">
-
-
-            <div class="benefit">
-
-                <div class="benefit-icon">
-                    +
-                </div>
-
-                <div>
-
-                    <strong>
-                        Easy Complaint Registration
-                    </strong>
-
-                    <span>
-                        Report campus issues from one place.
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <div class="benefit">
-
-                <div class="benefit-icon">
-                    ≡
-                </div>
-
-                <div>
-
-                    <strong>
-                        Transparent Tracking
-                    </strong>
-
-                    <span>
-                        Follow your complaint throughout its journey.
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <div class="benefit">
-
-                <div class="benefit-icon">
-                    ◉
-                </div>
-
-                <div>
-
-                    <strong>
-                        Personal Student Profile
-                    </strong>
-
-                    <span>
-                        Keep your academic information updated.
-                    </span>
-
-                </div>
-
-            </div>
-
-
-        </div>
-
-
-    </section>
-
-
-    <!-- =================================================
-         REGISTRATION CARD
-    ================================================== -->
-
-    <section class="register-card">
-
-
-        <div class="register-header">
-
-
-            <div class="register-icon">
-                +
-            </div>
-
-
-            <h2>
-                Create Student Account
-            </h2>
-
-
-            <p>
-                Enter your details below to create your
-                ResolveX student account.
-            </p>
-
-
-        </div>
-
-
-        <!-- =================================================
-             REGISTRATION FORM
-        ================================================== -->
-
-        <form
-            method="POST"
-            action="{{ url_for('student_register') }}"
-        >
-
-
-            <div class="form-grid">
-
-
-                <!-- FULL NAME -->
-
-                <div class="form-group full-width">
-
-                    <label for="full_name">
-
-                        Full Name
-                        <span class="required">*</span>
-
-                    </label>
-
-
-                    <div class="input-wrapper">
-
-                        <span class="input-icon">
-                            A
-                        </span>
-
-
-                        <input
-                            type="text"
-                            id="full_name"
-                            name="full_name"
-                            class="form-control"
-                            placeholder="Enter your full name"
-                            autocomplete="name"
-                            required
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <!-- EMAIL -->
-
-                <div class="form-group">
-
-                    <label for="email">
-
-                        Email Address
-                        <span class="required">*</span>
-
-                    </label>
-
-
-                    <div class="input-wrapper">
-
-                        <span class="input-icon">
-                            @
-                        </span>
-
-
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            class="form-control"
-                            placeholder="student@example.com"
-                            autocomplete="email"
-                            required
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <!-- CONTACT -->
-
-                <div class="form-group">
-
-                    <label for="contact_number">
-
-                        Contact Number
-                        <span class="required">*</span>
-
-                    </label>
-
-
-                    <div class="input-wrapper">
-
-                        <span class="input-icon">
-                            #
-                        </span>
-
-
-                        <input
-                            type="tel"
-                            id="contact_number"
-                            name="contact_number"
-                            class="form-control"
-                            placeholder="Enter contact number"
-                            autocomplete="tel"
-                            required
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <!-- BARCODE -->
-
-                <div class="form-group full-width">
-
-                    <label for="barcode_number">
-
-                        Student ID / Barcode Number
-                        <span class="required">*</span>
-
-                    </label>
-
-
-                    <div class="input-wrapper">
-
-                        <span class="input-icon">
-                            ID
-                        </span>
-
-
-                        <input
-                            type="text"
-                            id="barcode_number"
-                            name="barcode_number"
-                            class="form-control"
-                            placeholder="Enter your ID card barcode number"
-                            autocomplete="username"
-                            required
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <!-- COURSE -->
-
-                <div class="form-group">
-
-                    <label for="course">
-
-                        Course
-                        <span class="required">*</span>
-
-                    </label>
-
-
-                    <div class="input-wrapper">
-
-                        <span class="input-icon">
-                            C
-                        </span>
-
-
-                        <select
-                            id="course"
-                            name="course"
-                            class="form-select"
-                            required
-                        >
-
-                            <option value="">
-                                Select Course
-                            </option>
-
-                            <option value="BTech">
-                                BTech
-                            </option>
-
-                            <option value="BCA">
-                                BCA
-                            </option>
-
-                            <option value="MBA">
-                                MBA
-                            </option>
-
-                            <option value="Nursing">
-                                Nursing
-                            </option>
-
-                            <option value="Pharmacy">
-                                Pharmacy
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-
-                <!-- YEAR -->
-
-                <div class="form-group">
-
-                    <label for="year">
-
-                        Year
-                        <span class="required">*</span>
-
-                    </label>
-
-
-                    <div class="input-wrapper">
-
-                        <span class="input-icon">
-                            Y
-                        </span>
-
-
-                        <select
-                            id="year"
-                            name="year"
-                            class="form-select"
-                            required
-                        >
-
-                            <option value="">
-                                Select Year
-                            </option>
-
-                            <option value="First Year">
-                                First Year
-                            </option>
-
-                            <option value="Second Year">
-                                Second Year
-                            </option>
-
-                            <option value="Third Year">
-                                Third Year
-                            </option>
-
-                            <option value="Fourth Year">
-                                Fourth Year
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-
-                <!-- PASSWORD -->
-
-                <div class="form-group full-width">
-
-                    <label for="password">
-
-                        Create Password
-                        <span class="required">*</span>
-
-                    </label>
-
-
-                    <div class="input-wrapper password-wrapper">
-
-                        <span class="input-icon">
-                            *
-                        </span>
-
-
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            class="form-control"
-                            placeholder="Create a password"
-                            autocomplete="new-password"
-                            minlength="6"
-                            required
-                        >
-
-
-                        <button
-                            type="button"
-                            class="password-toggle"
-                            id="passwordToggle"
-                        >
-                            SHOW
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                <!-- NOTE -->
-
-                <div class="form-note">
-
-                    <strong>
-                        Important:
-                    </strong>
-
-                    Please enter your official student information.
-                    Your barcode number will be used to access your
-                    ResolveX student account.
-
-                </div>
-
-
-            </div>
-
-
-            <!-- SUBMIT -->
-
-            <button
-                type="submit"
-                class="register-button"
-            >
-                Create My ResolveX Account
-            </button>
-
-
-        </form>
-
-
-        <!-- LOGIN LINK -->
-
-        <div class="login-section">
-
-            <p>
-                Already have a student account?
-            </p>
-
-
-            <a
-                href="{{ url_for('student_login') }}"
-                class="login-link"
-            >
-                Sign In to ResolveX →
+    <!-- NAVBAR -->
+    <header class="rx-navbar">
+        <div class="rx-nav-inner">
+            <a href="{{ url_for('home') }}" class="rx-brand">
+                Resolve<span class="mark">X</span>
             </a>
 
+            <a href="{{ url_for('student_login') }}" class="rx-btn rx-btn-secondary rx-btn-sm">
+                Already registered? Sign In &rarr;
+            </a>
         </div>
+    </header>
 
+    <!-- MAIN FORM -->
+    <main class="register-container">
+        <div class="register-box">
+            <div class="register-header">
+                <span class="register-tag">New Student Registration</span>
+                <h1>Create Your Student Account</h1>
+                <p>Register your official university ID and details to activate grievance filing privileges.</p>
+            </div>
 
-    </section>
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container">
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
 
+            <form method="POST" action="{{ url_for('student_register') }}" autocomplete="off">
+                <div class="form-grid-2">
+                    <!-- FULL NAME -->
+                    <div class="form-group">
+                        <label for="full_name">
+                            Full Legal Name <span class="req">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </span>
+                            <input
+                                type="text"
+                                id="full_name"
+                                name="full_name"
+                                placeholder="e.g. Alex Johnson"
+                                required
+                            >
+                        </div>
+                    </div>
 
-</main>
+                    <!-- EMAIL -->
+                    <div class="form-group">
+                        <label for="email">
+                            Institutional Email <span class="req">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                </svg>
+                            </span>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="e.g. alex@university.edu"
+                                required
+                            >
+                        </div>
+                    </div>
 
+                    <!-- BARCODE NUMBER -->
+                    <div class="form-group">
+                        <label for="barcode_number">
+                            Barcode / Student ID <span class="req">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                                    <line x1="7" y1="8" x2="7" y2="16"></line>
+                                    <line x1="11" y1="8" x2="11" y2="16"></line>
+                                    <line x1="15" y1="8" x2="15" y2="12"></line>
+                                    <line x1="17" y1="8" x2="17" y2="16"></line>
+                                </svg>
+                            </span>
+                            <input
+                                type="text"
+                                id="barcode_number"
+                                name="barcode_number"
+                                placeholder="e.g. 12345678"
+                                required
+                            >
+                        </div>
+                    </div>
 
-<!-- =====================================================
-     FOOTER
-===================================================== -->
+                    <!-- CONTACT NUMBER -->
+                    <div class="form-group">
+                        <label for="contact_number">
+                            Contact Phone <span class="req">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                </svg>
+                            </span>
+                            <input
+                                type="tel"
+                                id="contact_number"
+                                name="contact_number"
+                                placeholder="e.g. +91 9876543210"
+                                required
+                            >
+                        </div>
+                    </div>
 
-<footer class="register-footer">
+                    <!-- COURSE -->
+                    <div class="form-group">
+                        <label for="course">
+                            Academic Program / Course <span class="req">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                </svg>
+                            </span>
+                            <select id="course" name="course" required>
+                                <option value="" disabled selected>Select registered course</option>
+                                <option value="B.Tech Computer Science">B.Tech Computer Science</option>
+                                <option value="B.Tech Information Tech">B.Tech Information Tech</option>
+                                <option value="B.Tech Mechanical">B.Tech Mechanical</option>
+                                <option value="B.Tech Civil">B.Tech Civil</option>
+                                <option value="B.Tech Electrical">B.Tech Electrical</option>
+                                <option value="BCA">BCA</option>
+                                <option value="MCA">MCA</option>
+                                <option value="MBA">MBA</option>
+                                <option value="BBA">BBA</option>
+                                <option value="Other">Other Program</option>
+                            </select>
+                        </div>
+                    </div>
 
-    <strong>ResolveX</strong>
-    &nbsp; • &nbsp;
-    Smart Complaint Management System
+                    <!-- YEAR -->
+                    <div class="form-group">
+                        <label for="year">
+                            Academic Year <span class="req">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
+                            </span>
+                            <select id="year" name="year" required>
+                                <option value="" disabled selected>Select study year</option>
+                                <option value="1st Year">1st Year</option>
+                                <option value="2nd Year">2nd Year</option>
+                                <option value="3rd Year">3rd Year</option>
+                                <option value="4th Year">4th Year</option>
+                                <option value="Postgraduate">Postgraduate</option>
+                            </select>
+                        </div>
+                    </div>
 
-</footer>
+                    <!-- PASSWORD -->
+                    <div class="form-group">
+                        <label for="password">
+                            Account Password <span class="req">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </span>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Create secure password"
+                                required
+                            >
+                        </div>
+                    </div>
 
+                    <!-- CONFIRM PASSWORD -->
+                    <div class="form-group">
+                        <label for="confirm_password">
+                            Confirm Password <span class="req">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </span>
+                            <input
+                                type="password"
+                                id="confirm_password"
+                                name="confirm_password"
+                                placeholder="Re-enter password"
+                                required
+                            >
+                        </div>
+                    </div>
+                </div>
 
-<!-- =====================================================
-     JAVASCRIPT
-===================================================== -->
+                <button type="submit" class="rx-btn rx-btn-accent" style="width: 100%; height: 48px; margin-top: 14px; font-size: 15px;">
+                    Complete Registration &amp; Activate Account
+                </button>
+            </form>
 
-<script>
+            <div class="register-footer">
+                Already registered with ResolveX?
+                <a href="{{ url_for('student_login') }}">Sign In to Student Portal &rarr;</a>
+            </div>
+        </div>
+    </main>
 
-    /* =====================================================
-       PASSWORD SHOW / HIDE
-    ===================================================== */
-
-    const passwordInput =
-        document.getElementById("password");
-
-    const passwordToggle =
-        document.getElementById("passwordToggle");
-
-
-    passwordToggle.addEventListener(
-        "click",
-        function () {
-
-            if (
-                passwordInput.type === "password"
-            ) {
-
-                passwordInput.type = "text";
-
-                passwordToggle.textContent =
-                    "HIDE";
-
-            } else {
-
-                passwordInput.type =
-                    "password";
-
-                passwordToggle.textContent =
-                    "SHOW";
-
-            }
-
-        }
-    );
-
-
-    /* =====================================================
-       CONTACT NUMBER
-    ===================================================== */
-
-    const contactInput =
-        document.getElementById(
-            "contact_number"
-        );
-
-
-    contactInput.addEventListener(
-        "input",
-        function () {
-
-            this.value =
-                this.value.replace(
-                    /[^0-9+]/g,
-                    ""
-                );
-
-        }
-    );
-
-
-    /* =====================================================
-       BARCODE CLEANUP
-    ===================================================== */
-
-    const barcodeInput =
-        document.getElementById(
-            "barcode_number"
-        );
-
-
-    barcodeInput.addEventListener(
-        "input",
-        function () {
-
-            this.value =
-                this.value.trimStart();
-
-        }
-    );
-
-</script>
-
+    <!-- FOOTER -->
+    <footer class="rx-footer">
+        <div class="rx-footer-bottom">
+            <span>&copy; 2026 ResolveX. Campus Institutional Governance Protocol.</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px;">Student Enrolment Verification</span>
+        </div>
+    </footer>
 
 </body>
-
 </html>

@@ -747,8 +747,7 @@ def student_profile():
                     email = %s,
                     contact_number = %s,
                     course = %s,
-                    year = %s,
-                    class_name = %s
+                    year = %s
                 WHERE student_id = %s
             """
 
@@ -761,7 +760,6 @@ def student_profile():
                     contact_number,
                     course,
                     year,
-                    class_name,
                     student_id
                 )
             )
@@ -883,21 +881,29 @@ def register_complaint():
     # GET COMPLAINT DETAILS
     # --------------------------------------------------------
 
-    complaint_title = request.form.get(
-        "complaint_title",
-        ""
+    complaint_title = (
+        request.form.get("title")
+        or request.form.get("complaint_title")
+        or request.form.get("subject")
+        or ""
     ).strip()
 
-    complaint_description = request.form.get(
-        "complaint_description",
-        ""
+    complaint_description = (
+        request.form.get("description")
+        or request.form.get("complaint_description")
+        or ""
+    ).strip()
+
+    category = (
+        request.form.get("category")
+        or "General"
     ).strip()
 
 
     if not complaint_title:
 
         flash(
-            "Please enter a complaint title.",
+            "Please enter a complaint title or subject.",
             "error"
         )
 
@@ -917,6 +923,34 @@ def register_complaint():
             url_for("register_complaint")
         )
 
+
+    # Handle Evidence Uploads
+    import os
+    import time
+    from werkzeug.utils import secure_filename
+
+    image_filenames = [None, None, None, None, None]
+    video_filename = None
+
+    images_dir = os.path.join(app.root_path, "static", "uploads", "images")
+    videos_dir = os.path.join(app.root_path, "static", "uploads", "videos")
+    os.makedirs(images_dir, exist_ok=True)
+    os.makedirs(videos_dir, exist_ok=True)
+
+    uploaded_images = request.files.getlist("images")
+    img_idx = 0
+    for img in uploaded_images:
+        if img and img.filename and img_idx < 5:
+            safe_name = f"{int(time.time())}_{img_idx}_{secure_filename(img.filename)}"
+            img.save(os.path.join(images_dir, safe_name))
+            image_filenames[img_idx] = safe_name
+            img_idx += 1
+
+    uploaded_video = request.files.get("video")
+    if uploaded_video and uploaded_video.filename:
+        safe_vname = f"{int(time.time())}_{secure_filename(uploaded_video.filename)}"
+        uploaded_video.save(os.path.join(videos_dir, safe_vname))
+        video_filename = safe_vname
 
     conn = get_connection()
 
@@ -947,23 +981,33 @@ def register_complaint():
             INSERT INTO complaints
             (
                 student_id,
-                complaint_title,
-                complaint_description,
+                title,
+                description,
+                category,
+                image1,
+                image2,
+                image3,
+                image4,
+                image5,
+                video,
                 status
             )
             VALUES
             (
-                %s,
-                %s,
-                %s,
-                %s
+                %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'Pending'
             )
             """,
             (
                 student_id,
                 complaint_title,
                 complaint_description,
-                "Pending"
+                category,
+                image_filenames[0],
+                image_filenames[1],
+                image_filenames[2],
+                image_filenames[3],
+                image_filenames[4],
+                video_filename
             )
         )
 
@@ -978,9 +1022,7 @@ def register_complaint():
 
 
         return redirect(
-            url_for(
-                "student_complaint_history"
-            )
+            url_for("student_complaint_history")
         )
 
 
