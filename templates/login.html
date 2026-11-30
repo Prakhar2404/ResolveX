@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -90,11 +91,26 @@
             margin-bottom: 20px;
         }
 
-        .hub-card:nth-child(1) .hub-icon { background: #fff7ed; color: #ea580c; }
-        .hub-card:nth-child(2) .hub-icon { background: #eff6ff; color: #1e3a8a; }
-        .hub-card:nth-child(3) .hub-icon { background: #f8fafc; color: #0f172a; border: 1px solid var(--border); }
+        .hub-card:nth-child(1) .hub-icon {
+            background: #fff7ed;
+            color: #ea580c;
+        }
 
-        .hub-icon svg { width: 24px; height: 24px; }
+        .hub-card:nth-child(2) .hub-icon {
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+
+        .hub-card:nth-child(3) .hub-icon {
+            background: #f8fafc;
+            color: #0f172a;
+            border: 1px solid var(--border);
+        }
+
+        .hub-icon svg {
+            width: 24px;
+            height: 24px;
+        }
 
         .hub-badge {
             display: inline-block;
@@ -107,9 +123,20 @@
             margin-bottom: 10px;
         }
 
-        .badge-s { background: #fff7ed; color: #c2410c; }
-        .badge-h { background: #eff6ff; color: #1e3a8a; }
-        .badge-d { background: #f1f5f9; color: #0f172a; }
+        .badge-s {
+            background: #fff7ed;
+            color: #c2410c;
+        }
+
+        .badge-h {
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+
+        .badge-d {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
 
         .hub-card h2 {
             font-size: 21px;
@@ -155,14 +182,32 @@
             transition: var(--transition);
         }
 
-        .action-s { background: var(--accent); color: white; }
-        .action-s:hover { background: var(--accent-hover); }
+        .action-s {
+            background: var(--accent);
+            color: white;
+        }
 
-        .action-h { background: var(--brand-blue); color: white; }
-        .action-h:hover { background: #172554; }
+        .action-s:hover {
+            background: var(--accent-hover);
+        }
 
-        .action-d { background: var(--navy); color: white; }
-        .action-d:hover { background: #020617; }
+        .action-h {
+            background: var(--brand-blue);
+            color: white;
+        }
+
+        .action-h:hover {
+            background: #172554;
+        }
+
+        .action-d {
+            background: var(--navy);
+            color: white;
+        }
+
+        .action-d:hover {
+            background: #020617;
+        }
 
         @media (max-width: 900px) {
             .hub-grid {
@@ -172,6 +217,7 @@
         }
     </style>
 </head>
+
 <body>
 
     <!-- NAVBAR -->
@@ -182,7 +228,8 @@
             </a>
 
             <a href="{{ url_for('home') }}" class="rx-btn rx-btn-secondary rx-btn-sm">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                    stroke-linejoin="round" style="width: 14px; height: 14px;">
                     <line x1="19" y1="12" x2="5" y2="12"></line>
                     <polyline points="12 19 5 12 12 5"></polyline>
                 </svg>
@@ -206,7 +253,8 @@
             <a href="{{ url_for('student_login') }}" class="hub-card">
                 <div class="hub-card-top">
                     <div class="hub-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
                             <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
                             <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
                         </svg>
@@ -214,7 +262,8 @@
 
                     <span class="hub-badge badge-s">Student Access</span>
                     <h2>Student Portal</h2>
-                    <p>File grievances with photographic & video evidence, track resolution progress, and review administrative updates.</p>
+                    <p>File grievances with photographic & video evidence, track resolution progress, and review
+                        administrative updates.</p>
 
                     <div class="demo-pill">
                         Demo: ID <b>12345678</b><br>
@@ -224,7 +273,8 @@
 
                 <div class="hub-action action-s">
                     <span>Proceed as Student</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" style="width: 14px; height: 14px;">
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                         <polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
@@ -235,7 +285,8 @@
             <a href="{{ url_for('hod_login') }}" class="hub-card">
                 <div class="hub-card-top">
                     <div class="hub-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
                             <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
                             <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                         </svg>
@@ -243,7 +294,8 @@
 
                     <span class="hub-badge badge-h">Academic Officer</span>
                     <h2>HOD Portal</h2>
-                    <p>Review assigned departmental complaints, issue official remarks, and authorize resolution or denial directives.</p>
+                    <p>Review assigned departmental complaints, issue official remarks, and authorize resolution or
+                        denial directives.</p>
 
                     <div class="demo-pill">
                         Demo: User <b>hod</b><br>
@@ -253,7 +305,8 @@
 
                 <div class="hub-action action-h">
                     <span>Proceed as HOD</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" style="width: 14px; height: 14px;">
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                         <polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
@@ -264,14 +317,16 @@
             <a href="{{ url_for('director_login') }}" class="hub-card">
                 <div class="hub-card-top">
                     <div class="hub-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                         </svg>
                     </div>
 
                     <span class="hub-badge badge-d">Executive Leadership</span>
                     <h2>Director Portal</h2>
-                    <p>Campus-wide oversight of unresolved or escalated grievances, institutional compliance auditing, and executive intervention.</p>
+                    <p>Campus-wide oversight of unresolved or escalated grievances, institutional compliance auditing,
+                        and executive intervention.</p>
 
                     <div class="demo-pill">
                         Demo: User <b>director</b><br>
@@ -281,7 +336,8 @@
 
                 <div class="hub-action action-d">
                     <span>Proceed as Director</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" style="width: 14px; height: 14px;">
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                         <polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
@@ -294,9 +350,11 @@
     <footer class="rx-footer">
         <div class="rx-footer-bottom">
             <span>&copy; 2026 ResolveX. Campus Institutional Governance Protocol.</span>
-            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px;">Institutional Single Sign-On</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px;">Institutional Single
+                Sign-On</span>
         </div>
     </footer>
 
 </body>
+
 </html>

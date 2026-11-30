@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -76,21 +77,19 @@
 
         .barcode-stripes {
             height: 40px;
-            background: repeating-linear-gradient(
-                90deg,
-                var(--navy) 0px,
-                var(--navy) 2px,
-                transparent 2px,
-                transparent 5px,
-                var(--navy) 5px,
-                var(--navy) 8px,
-                transparent 8px,
-                transparent 10px,
-                var(--navy) 10px,
-                var(--navy) 14px,
-                transparent 14px,
-                transparent 16px
-            );
+            background: repeating-linear-gradient(90deg,
+                    var(--navy) 0px,
+                    var(--navy) 2px,
+                    transparent 2px,
+                    transparent 5px,
+                    var(--navy) 5px,
+                    var(--navy) 8px,
+                    transparent 8px,
+                    transparent 10px,
+                    var(--navy) 10px,
+                    var(--navy) 14px,
+                    transparent 14px,
+                    transparent 16px);
             margin-bottom: 10px;
             opacity: 0.85;
         }
@@ -162,15 +161,18 @@
             .profile-container {
                 grid-template-columns: 1fr;
             }
+
             .form-grid-2 {
                 grid-template-columns: 1fr;
             }
+
             .profile-form-card {
                 padding: 28px 20px;
             }
         }
     </style>
 </head>
+
 <body>
 
     <!-- NAVBAR -->
@@ -213,7 +215,8 @@
             </div>
 
             <span class="status-stamp">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="width: 12px; height: 12px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                    style="width: 12px; height: 12px;">
                     <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
                 Verified Student ID
@@ -229,15 +232,15 @@
 
             <!-- FLASH ALERTS -->
             {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    <div class="flash-container">
-                        {% for category, message in messages %}
-                            <div class="flash-message {{ category }}">
-                                {{ message }}
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
+            {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
             {% endwith %}
 
             <form method="POST" action="{{ url_for('student_profile') }}" autocomplete="off">
@@ -251,13 +254,8 @@
                                 <circle cx="12" cy="7" r="4"></circle>
                             </svg>
                         </span>
-                        <input
-                            type="text"
-                            id="full_name"
-                            name="full_name"
-                            value="{{ student.full_name if student else '' }}"
-                            required
-                        >
+                        <input type="text" id="full_name" name="full_name"
+                            value="{{ student.full_name if student else '' }}" required>
                     </div>
                 </div>
 
@@ -267,17 +265,14 @@
                         <div class="input-wrapper">
                             <span class="input-icon">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                    <path
+                                        d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
+                                    </path>
                                     <polyline points="22,6 12,13 2,6"></polyline>
                                 </svg>
                             </span>
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                value="{{ student.email if student else '' }}"
-                                required
-                            >
+                            <input type="email" id="email" name="email" value="{{ student.email if student else '' }}"
+                                required>
                         </div>
                     </div>
 
@@ -286,16 +281,13 @@
                         <div class="input-wrapper">
                             <span class="input-icon">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                    <path
+                                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                                    </path>
                                 </svg>
                             </span>
-                            <input
-                                type="text"
-                                id="contact_number"
-                                name="contact_number"
-                                value="{{ student.contact_number if student else '' }}"
-                                required
-                            >
+                            <input type="text" id="contact_number" name="contact_number"
+                                value="{{ student.contact_number if student else '' }}" required>
                         </div>
                     </div>
                 </div>
@@ -310,13 +302,8 @@
                                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                                 </svg>
                             </span>
-                            <input
-                                type="text"
-                                id="course"
-                                name="course"
-                                value="{{ student.course or '' }}"
-                                placeholder="e.g. B.Tech Computer Science"
-                            >
+                            <input type="text" id="course" name="course" value="{{ student.course or '' }}"
+                                placeholder="e.g. B.Tech Computer Science">
                         </div>
                     </div>
 
@@ -329,13 +316,8 @@
                                     <polyline points="12 6 12 12 16 14"></polyline>
                                 </svg>
                             </span>
-                            <input
-                                type="text"
-                                id="year"
-                                name="year"
-                                value="{{ student.year or '' }}"
-                                placeholder="e.g. 3rd Year"
-                            >
+                            <input type="text" id="year" name="year" value="{{ student.year or '' }}"
+                                placeholder="e.g. 3rd Year">
                         </div>
                     </div>
                 </div>
@@ -351,18 +333,15 @@
                                 <line x1="16" y1="3" x2="14" y2="21"></line>
                             </svg>
                         </span>
-                        <input
-                            type="text"
-                            id="barcode_static"
-                            value="{{ student.barcode_number if student else '' }}"
-                            disabled
-                            style="background: var(--canvas); cursor: not-allowed; opacity: 0.8;"
-                        >
+                        <input type="text" id="barcode_static" value="{{ student.barcode_number if student else '' }}"
+                            disabled style="background: var(--canvas); cursor: not-allowed; opacity: 0.8;">
                     </div>
-                    <div class="disabled-note">Institutional barcode is tied to your physical campus card and cannot be modified online.</div>
+                    <div class="disabled-note">Institutional barcode is tied to your physical campus card and cannot be
+                        modified online.</div>
                 </div>
 
-                <button type="submit" class="rx-btn rx-btn-primary" style="margin-top: 12px; height: 46px; padding: 0 28px;">
+                <button type="submit" class="rx-btn rx-btn-primary"
+                    style="margin-top: 12px; height: 46px; padding: 0 28px;">
                     Save Profile Changes
                 </button>
 
@@ -387,4 +366,5 @@
     </footer>
 
 </body>
+
 </html>
