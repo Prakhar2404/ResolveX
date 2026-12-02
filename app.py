@@ -81,6 +81,16 @@ def login():
     return render_template("login.html")
 
 
+@app.route("/manifest.json")
+def pwa_manifest():
+    return send_from_directory(os.path.join(app.root_path, "static"), "manifest.json", mimetype="application/manifest+json")
+
+
+@app.route("/sw.js")
+def pwa_service_worker():
+    return send_from_directory(os.path.join(app.root_path, "static"), "sw.js", mimetype="application/javascript")
+
+
 # ============================================================
 # STUDENT PORTAL ROUTES
 # ============================================================
