@@ -57,6 +57,98 @@
             navigator.serviceWorker.register('/sw.js').catch(() => {});
         }
     </script>
+
+    <!-- SMART MOBILE APP INSTALL POP-OUT -->
+    <div class="rx-app-popout" id="rxAppPopout" role="dialog" aria-modal="true" aria-labelledby="rxAppTitle">
+        <div class="rx-app-card">
+            <div class="rx-app-head">
+                <img src="{{ url_for('static', filename='icons/icon-192.png') }}" alt="ResolveX" class="rx-app-icon">
+                <div>
+                    <div id="rxAppTitle" style="font-size: 17px; font-weight: 800; color: var(--navy);">Install ResolveX App</div>
+                    <div style="font-size: 12.5px; color: var(--text-secondary);">Fast full-screen campus grievance portal</div>
+                </div>
+            </div>
+            <p id="rxAppDesc" style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.5;">
+                Add ResolveX to your phone for instant access, ID card barcode scanning, and live grievance tracking.
+            </p>
+            <div class="rx-app-actions">
+                <button type="button" id="rxNativeInstallBtn" class="rx-btn rx-btn-accent" style="width: 100%; display: none;">
+                    Install App on Phone
+                </button>
+                {% if apk_url %}
+                <a href="{{ apk_url }}" download class="rx-btn rx-btn-primary" style="width: 100%;">
+                    Download Android APK
+                </a>
+                {% endif %}
+                <div id="rxIosGuide" style="display: none; background: var(--canvas); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; font-size: 13px; color: var(--navy); line-height: 1.55;">
+                    <strong>iPhone / iPad Install:</strong><br>
+                    1. Tap the <strong>Share</strong> icon in Safari's toolbar.<br>
+                    2. Scroll down and tap <strong>Add to Home Screen</strong>.
+                </div>
+                <div id="rxAndroidManualGuide" style="display: none; background: var(--canvas); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; font-size: 13px; color: var(--navy); line-height: 1.55;">
+                    <strong>Install on Android:</strong><br>
+                    Tap your browser's <strong>3-dot menu (&vellip;)</strong> and select <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+                </div>
+                <button type="button" id="rxDismissPopout" class="rx-btn rx-btn-secondary" style="width: 100%;">
+                    Continue in Browser
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const popout = document.getElementById('rxAppPopout');
+            const installBtn = document.getElementById('rxNativeInstallBtn');
+            const iosGuide = document.getElementById('rxIosGuide');
+            const androidManual = document.getElementById('rxAndroidManualGuide');
+            const dismissBtn = document.getElementById('rxDismissPopout');
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            const ua = navigator.userAgent || '';
+            const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+            const isAndroid = /Android/i.test(ua);
+            const hasApk = {{ 'true' if apk_url else 'false' }};
+            let deferredPrompt = null;
+
+            function openPopout() {
+                if (isStandalone || localStorage.getItem('rx_app_dismissed')) return;
+                popout.classList.add('open');
+            }
+
+            window.addEventListener('beforeinstallprompt', e => {
+                e.preventDefault();
+                deferredPrompt = e;
+                installBtn.style.display = 'inline-flex';
+                androidManual.style.display = 'none';
+                openPopout();
+            });
+
+            installBtn.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                const res = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                if (res && res.outcome === 'accepted') popout.classList.remove('open');
+            });
+
+            dismissBtn.addEventListener('click', () => {
+                localStorage.setItem('rx_app_dismissed', '1');
+                popout.classList.remove('open');
+            });
+
+            if (!isStandalone && !localStorage.getItem('rx_app_dismissed')) {
+                if (isIOS) {
+                    iosGuide.style.display = 'block';
+                    setTimeout(openPopout, 800);
+                } else if (isAndroid) {
+                    setTimeout(() => {
+                        if (!deferredPrompt && !hasApk) androidManual.style.display = 'block';
+                        openPopout();
+                    }, 900);
+                }
+            }
+        })();
+    </script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

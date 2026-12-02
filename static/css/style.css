@@ -432,3 +432,30 @@ a { color: inherit; text-decoration: none; transition: var(--transition); }
     .rx-nav-links { display: none; }
     .rx-footer-inner { flex-direction: column; align-items: flex-start; }
 }
+
+/* APP INSTALL POP-OUT */
+.rx-app-popout {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 18px;
+}
+.rx-app-popout.open { display: flex; }
+.rx-app-card {
+    width: min(440px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    box-shadow: var(--shadow-lg);
+    margin: auto;
+}
+.rx-app-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.rx-app-icon { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--border); }
+.rx-app-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+

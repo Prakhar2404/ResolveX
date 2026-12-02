@@ -10,6 +10,7 @@ DB_NAME = os.environ.get("DB_NAME", "resolvex")
 
 # Flask Configuration
 SECRET_KEY = os.environ.get("SECRET_KEY", "resolvex-secret-key-2026")
+APK_DOWNLOAD_URL = os.environ.get("APK_DOWNLOAD_URL", "").strip()
 APP_NAME = "ResolveX"
 APP_VERSION = "1.0.0"
 DEBUG = os.environ.get("FLASK_DEBUG", "1") == "1"

@@ -71,6 +71,13 @@ def cleanup_files(paths):
 # PUBLIC ROUTES
 # ============================================================
 
+@app.context_processor
+def inject_app_download():
+    local_apk = os.path.join(app.root_path, "static", "downloads", "ResolveX.apk")
+    apk_url = config.APK_DOWNLOAD_URL or (url_for("static", filename="downloads/ResolveX.apk") if os.path.exists(local_apk) else "")
+    return {"apk_url": apk_url}
+
+
 @app.route("/")
 def home():
     return render_template("index.html")
