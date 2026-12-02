@@ -1,649 +1,190 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ResolveX — Campus Grievance Resolution & Institutional Governance</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <style>
-        /* Bespoke Page Styles for Landing Page */
-        .landing-hero {
-            padding: 72px 0 88px;
-            width: min(1320px, 92%);
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1.15fr 0.85fr;
-            gap: 64px;
-            align-items: center;
-        }
+{% extends "base.html" %}
+{% block title %}ResolveX — Campus Grievance Resolution &amp; Institutional Governance{% endblock %}
+{% block head_extra %}
+<style>
+    .landing-hero { padding: 68px 0 84px; width: min(1240px, 92%); margin: 0 auto; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; }
+    .hero-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--navy); background: var(--navy-subtle); border: 1px solid var(--border); padding: 5px 12px; border-radius: var(--radius-full); margin-bottom: 22px; }
+    .hero-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .landing-hero h1 { font-size: clamp(2.3rem, 4vw, 3.4rem); font-weight: 900; line-height: 1.12; letter-spacing: -1.2px; color: var(--navy); margin-bottom: 18px; }
+    .landing-hero h1 .highlight { color: var(--accent); }
+    .hero-lead { font-size: 16px; line-height: 1.65; color: var(--text-secondary); margin-bottom: 30px; max-width: 560px; }
+    .hero-trust-bar { padding-top: 24px; margin-top: 32px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 24px; flex-wrap: wrap; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+    .hero-trust-bar span { display: inline-flex; align-items: center; gap: 6px; }
+    .hero-trust-bar svg { width: 15px; height: 15px; color: var(--accent); }
 
-        .hero-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 11.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--navy);
-            background: var(--navy-subtle);
-            border: 1px solid var(--border);
-            padding: 5px 12px;
-            border-radius: var(--radius-full);
-            margin-bottom: 24px;
-        }
+    .preview-case { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); padding: 30px; position: relative; }
+    .preview-case::before { content: ""; position: absolute; inset: 0 30px auto; height: 3px; background: linear-gradient(90deg, var(--accent), var(--brand-blue)); border-radius: 0 0 4px 4px; }
+    .preview-case-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); }
+    .timeline-steps { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+    .timeline-step { display: grid; grid-template-columns: 22px 1fr; gap: 14px; }
+    .step-indicator { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+    .step-indicator.done { background: var(--accent); color: #fff; }
+    .step-indicator.done svg { width: 11px; height: 11px; stroke-width: 3; }
 
-        .hero-tag span.dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--accent);
-        }
+    .section-band { padding: 72px 0; }
+    .section-band.white { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .section-inner { width: min(1240px, 92%); margin: 0 auto; }
+    .section-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 8px; display: block; }
+    .section-head h2 { font-size: 30px; font-weight: 900; letter-spacing: -0.6px; color: var(--navy); margin-bottom: 10px; }
+    .section-head p { font-size: 15px; color: var(--text-secondary); margin-bottom: 40px; max-width: 620px; }
 
-        .landing-hero h1 {
-            font-size: clamp(2.4rem, 4vw, 3.5rem);
-            font-weight: 900;
-            line-height: 1.12;
-            letter-spacing: -1.2px;
-            color: var(--navy);
-            margin-bottom: 20px;
-        }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 30px 26px; display: flex; flex-direction: column; gap: 14px; transition: var(--transition); }
+    .info-card:hover { border-color: var(--border-hover); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .card-num { width: 42px; height: 42px; border-radius: var(--radius-md); background: var(--navy-subtle); color: var(--navy); display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 800; }
+    .info-card:nth-child(1) .card-num { background: #fff7ed; color: #ea580c; }
+    .info-card:nth-child(2) .card-num { background: #eff6ff; color: #1e3a8a; }
+    .info-card:nth-child(3) .card-num { background: #f0fdf4; color: #15803d; }
 
-        .landing-hero h1 span.highlight {
-            color: var(--accent);
-        }
+    .portal-entry { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 30px 26px; display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition); }
+    .portal-entry:hover { border-color: var(--navy); box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+    .tier-badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; padding: 4px 10px; border-radius: var(--radius-sm); margin-bottom: 16px; }
 
-        .hero-lead {
-            font-size: 16.5px;
-            line-height: 1.65;
-            color: var(--text-secondary);
-            margin-bottom: 32px;
-            max-width: 580px;
-        }
+    @media (max-width: 960px) { .landing-hero, .grid-3 { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
 
-        .hero-cta-group {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-            margin-bottom: 40px;
-        }
+{% block navbar %}
+<header class="rx-navbar">
+    <div class="rx-nav-inner">
+        <a href="{{ url_for('home') }}" class="rx-brand">Resolve<span class="mark">X</span><span class="rx-brand-badge">Institutional</span></a>
+        <nav class="rx-nav-links">
+            <a href="#architecture" class="rx-nav-link">Architecture</a>
+            <a href="#workflow" class="rx-nav-link">Workflow</a>
+            <a href="#portals" class="rx-nav-link">Portals</a>
+        </nav>
+        <div class="rx-nav-actions">
+            <a href="{{ url_for('login') }}" class="rx-btn rx-btn-primary rx-btn-sm">Login</a>
+        </div>
+    </div>
+</header>
+{% endblock %}
 
-        .hero-trust-bar {
-            padding-top: 24px;
-            border-top: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            gap: 28px;
-            font-size: 12.5px;
-            color: var(--text-muted);
-        }
-
-        .hero-trust-item {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            font-weight: 600;
-            color: var(--text-secondary);
-        }
-
-        .hero-trust-item svg {
-            width: 15px;
-            height: 15px;
-            color: var(--accent);
-        }
-
-        /* Mockup Preview Card */
-        .preview-case {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-float);
-            padding: 32px;
-            position: relative;
-        }
-
-        .preview-case::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 32px;
-            right: 32px;
-            height: 3px;
-            background: linear-gradient(90deg, var(--accent), var(--brand-blue));
-            border-radius: 0 0 4px 4px;
-        }
-
-        .preview-case-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 20px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-
-        .preview-case-id {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--navy);
-            background: var(--navy-subtle);
-            padding: 4px 8px;
-            border-radius: var(--radius-sm);
-        }
-
-        .timeline-steps {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            margin-top: 20px;
-            position: relative;
-        }
-
-        .timeline-step {
-            display: grid;
-            grid-template-columns: 24px 1fr;
-            gap: 14px;
-            position: relative;
-        }
-
-        .step-indicator {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: var(--surface);
-            border: 2px solid var(--accent);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-top: 2px;
-            z-index: 2;
-        }
-
-        .step-indicator.done {
-            background: var(--accent);
-            color: white;
-        }
-
-        .step-indicator.done svg {
-            width: 11px;
-            height: 11px;
-            stroke-width: 3;
-        }
-
-        .step-content strong {
-            display: block;
-            font-size: 13.5px;
-            color: var(--navy);
-            margin-bottom: 2px;
-        }
-
-        .step-content p {
-            font-size: 12.5px;
-            color: var(--text-secondary);
-            line-height: 1.45;
-        }
-
-        .step-content .meta {
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-top: 3px;
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        /* Pillars Section */
-        .section-wrap {
-            padding: 80px 0;
-            width: min(1320px, 92%);
-            margin: 0 auto;
-        }
-
-        .section-header-block {
-            max-width: 640px;
-            margin-bottom: 48px;
-        }
-
-        .section-tag {
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--accent);
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        .section-header-block h2 {
-            font-size: 30px;
-            font-weight: 900;
-            letter-spacing: -0.6px;
-            color: var(--navy);
-            margin-bottom: 12px;
-        }
-
-        .section-header-block p {
-            font-size: 15px;
-            color: var(--text-secondary);
-        }
-
-        .pillars-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 28px;
-        }
-
-        .pillar-item {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 32px 28px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            transition: var(--transition);
-        }
-
-        .pillar-item:hover {
-            border-color: var(--border-hover);
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .pillar-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius-md);
-            background: var(--navy-subtle);
-            color: var(--navy);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .pillar-item:nth-child(1) .pillar-icon { background: #fff7ed; color: #ea580c; }
-        .pillar-item:nth-child(2) .pillar-icon { background: #eff6ff; color: #1e3a8a; }
-        .pillar-item:nth-child(3) .pillar-icon { background: #f0fdf4; color: #15803d; }
-
-        .pillar-icon svg { width: 22px; height: 22px; }
-
-        .pillar-item h3 {
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--navy);
-        }
-
-        .pillar-item p {
-            font-size: 13.5px;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        /* Institutional Portals Matrix */
-        .portals-matrix {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-        }
-
-        .portal-entry {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 32px 28px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            text-decoration: none;
-            transition: var(--transition);
-            position: relative;
-        }
-
-        .portal-entry:hover {
-            border-color: var(--navy);
-            box-shadow: var(--shadow-lg);
-            transform: translateY(-4px);
-        }
-
-        .portal-entry-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .portal-tier-badge {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            padding: 4px 10px;
-            border-radius: var(--radius-sm);
-        }
-
-        .tier-student { background: #fff7ed; color: #c2410c; }
-        .tier-hod { background: #eff6ff; color: #1e3a8a; }
-        .tier-director { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
-
-        .portal-entry h3 {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--navy);
-            margin-bottom: 8px;
-        }
-
-        .portal-entry p {
-            font-size: 13.5px;
-            color: var(--text-secondary);
-            line-height: 1.55;
-            margin-bottom: 24px;
-        }
-
-        .portal-action-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--navy);
-        }
-
-        .portal-entry:hover .portal-action-link {
-            color: var(--accent);
-        }
-
-        .portal-action-link svg {
-            width: 14px;
-            height: 14px;
-            transition: transform 0.2s ease;
-        }
-
-        .portal-entry:hover .portal-action-link svg {
-            transform: translateX(4px);
-        }
-
-        @media (max-width: 960px) {
-            .landing-hero {
-                grid-template-columns: 1fr;
-                gap: 40px;
-                padding: 48px 0;
-            }
-            .pillars-grid, .portals-matrix {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-</head>
-<body>
-
-    <!-- NAVBAR -->
-    <header class="rx-navbar">
-        <div class="rx-nav-inner">
-            <a href="{{ url_for('home') }}" class="rx-brand">
-                Resolve<span class="mark">X</span>
-                <span class="rx-brand-badge">Institutional</span>
-            </a>
-
-            <nav class="rx-nav-links">
-                <a href="#architecture" class="rx-nav-link">Architecture</a>
-                <a href="#workflow" class="rx-nav-link">Workflow</a>
-                <a href="#portals" class="rx-nav-link">Portals</a>
-            </nav>
-
-            <div class="rx-nav-actions">
-                <a href="{{ url_for('login') }}" class="rx-btn rx-btn-secondary rx-btn-sm">
-                    Access Portals
-                </a>
-                <a href="{{ url_for('student_register') }}" class="rx-btn rx-btn-primary rx-btn-sm">
-                    Register as Student
-                </a>
+{% block content %}
+<main>
+    <section class="landing-hero">
+        <div>
+            <div class="hero-tag"><span class="dot"></span> Campus Accountability Protocol</div>
+            <h1>Structured grievance resolution. <span class="highlight">Verified</span> at every tier.</h1>
+            <p class="hero-lead">ResolveX provides authenticated chain-of-custody for student grievances—routing campus issues directly to Department Heads and Executive Directors with verified status tracking and evidence logs.</p>
+            <a href="{{ url_for('student_register') }}" class="rx-btn rx-btn-accent rx-btn-lg">Register Student with ID &rarr;</a>
+            <div class="hero-trust-bar">
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> AI Barcode Auth</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Audited HOD Actions</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Director Escalations</span>
             </div>
         </div>
-    </header>
 
-    <!-- HERO SECTION (ASYMMETRIC SPLIT) -->
-    <main>
-        <section class="landing-hero">
-            <div class="hero-left">
-                <div class="hero-tag">
-                    <span class="dot"></span>
-                    Campus Accountability Protocol
+        <div class="preview-case">
+            <div class="preview-case-header">
+                <div>
+                    <span class="font-mono" style="font-size: 12px; font-weight: 700; color: var(--navy); background: var(--navy-subtle); padding: 4px 8px; border-radius: var(--radius-sm);">CASE #RX-1042</span>
+                    <h3 style="font-size: 16px; font-weight: 800; color: var(--navy); margin-top: 8px;">Laboratory Equipment Calibration Defect</h3>
                 </div>
-
-                <h1>
-                    Structured grievance resolution. <span class="highlight">Verified</span> at every tier.
-                </h1>
-
-                <p class="hero-lead">
-                    ResolveX provides authenticated chain-of-custody for student grievances—routing campus issues directly to Department Heads and Executive Directors with verified status tracking and evidence logs.
-                </p>
-
-                <div class="hero-cta-group">
-                    <a href="{{ url_for('login') }}" class="rx-btn rx-btn-accent rx-btn-lg">
-                        Sign In to Portal
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                    </a>
-
-                    <a href="{{ url_for('student_register') }}" class="rx-btn rx-btn-secondary rx-btn-lg">
-                        Create Student Account
-                    </a>
+                <span class="rx-badge badge-progress">In Progress</span>
+            </div>
+            <p style="font-size: 13px; color: var(--text-secondary);">Spectrophotometer in Chemical Lab 304 fails optical wavelength check during practical assignments.</p>
+            <div class="timeline-steps">
+                <div class="timeline-step">
+                    <div class="step-indicator done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></div>
+                    <div><strong style="font-size: 13.5px;">Logged by Student</strong><p style="font-size: 12.5px; color: var(--text-secondary);">Evidence verified &bull; ID #23CS080</p></div>
                 </div>
-
-                <div class="hero-trust-bar">
-                    <div class="hero-trust-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>
-                        Encrypted Barcode Auth
-                    </div>
-                    <div class="hero-trust-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>
-                        Audited HOD Actions
-                    </div>
-                    <div class="hero-trust-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>
-                        Director Escalations
-                    </div>
+                <div class="timeline-step">
+                    <div class="step-indicator done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></div>
+                    <div><strong style="font-size: 13.5px;">Assigned to HOD Chemistry</strong><p style="font-size: 12.5px; color: var(--text-secondary);">Departmental investigation dispatched</p></div>
+                </div>
+                <div class="timeline-step">
+                    <div class="step-indicator"></div>
+                    <div><strong style="font-size: 13.5px;">Director Executive Oversight</strong><p style="font-size: 12.5px; color: var(--text-secondary);">Awaiting instrument calibration sign-off</p></div>
                 </div>
             </div>
+        </div>
+    </section>
 
-            <!-- RIGHT LIVE PREVIEW CARD -->
-            <div class="hero-right">
-                <div class="preview-case">
-                    <div class="preview-case-header">
-                        <div>
-                            <span class="preview-case-id">CASE #RX-1042</span>
-                            <h3 style="font-size: 16px; font-weight: 800; color: var(--navy); margin-top: 6px;">Laboratory Equipment Calibration Defect</h3>
-                        </div>
-                        <span class="rx-badge badge-progress">In Progress</span>
-                    </div>
-
-                    <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px;">
-                        Spectrophotometer in Chemical Lab 304 fails optical wavelength check during practical assignments.
-                    </p>
-
-                    <div class="timeline-steps">
-                        <div class="timeline-step">
-                            <div class="step-indicator done">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            </div>
-                            <div class="step-content">
-                                <strong>Logged by Student</strong>
-                                <p>Evidence file verified &bull; 2 Photos & 1 Diagnostic Video</p>
-                                <div class="meta">ID #12345678 &bull; 27 Nov, 09:14 AM</div>
-                            </div>
-                        </div>
-
-                        <div class="timeline-step">
-                            <div class="step-indicator done">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            </div>
-                            <div class="step-content">
-                                <strong>Assigned to HOD Chemistry</strong>
-                                <p>Departmental investigation dispatched to laboratory custodian.</p>
-                                <div class="meta">Status: In Progress &bull; 27 Nov, 11:30 AM</div>
-                            </div>
-                        </div>
-
-                        <div class="timeline-step">
-                            <div class="step-indicator"></div>
-                            <div class="step-content">
-                                <strong>Director Executive Oversight</strong>
-                                <p>Scheduled for closing review upon instrument replacement.</p>
-                                <div class="meta">Awaiting Lab Sign-off</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ARCHITECTURAL PILLARS -->
-        <section id="architecture" class="section-wrap" style="background: white; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-            <div class="section-header-block">
+    <section id="architecture" class="section-band white">
+        <div class="section-inner">
+            <div class="section-head">
                 <span class="section-tag">Governance Infrastructure</span>
                 <h2>Engineered for Accountability</h2>
-                <p>Designed to replace informal communications with an immutable, transparent resolution workflow.</p>
+                <p>Designed to replace informal communications with an immutable, transparent resolution system.</p>
             </div>
-
-            <div class="pillars-grid">
-                <div class="pillar-item">
-                    <div class="pillar-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                        </svg>
-                    </div>
-                    <h3>Authenticated Origin</h3>
-                    <p>Every grievance requires barcode verification and student credentials to prevent duplicate filings and ensure verifiable accountability.</p>
-                </div>
-
-                <div class="pillar-item">
-                    <div class="pillar-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                        </svg>
-                    </div>
-                    <h3>Departmental Triage</h3>
-                    <p>Grievances route automatically to designated Department Heads with action logging, direct student remarks, and status updating.</p>
-                </div>
-
-                <div class="pillar-item">
-                    <div class="pillar-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="18" y1="20" x2="18" y2="10"></line>
-                            <line x1="12" y1="20" x2="12" y2="4"></line>
-                            <line x1="6" y1="20" x2="6" y2="14"></line>
-                        </svg>
-                    </div>
-                    <h3>Executive Oversight</h3>
-                    <p>The Director portal provides university leadership with unconstrained visibility over all campus disputes and audit performance.</p>
-                </div>
+            <div class="grid-3">
+                <div class="info-card"><div class="card-num">A1</div><h3 style="font-size: 18px; color: var(--navy);">Authenticated Origin</h3><p style="font-size: 13.5px; color: var(--text-secondary);">Barcode verification ties every account to a real campus ID card to ensure verifiable accountability.</p></div>
+                <div class="info-card"><div class="card-num">A2</div><h3 style="font-size: 18px; color: var(--navy);">Departmental Triage</h3><p style="font-size: 13.5px; color: var(--text-secondary);">Grievances route directly to Department Heads for inspection, investigation notes, and status updates.</p></div>
+                <div class="info-card"><div class="card-num">A3</div><h3 style="font-size: 18px; color: var(--navy);">Executive Oversight</h3><p style="font-size: 13.5px; color: var(--text-secondary);">University leadership retains campus-wide visibility over unresolved disputes and directives.</p></div>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <!-- INSTITUTIONAL PORTALS DIRECTORY -->
-        <section id="portals" class="section-wrap">
-            <div class="section-header-block">
+    <section id="workflow" class="section-band">
+        <div class="section-inner">
+            <div class="section-head">
+                <span class="section-tag">3-Tier Process</span>
+                <h2>How Grievance Resolution Works</h2>
+                <p>Every submission follows a verifiable path from AI-authenticated registration to executive closure.</p>
+            </div>
+            <div class="grid-3">
+                <div class="info-card"><div class="card-num">01</div><h3 style="font-size: 18px; color: var(--navy);">AI Barcode Registration</h3><p style="font-size: 13.5px; color: var(--text-secondary);">Students upload their physical Campus ID Card. AI extracts and locks the barcode number as their primary key.</p></div>
+                <div class="info-card"><div class="card-num">02</div><h3 style="font-size: 18px; color: var(--navy);">HOD Investigation</h3><p style="font-size: 13.5px; color: var(--text-secondary);">Department Heads inspect photo/video evidence, initiate action, and publish official remarks.</p></div>
+                <div class="info-card"><div class="card-num">03</div><h3 style="font-size: 18px; color: var(--navy);">Director Closure</h3><p style="font-size: 13.5px; color: var(--text-secondary);">Escalated or pending matters reach the Campus Director for final verifiable resolution.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="portals" class="section-band white">
+        <div class="section-inner">
+            <div class="section-head">
                 <span class="section-tag">Role Directory</span>
                 <h2>Dedicated Portals</h2>
-                <p>Choose your authorized entry point into the ResolveX system.</p>
+                <p>Select your authorized portal to access the ResolveX system.</p>
             </div>
-
-            <div class="portals-matrix">
+            <div class="grid-3">
                 <a href="{{ url_for('student_login') }}" class="portal-entry">
                     <div>
-                        <div class="portal-entry-top">
-                            <span class="portal-tier-badge tier-student">Tier 1 &bull; Submissions</span>
-                        </div>
-                        <h3>Student Portal</h3>
-                        <p>Submit verified grievances with photographic & video evidence, monitor resolution steps, and manage profile.</p>
+                        <span class="tier-badge" style="background: #fff7ed; color: #c2410c;">Tier 1 &bull; Submissions</span>
+                        <h3 style="font-size: 20px; color: var(--navy); margin-bottom: 8px;">Student Portal</h3>
+                        <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 22px;">Submit verified grievances with photographic &amp; video evidence and monitor resolution steps.</p>
                     </div>
-                    <div class="portal-action-link">
-                        Access Student Login
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                    </div>
+                    <span style="font-size: 13px; font-weight: 700; color: var(--navy);">Student Sign In &rarr;</span>
                 </a>
-
                 <a href="{{ url_for('hod_login') }}" class="portal-entry">
                     <div>
-                        <div class="portal-entry-top">
-                            <span class="portal-tier-badge tier-hod">Tier 2 &bull; Investigation</span>
-                        </div>
-                        <h3>HOD Portal</h3>
-                        <p>Review departmental cases, assign investigation directives, provide official remarks, and update resolution states.</p>
+                        <span class="tier-badge" style="background: #eff6ff; color: #1e3a8a;">Tier 2 &bull; Investigation</span>
+                        <h3 style="font-size: 20px; color: var(--navy); margin-bottom: 8px;">HOD Portal</h3>
+                        <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 22px;">Review departmental cases, assign investigation directives, and update resolution states.</p>
                     </div>
-                    <div class="portal-action-link">
-                        Access HOD Login
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                    </div>
+                    <span style="font-size: 13px; font-weight: 700; color: var(--navy);">HOD Sign In &rarr;</span>
                 </a>
-
                 <a href="{{ url_for('director_login') }}" class="portal-entry">
                     <div>
-                        <div class="portal-entry-top">
-                            <span class="portal-tier-badge tier-director">Tier 3 &bull; Governance</span>
-                        </div>
-                        <h3>Director Portal</h3>
-                        <p>Campus-wide executive oversight, institutional dispute resolution audits, and high-level escalation directives.</p>
+                        <span class="tier-badge" style="background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1;">Tier 3 &bull; Governance</span>
+                        <h3 style="font-size: 20px; color: var(--navy); margin-bottom: 8px;">Director Portal</h3>
+                        <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 22px;">Campus-wide executive oversight, audit visibility, and escalation directives.</p>
                     </div>
-                    <div class="portal-action-link">
-                        Access Director Login
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                    </div>
+                    <span style="font-size: 13px; font-weight: 700; color: var(--navy);">Director Sign In &rarr;</span>
                 </a>
             </div>
-        </section>
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="rx-footer">
-        <div class="rx-footer-inner">
-            <div>
-                <div class="rx-brand">
-                    Resolve<span class="mark">X</span>
-                </div>
-                <p style="font-size: 13.5px; color: var(--text-secondary); margin-top: 6px;">
-                    Modern higher-education grievance resolution infrastructure.
-                </p>
-            </div>
-
-            <div style="display: flex; gap: 24px; font-size: 13.5px; font-weight: 600; color: var(--text-secondary);">
-                <a href="{{ url_for('login') }}">Portals</a>
-                <a href="{{ url_for('student_login') }}">Student</a>
-                <a href="{{ url_for('hod_login') }}">HOD</a>
-                <a href="{{ url_for('director_login') }}">Director</a>
-            </div>
         </div>
+    </section>
+</main>
+{% endblock %}
 
-        <div class="rx-footer-bottom">
-            <span>&copy; 2026 ResolveX. Campus Institutional Governance Protocol.</span>
-            <span style="display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px;">
-                <span style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a;"></span>
-                System Operational &bull; MySQL 8.0
-            </span>
+{% block footer %}
+<footer class="rx-footer">
+    <div class="rx-footer-inner">
+        <div>
+            <div class="rx-brand">Resolve<span class="mark">X</span></div>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">Modern higher-education grievance resolution infrastructure.</p>
         </div>
-    </footer>
-
-</body>
-</html>
+        <div style="display: flex; gap: 24px; font-size: 13.5px; font-weight: 600; color: var(--text-secondary);">
+            <a href="#architecture">Architecture</a>
+            <a href="#workflow">Workflow</a>
+            <a href="#portals">Portals</a>
+        </div>
+    </div>
+    <div class="rx-footer-bottom">
+        <span>&copy; 2026 ResolveX. Campus Institutional Governance Protocol.</span>
+        <span class="font-mono" style="font-size: 11.5px;">System Operational &bull; MySQL 8.0</span>
+    </div>
+</footer>
+{% endblock %}

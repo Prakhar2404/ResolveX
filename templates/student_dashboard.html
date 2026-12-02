@@ -1,604 +1,102 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ResolveX — Student Portal</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <style>
-        .dashboard-container {
-            flex: 1;
-            width: min(1200px, 92%);
-            margin: 36px auto 60px;
-        }
+{% extends "base.html" %}
+{% from "_macros.html" import render_flashes, student_nav %}
+{% block title %}ResolveX — Student Portal{% endblock %}
+{% block head_extra %}
+<style>
+    .meta-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 4px 12px; border-radius: var(--radius-full); background: var(--canvas); border: 1px solid var(--border); color: var(--text-secondary); }
+    .meta-pill strong { color: var(--text-primary); }
+    .meta-pill.accent { background: var(--accent-subtle); border-color: var(--accent-border); color: var(--accent); }
+    .workflow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 40px; }
+    .workflow-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 30px 26px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition); }
+    .workflow-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .card-icon { width: 48px; height: 48px; border-radius: var(--radius-lg); background: var(--accent-subtle); border: 1px solid var(--accent-border); color: var(--accent); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+    .workflow-card:nth-child(2) .card-icon { background: var(--brand-blue-subtle); border-color: var(--brand-blue-border); color: var(--brand-blue); }
+    .workflow-card:nth-child(3) .card-icon { background: var(--navy-subtle); border-color: var(--border-strong); color: var(--navy); }
+    .card-icon svg { width: 22px; height: 22px; }
+    .workflow-card h3 { font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .workflow-card p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 20px; }
+    .card-action { font-size: 13.5px; font-weight: 700; color: var(--accent); }
+    .workflow-card:nth-child(2) .card-action { color: var(--brand-blue); }
+    .workflow-card:nth-child(3) .card-action { color: var(--navy); }
+    .protocol-banner { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 28px 32px; box-shadow: var(--shadow-sm); }
+    .protocol-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 20px; }
+    .step-item { display: flex; gap: 14px; }
+    .step-num { width: 30px; height: 30px; border-radius: 50%; background: var(--canvas); border: 1px solid var(--border-strong); font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 800; color: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    @media (max-width: 960px) { .workflow-grid, .protocol-steps { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
 
-        .welcome-header {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 36px 40px;
-            box-shadow: var(--shadow-sm);
-            margin-bottom: 32px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 24px;
-            position: relative;
-            overflow: hidden;
-        }
+{% block navbar %}{{ student_nav('dashboard') }}{% endblock %}
 
-        .welcome-header::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 4px;
-            height: 100%;
-            background: var(--accent);
-        }
+{% block content %}
+<main class="page-wrap">
+    {{ render_flashes() }}
 
-        .welcome-text h1 {
-            font-size: 28px;
-            font-weight: 800;
-            letter-spacing: -0.6px;
-            color: var(--navy);
-            margin-bottom: 8px;
-        }
-
-        .welcome-meta {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .meta-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12.5px;
-            font-weight: 600;
-            padding: 4px 12px;
-            border-radius: var(--radius-full);
-            background: var(--canvas);
-            border: 1px solid var(--border);
-            color: var(--text-secondary);
-        }
-
-        .meta-pill strong {
-            color: var(--text-primary);
-        }
-
-        .meta-pill.accent {
-            background: var(--accent-subtle);
-            border-color: var(--accent-border);
-            color: var(--accent);
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 12px;
-        }
-
-        /* METRICS STRIP */
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            margin-bottom: 36px;
-        }
-
-        .metric-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 24px 28px;
-            box-shadow: var(--shadow-sm);
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            transition: var(--transition);
-        }
-
-        .metric-card:hover {
-            border-color: var(--border-strong);
-            box-shadow: var(--shadow-md);
-        }
-
-        .metric-info h3 {
-            font-size: 13px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-        }
-
-        .metric-number {
-            font-size: 32px;
-            font-weight: 900;
-            font-family: 'JetBrains Mono', monospace;
-            color: var(--navy);
-            line-height: 1;
-            margin-bottom: 6px;
-        }
-
-        .metric-desc {
-            font-size: 12.5px;
-            color: var(--text-secondary);
-        }
-
-        .metric-icon-wrap {
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius-md);
-            background: var(--canvas);
-            border: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--navy);
-            flex-shrink: 0;
-        }
-
-        .metric-icon-wrap svg {
-            width: 22px;
-            height: 22px;
-        }
-
-        /* PRIMARY WORKFLOW CARDS */
-        .section-heading {
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-        }
-
-        .section-heading h2 {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: -0.4px;
-            color: var(--navy);
-        }
-
-        .section-heading p {
-            font-size: 13.5px;
-            color: var(--text-secondary);
-        }
-
-        .workflow-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-            margin-bottom: 44px;
-        }
-
-        .workflow-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 32px 28px;
-            box-shadow: var(--shadow-sm);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: var(--transition);
-            position: relative;
-            text-decoration: none;
-            color: inherit;
-        }
-
-        .workflow-card:hover {
-            border-color: var(--accent);
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .card-top {
-            margin-bottom: 24px;
-        }
-
-        .card-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: var(--radius-lg);
-            background: var(--accent-subtle);
-            border: 1px solid var(--accent-border);
-            color: var(--accent);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 20px;
-        }
-
-        .card-icon svg {
-            width: 24px;
-            height: 24px;
-        }
-
-        .workflow-card:nth-child(2) .card-icon {
-            background: var(--brand-blue-subtle);
-            border-color: var(--brand-blue-border);
-            color: var(--brand-blue);
-        }
-
-        .workflow-card:nth-child(3) .card-icon {
-            background: var(--navy-subtle);
-            border-color: var(--border-strong);
-            color: var(--navy);
-        }
-
-        .workflow-card h3 {
-            font-size: 19px;
-            font-weight: 800;
-            letter-spacing: -0.3px;
-            color: var(--navy);
-            margin-bottom: 8px;
-        }
-
-        .workflow-card p {
-            font-size: 13.5px;
-            color: var(--text-secondary);
-            line-height: 1.55;
-        }
-
-        .card-action {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13.5px;
-            font-weight: 700;
-            color: var(--accent);
-            transition: var(--transition);
-        }
-
-        .workflow-card:nth-child(2) .card-action {
-            color: var(--brand-blue);
-        }
-
-        .workflow-card:nth-child(3) .card-action {
-            color: var(--navy);
-        }
-
-        .workflow-card:hover .card-action svg {
-            transform: translateX(4px);
-        }
-
-        .card-action svg {
-            width: 16px;
-            height: 16px;
-            transition: transform 0.2s ease;
-        }
-
-        /* PROTOCOL GUIDE BANNER */
-        .protocol-banner {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 32px 36px;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .protocol-header {
-            margin-bottom: 24px;
-        }
-
-        .protocol-header h3 {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--navy);
-            margin-bottom: 6px;
-        }
-
-        .protocol-header p {
-            font-size: 13.5px;
-            color: var(--text-secondary);
-        }
-
-        .protocol-steps {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-            position: relative;
-        }
-
-        .step-item {
-            display: flex;
-            gap: 16px;
-        }
-
-        .step-num {
-            width: 32px;
-            height: 32px;
-            border-radius: var(--radius-full);
-            background: var(--canvas);
-            border: 1px solid var(--border-strong);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--navy);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .step-body h4 {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 4px;
-        }
-
-        .step-body p {
-            font-size: 12.5px;
-            color: var(--text-secondary);
-            line-height: 1.5;
-        }
-
-        @media (max-width: 960px) {
-            .metrics-grid,
-            .workflow-grid,
-            .protocol-steps {
-                grid-template-columns: 1fr;
-            }
-            .welcome-header {
-                padding: 24px 20px;
-            }
-        }
-    </style>
-</head>
-<body>
-
-    <!-- NAVBAR -->
-    <header class="rx-navbar">
-        <div class="rx-nav-inner">
-            <a href="{{ url_for('student_dashboard') }}" class="rx-brand">
-                Resolve<span class="mark">X</span>
-            </a>
-
-            <div class="rx-nav-links">
-                <a href="{{ url_for('student_dashboard') }}" class="rx-nav-item active">Dashboard</a>
-                <a href="{{ url_for('register_complaint') }}" class="rx-nav-item">File Grievance</a>
-                <a href="{{ url_for('student_complaint_history') }}" class="rx-nav-item">History</a>
-                <a href="{{ url_for('student_profile') }}" class="rx-nav-item">Profile</a>
-            </div>
-
-            <div class="rx-nav-auth">
-                <span class="meta-pill" style="display: none; @media(min-width: 600px){display: inline-flex;}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                    {{ student.full_name.split()[0] if student and student.full_name else 'Student' }}
-                </span>
-                <a href="{{ url_for('student_logout') }}" class="rx-btn rx-btn-secondary rx-btn-sm">
-                    Log Out
-                </a>
+    <section class="page-header-card accent-bar">
+        <div>
+            <h1>Welcome, {{ student.full_name if student else 'Student' }}</h1>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
+                <span class="meta-pill accent">ID: <strong>{{ student.barcode_number if student else 'Verified' }}</strong></span>
+                <span class="meta-pill">Course: <strong>{{ student.course or 'Academic' }} ({{ student.year or 'General' }})</strong></span>
+                <span class="meta-pill">Email: <strong>{{ student.email if student else '' }}</strong></span>
             </div>
         </div>
-    </header>
+    </section>
 
-    <!-- MAIN DASHBOARD CONTENT -->
-    <main class="dashboard-container">
+    <section class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-label">Grievances Filed</div>
+            <div class="metric-val">{{ complaint_count }}</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Resolution SLA</div>
+            <div class="metric-val">48h</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Escalation Tier</div>
+            <div class="metric-val">Direct</div>
+        </div>
+    </section>
 
-        <!-- FLASH ALERTS -->
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="flash-container">
-                    {% for category, message in messages %}
-                        <div class="flash-message {{ category }}">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
+    <div style="margin-bottom: 18px;">
+        <h2 style="font-size: 20px; font-weight: 800; color: var(--navy);">Institutional Grievance Workspace</h2>
+        <p style="font-size: 13.5px; color: var(--text-secondary);">Choose an action to submit or track your academic and campus inquiries.</p>
+    </div>
 
-        <!-- WELCOME BANNER -->
-        <section class="welcome-header">
-            <div class="welcome-text">
-                <h1>Welcome, {{ student.full_name if student else 'Student' }}</h1>
-                <div class="welcome-meta">
-                    <span class="meta-pill accent">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 13px; height: 13px;">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                        </svg>
-                        ID: <strong>{{ student.barcode_number if student else 'Verified' }}</strong>
-                    </span>
-
-                    <span class="meta-pill">
-                        Course: <strong>{{ student.course or 'Academic' }} ({{ student.year or 'General' }})</strong>
-                    </span>
-
-                    <span class="meta-pill">
-                        Email: <strong>{{ student.email if student else '' }}</strong>
-                    </span>
-                </div>
-            </div>
-
-            <div class="header-actions">
-                <a href="{{ url_for('register_complaint') }}" class="rx-btn rx-btn-primary">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 15px; height: 15px;">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    File New Grievance
-                </a>
-            </div>
-        </section>
-
-        <!-- INSTITUTIONAL METRICS -->
-        <section class="metrics-grid">
-            <div class="metric-card">
-                <div class="metric-info">
-                    <h3>Grievances Filed</h3>
-                    <div class="metric-number">{{ complaint_count }}</div>
-                    <div class="metric-desc">Registered by your account</div>
-                </div>
-                <div class="metric-icon-wrap">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                    </svg>
-                </div>
-            </div>
-
-            <div class="metric-card">
-                <div class="metric-info">
-                    <h3>Resolution SLA</h3>
-                    <div class="metric-number">48h</div>
-                    <div class="metric-desc">Departmental triage window</div>
-                </div>
-                <div class="metric-icon-wrap">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                </div>
-            </div>
-
-            <div class="metric-card">
-                <div class="metric-info">
-                    <h3>Escalation Tier</h3>
-                    <div class="metric-number">Direct</div>
-                    <div class="metric-desc">Reviewed by HOD & Director</div>
-                </div>
-                <div class="metric-icon-wrap">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    </svg>
-                </div>
-            </div>
-        </section>
-
-        <!-- WORKFLOW NAVIGATION -->
-        <div class="section-heading">
+    <section class="workflow-grid">
+        <a href="{{ url_for('register_complaint') }}" class="workflow-card">
             <div>
-                <h2>Institutional Grievance Workspace</h2>
-                <p>Choose an action to submit or track your academic and campus inquiries.</p>
+                <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+                <h3>File a Grievance</h3>
+                <p>Report academic issues, lab malfunctions, or campus concerns with photo or video evidence.</p>
             </div>
+            <div class="card-action">Open Submission Form &rarr;</div>
+        </a>
+        <a href="{{ url_for('student_complaint_history') }}" class="workflow-card">
+            <div>
+                <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+                <h3>Track Grievances</h3>
+                <p>Monitor status updates, read HOD investigation remarks, and inspect case resolutions.</p>
+            </div>
+            <div class="card-action">View Grievance History &rarr;</div>
+        </a>
+        <a href="{{ url_for('student_profile') }}" class="workflow-card">
+            <div>
+                <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                <h3>Student Profile</h3>
+                <p>View your verified Campus ID Card barcode and manage your contact details.</p>
+            </div>
+            <div class="card-action">Manage Profile &rarr;</div>
+        </a>
+    </section>
+
+    <section class="protocol-banner">
+        <h3 style="font-size: 16px; font-weight: 800; color: var(--navy);">Campus Grievance Redressal Protocol</h3>
+        <div class="protocol-steps">
+            <div class="step-item"><div class="step-num">01</div><div><h4 style="font-size: 14px;">Formal Registration</h4><p style="font-size: 12.5px; color: var(--text-secondary);">Student submits factual summary and supporting evidence.</p></div></div>
+            <div class="step-item"><div class="step-num">02</div><div><h4 style="font-size: 14px;">Departmental Triage</h4><p style="font-size: 12.5px; color: var(--text-secondary);">Department HOD investigates and initiates corrective action.</p></div></div>
+            <div class="step-item"><div class="step-num">03</div><div><h4 style="font-size: 14px;">Direct Oversight &amp; Closure</h4><p style="font-size: 12.5px; color: var(--text-secondary);">Campus Director oversees escalated matters through closure.</p></div></div>
         </div>
-
-        <section class="workflow-grid">
-            <a href="{{ url_for('register_complaint') }}" class="workflow-card">
-                <div class="card-top">
-                    <div class="card-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                        </svg>
-                    </div>
-                    <h3>File a Grievance</h3>
-                    <p>Report academic issues, lab infrastructure malfunctions, hostel concerns, or faculty inquiries with photographic or video evidence.</p>
-                </div>
-                <div class="card-action">
-                    Open Submission Form
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                </div>
-            </a>
-
-            <a href="{{ url_for('student_complaint_history') }}" class="workflow-card">
-                <div class="card-top">
-                    <div class="card-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="18" y1="20" x2="18" y2="10"></line>
-                            <line x1="12" y1="20" x2="12" y2="4"></line>
-                            <line x1="6" y1="20" x2="6" y2="14"></line>
-                        </svg>
-                    </div>
-                    <h3>Track Grievances</h3>
-                    <p>View real-time status updates, review official investigation remarks from the HOD, and track resolutions across your submissions.</p>
-                </div>
-                <div class="card-action">
-                    View Grievance History
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                </div>
-            </a>
-
-            <a href="{{ url_for('student_profile') }}" class="workflow-card">
-                <div class="card-top">
-                    <div class="card-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                    </div>
-                    <h3>Student Profile</h3>
-                    <p>Inspect institutional verification details, view your unique barcode identifier, and update your academic contact credentials.</p>
-                </div>
-                <div class="card-action">
-                    Manage Profile
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                </div>
-            </a>
-        </section>
-
-        <!-- RESOLUTION PROTOCOL OVERVIEW -->
-        <section class="protocol-banner">
-            <div class="protocol-header">
-                <h3>Campus Grievance Redressal Protocol</h3>
-                <p>Every submitted case follows a strict institutional chain of custody.</p>
-            </div>
-
-            <div class="protocol-steps">
-                <div class="step-item">
-                    <div class="step-num">01</div>
-                    <div class="step-body">
-                        <h4>Formal Registration</h4>
-                        <p>Student submits factual summary and evidence. Case is timestamped with cryptographic reference.</p>
-                    </div>
-                </div>
-
-                <div class="step-item">
-                    <div class="step-num">02</div>
-                    <div class="step-body">
-                        <h4>Departmental Triage</h4>
-                        <p>Department HOD inspects claims, initiates corrective action, or requests administrative review.</p>
-                    </div>
-                </div>
-
-                <div class="step-item">
-                    <div class="step-num">03</div>
-                    <div class="step-body">
-                        <h4>Direct Oversight & Closure</h4>
-                        <p>Director reviews escalated matters. Formal resolution report is recorded and student is notified.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="rx-footer">
-        <div class="rx-footer-inner">
-            <div class="rx-footer-copy">
-                ResolveX &copy; 2026. Secure Institutional Grievance System.
-            </div>
-            <div class="rx-footer-links">
-                <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
-                <a href="{{ url_for('register_complaint') }}">Submit Grievance</a>
-                <a href="{{ url_for('student_complaint_history') }}">History</a>
-                <a href="{{ url_for('student_logout') }}">Sign Out</a>
-            </div>
-        </div>
-    </footer>
-
-</body>
-</html>
+    </section>
+</main>
+{% endblock %}

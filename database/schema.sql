@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS `students` (
   `email` varchar(100) NOT NULL,
   `contact_number` varchar(15) NOT NULL,
   `barcode_number` varchar(50) NOT NULL,
+  `id_card_image` varchar(255) DEFAULT NULL,
   `course` varchar(50) DEFAULT NULL,
   `year` varchar(20) DEFAULT NULL,
   `password` varchar(255) NOT NULL,

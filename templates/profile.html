@@ -1,370 +1,220 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% from "_macros.html" import render_flashes, student_nav %}
+{% block title %}ResolveX — Student Profile{% endblock %}
+{% block head_extra %}
+<style>
+    .profile-container {
+        flex: 1;
+        width: min(1080px, 92%);
+        margin: 36px auto 60px;
+        display: grid;
+        grid-template-columns: 350px 1fr;
+        gap: 32px;
+        align-items: flex-start;
+    }
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ResolveX — Student Profile</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <style>
+    .id-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: 32px 26px;
+        box-shadow: var(--shadow-sm);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .id-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 4px;
+        background: var(--navy);
+    }
+
+    .student-avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: var(--navy-subtle);
+        border: 2px solid var(--border-strong);
+        color: var(--navy);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 14px;
+    }
+
+    .barcode-visual-box {
+        background: var(--canvas);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 18px;
+        margin: 20px 0;
+    }
+
+    .barcode-stripes {
+        height: 38px;
+        background: repeating-linear-gradient(90deg, var(--navy) 0 2px, transparent 2px 5px, var(--navy) 5px 8px, transparent 8px 10px, var(--navy) 10px 14px, transparent 14px 16px);
+        margin-bottom: 10px;
+        opacity: 0.85;
+    }
+
+    .barcode-digits {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--navy);
+        letter-spacing: 2px;
+    }
+
+    .profile-form-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: 36px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    @media (max-width: 860px) {
         .profile-container {
-            flex: 1;
-            width: min(1080px, 92%);
-            margin: 36px auto 60px;
-            display: grid;
-            grid-template-columns: 360px 1fr;
-            gap: 36px;
-            align-items: flex-start;
+            grid-template-columns: 1fr;
         }
+    }
+</style>
+{% endblock %}
 
-        /* ID CREDENTIAL CARD */
-        .id-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 36px 30px;
-            box-shadow: var(--shadow-sm);
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
+{% block navbar %}{{ student_nav('profile') }}{% endblock %}
 
-        .id-card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: var(--navy);
-        }
+{% block content %}
+<main class="profile-container">
+    <aside class="id-card">
+        <div class="student-avatar">{{ student.full_name[:2].upper() if student and student.full_name else 'ST' }}</div>
+        <h2 style="font-size: 20px; font-weight: 800; color: var(--navy);">{{ student.full_name if student else
+            'Student' }}</h2>
+        <div style="font-size: 13.5px; color: var(--text-secondary);">{{ student.course or 'Academic Program' }} &bull;
+            {{ student.year or 'Enrolled' }}</div>
 
-        .student-avatar {
-            width: 76px;
-            height: 76px;
-            border-radius: var(--radius-full);
-            background: var(--navy-subtle);
-            border: 2px solid var(--border-strong);
-            color: var(--navy);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            font-weight: 800;
-            margin-bottom: 16px;
-        }
-
-        .id-card h2 {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--navy);
-            margin-bottom: 4px;
-        }
-
-        .id-course-year {
-            font-size: 13.5px;
-            color: var(--text-secondary);
-            margin-bottom: 24px;
-        }
-
-        .barcode-visual-box {
-            background: var(--canvas);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 20px;
-            margin-bottom: 24px;
-        }
-
-        .barcode-stripes {
-            height: 40px;
-            background: repeating-linear-gradient(90deg,
-                    var(--navy) 0px,
-                    var(--navy) 2px,
-                    transparent 2px,
-                    transparent 5px,
-                    var(--navy) 5px,
-                    var(--navy) 8px,
-                    transparent 8px,
-                    transparent 10px,
-                    var(--navy) 10px,
-                    var(--navy) 14px,
-                    transparent 14px,
-                    transparent 16px);
-            margin-bottom: 10px;
-            opacity: 0.85;
-        }
-
-        .barcode-digits {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 14px;
-            font-weight: 800;
-            color: var(--navy);
-            letter-spacing: 2px;
-        }
-
-        .status-stamp {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11.5px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: var(--status-resolved-text);
-            background: var(--status-resolved-bg);
-            border: 1px solid var(--status-resolved-border);
-            padding: 4px 12px;
-            border-radius: var(--radius-full);
-        }
-
-        /* EDIT FORM CARD */
-        .profile-form-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 40px;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .profile-form-header {
-            margin-bottom: 28px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 20px;
-        }
-
-        .profile-form-header h1 {
-            font-size: 24px;
-            font-weight: 800;
-            letter-spacing: -0.4px;
-            color: var(--navy);
-            margin-bottom: 6px;
-        }
-
-        .profile-form-header p {
-            font-size: 13.5px;
-            color: var(--text-secondary);
-        }
-
-        .form-grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .disabled-note {
-            font-size: 11.5px;
-            color: var(--text-muted);
-            margin-top: 5px;
-        }
-
-        @media (max-width: 860px) {
-            .profile-container {
-                grid-template-columns: 1fr;
-            }
-
-            .form-grid-2 {
-                grid-template-columns: 1fr;
-            }
-
-            .profile-form-card {
-                padding: 28px 20px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <!-- NAVBAR -->
-    <header class="rx-navbar">
-        <div class="rx-nav-inner">
-            <a href="{{ url_for('student_dashboard') }}" class="rx-brand">
-                Resolve<span class="mark">X</span>
+        <div class="barcode-visual-box">
+            {% if student and student.id_card_image %}
+            <a href="{{ url_for('static', filename='uploads/id_cards/' ~ student.id_card_image) }}" target="_blank"
+                title="View uploaded ID card">
+                <img src="{{ url_for('static', filename='uploads/id_cards/' ~ student.id_card_image) }}"
+                    alt="Verified ID Card"
+                    style="width: 100%; max-height: 180px; object-fit: contain; border-radius: var(--radius-sm); margin-bottom: 12px; border: 1px solid var(--border);">
             </a>
-
-            <div class="rx-nav-links">
-                <a href="{{ url_for('student_dashboard') }}" class="rx-nav-item">Dashboard</a>
-                <a href="{{ url_for('register_complaint') }}" class="rx-nav-item">File Grievance</a>
-                <a href="{{ url_for('student_complaint_history') }}" class="rx-nav-item">History</a>
-                <a href="{{ url_for('student_profile') }}" class="rx-nav-item active">Profile</a>
-            </div>
-
-            <div class="rx-nav-auth">
-                <a href="{{ url_for('student_logout') }}" class="rx-btn rx-btn-secondary rx-btn-sm">
-                    Log Out
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <main class="profile-container">
-
-        <!-- LEFT: STUDENT CREDENTIAL BADGE -->
-        <aside class="id-card">
-            <div class="student-avatar">
-                {{ student.full_name[:2].upper() if student and student.full_name else 'ST' }}
-            </div>
-            <h2>{{ student.full_name if student else 'Student' }}</h2>
-            <div class="id-course-year">
-                {{ student.course or 'Academic Program' }} &bull; {{ student.year or 'Enrolled' }}
-            </div>
-
-            <div class="barcode-visual-box">
-                <div class="barcode-stripes"></div>
-                <div class="barcode-digits">{{ student.barcode_number if student else '00000000' }}</div>
-            </div>
-
-            <span class="status-stamp">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    style="width: 12px; height: 12px;">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-                Verified Student ID
-            </span>
-        </aside>
-
-        <!-- RIGHT: EDITABLE DETAILS FORM -->
-        <div class="profile-form-card">
-            <div class="profile-form-header">
-                <h1>Academic Profile Information</h1>
-                <p>Update your contact details and academic program configuration.</p>
-            </div>
-
-            <!-- FLASH ALERTS -->
-            {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-            <div class="flash-container">
-                {% for category, message in messages %}
-                <div class="flash-message {{ category }}">
-                    {{ message }}
-                </div>
-                {% endfor %}
-            </div>
+            {% else %}
+            <div class="barcode-stripes"></div>
             {% endif %}
-            {% endwith %}
-
-            <form method="POST" action="{{ url_for('student_profile') }}" autocomplete="off">
-
-                <div class="form-group">
-                    <label for="full_name">Legal Full Name <span class="req">*</span></label>
-                    <div class="input-wrapper">
-                        <span class="input-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
-                        </span>
-                        <input type="text" id="full_name" name="full_name"
-                            value="{{ student.full_name if student else '' }}" required>
-                    </div>
-                </div>
-
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label for="email">Campus Email Address <span class="req">*</span></label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path
-                                        d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
-                                    </path>
-                                    <polyline points="22,6 12,13 2,6"></polyline>
-                                </svg>
-                            </span>
-                            <input type="email" id="email" name="email" value="{{ student.email if student else '' }}"
-                                required>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="contact_number">Contact Telephone <span class="req">*</span></label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path
-                                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
-                                    </path>
-                                </svg>
-                            </span>
-                            <input type="text" id="contact_number" name="contact_number"
-                                value="{{ student.contact_number if student else '' }}" required>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label for="course">Program of Study</label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                                </svg>
-                            </span>
-                            <input type="text" id="course" name="course" value="{{ student.course or '' }}"
-                                placeholder="e.g. B.Tech Computer Science">
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="year">Year of Study</label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <polyline points="12 6 12 12 16 14"></polyline>
-                                </svg>
-                            </span>
-                            <input type="text" id="year" name="year" value="{{ student.year or '' }}"
-                                placeholder="e.g. 3rd Year">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="barcode_static">Institutional Barcode Identifier</label>
-                    <div class="input-wrapper">
-                        <span class="input-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <line x1="4" y1="9" x2="20" y2="9"></line>
-                                <line x1="4" y1="15" x2="20" y2="15"></line>
-                                <line x1="10" y1="3" x2="8" y2="21"></line>
-                                <line x1="16" y1="3" x2="14" y2="21"></line>
-                            </svg>
-                        </span>
-                        <input type="text" id="barcode_static" value="{{ student.barcode_number if student else '' }}"
-                            disabled style="background: var(--canvas); cursor: not-allowed; opacity: 0.8;">
-                    </div>
-                    <div class="disabled-note">Institutional barcode is tied to your physical campus card and cannot be
-                        modified online.</div>
-                </div>
-
-                <button type="submit" class="rx-btn rx-btn-primary"
-                    style="margin-top: 12px; height: 46px; padding: 0 28px;">
-                    Save Profile Changes
-                </button>
-
-            </form>
+            <div class="barcode-digits">{{ student.barcode_number if student else '00000000' }}</div>
+            <div
+                style="font-size: 10.5px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.6px;">
+                Primary Key &bull; Immutable</div>
         </div>
 
-    </main>
+        <span class="rx-badge badge-resolved">Verified Student ID</span>
+    </aside>
 
-    <!-- FOOTER -->
-    <footer class="rx-footer">
-        <div class="rx-footer-inner">
-            <div class="rx-footer-copy">
-                ResolveX &copy; 2026. Secure Institutional Grievance System.
-            </div>
-            <div class="rx-footer-links">
-                <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
-                <a href="{{ url_for('register_complaint') }}">File Grievance</a>
-                <a href="{{ url_for('student_complaint_history') }}">History</a>
-                <a href="{{ url_for('student_logout') }}">Sign Out</a>
-            </div>
+    <div class="profile-form-card">
+        <div style="margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 18px;">
+            <h1 style="font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 6px;">Academic Profile
+                Information</h1>
+            <p style="font-size: 13.5px; color: var(--text-secondary);">Update your contact details and academic program
+                configuration.</p>
         </div>
-    </footer>
 
-</body>
+        {{ render_flashes() }}
 
-</html>
+        <form method="POST" action="{{ url_for('student_profile') }}" autocomplete="off">
+            <div class="form-group">
+                <label for="full_name">Legal Full Name <span class="req">*</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg></span>
+                    <input type="text" id="full_name" name="full_name"
+                        value="{{ student.full_name if student else '' }}" required>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="email">Campus Email Address <span class="req">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                                <polyline points="22,6 12,13 2,6" />
+                            </svg></span>
+                        <input type="email" id="email" name="email" value="{{ student.email if student else '' }}"
+                            required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="contact_number">Contact Telephone <span class="req">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                            </svg></span>
+                        <input type="text" id="contact_number" name="contact_number"
+                            value="{{ student.contact_number if student else '' }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="course">Program of Study</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                            </svg></span>
+                        <input type="text" id="course" name="course" value="{{ student.course or '' }}"
+                            placeholder="e.g. B.Tech CS">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="year">Year / Batch</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 6 12 12 16 14" />
+                            </svg></span>
+                        <input type="text" id="year" name="year" value="{{ student.year or '' }}"
+                            placeholder="e.g. 2023-27">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="barcode_static">Institutional Barcode Identifier</label>
+                <div class="input-wrapper">
+                    <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="4" y1="9" x2="20" y2="9" />
+                            <line x1="4" y1="15" x2="20" y2="15" />
+                            <line x1="10" y1="3" x2="8" y2="21" />
+                            <line x1="16" y1="3" x2="14" y2="21" />
+                        </svg></span>
+                    <input type="text" id="barcode_static" value="{{ student.barcode_number if student else '' }}"
+                        disabled style="background: var(--canvas); cursor: not-allowed; opacity: 0.8;">
+                </div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">Institutional barcode is your
+                    primary key and cannot be modified online.</div>
+            </div>
+
+            <button type="submit" class="rx-btn rx-btn-primary"
+                style="margin-top: 8px; height: 46px; padding: 0 28px;">Save Profile Changes</button>
+        </form>
+    </div>
+</main>
+{% endblock %}

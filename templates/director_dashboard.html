@@ -1,486 +1,105 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ResolveX — Executive Director Oversight</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <style>
-        .exec-container {
-            flex: 1;
-            width: min(1240px, 92%);
-            margin: 36px auto 60px;
-        }
+{% extends "base.html" %}
+{% from "_macros.html" import render_flashes, status_badge, evidence_gallery %}
+{% block title %}ResolveX — Executive Director Oversight{% endblock %}
+{% block head_extra %}
+<style>
+    .director-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-subtle); border: 1px solid var(--accent-border); color: var(--accent); font-size: 12.5px; font-weight: 700; padding: 5px 14px; border-radius: var(--radius-full); }
+    .student-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--navy); background: var(--canvas); border: 1px solid var(--border); padding: 4px 12px; border-radius: var(--radius-full); }
+    .directive-panel { background: var(--canvas); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 22px; margin-top: 18px; }
+    .directive-inputs { display: grid; grid-template-columns: 1fr 210px auto; gap: 12px; align-items: center; }
+    .directive-inputs textarea { height: 44px; min-height: 44px; padding: 10px 14px; font-size: 13.5px; }
+    @media (max-width: 960px) { .directive-inputs { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
 
-        .exec-header {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 34px 40px;
-            margin-bottom: 28px;
-            box-shadow: var(--shadow-sm);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
-            position: relative;
-            overflow: hidden;
-        }
+{% block nav_right %}
+<div class="rx-nav-auth">
+    <span class="director-badge">Campus Director Executive</span>
+    <a href="{{ url_for('director_logout') }}" class="rx-btn rx-btn-secondary rx-btn-sm">Log Out</a>
+</div>
+{% endblock %}
 
-        .exec-header::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            width: 5px;
-            background: var(--accent);
-        }
-
-        .exec-title-area h1 {
-            font-size: 26px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            color: var(--navy);
-            margin-bottom: 6px;
-        }
-
-        .exec-title-area p {
-            font-size: 14px;
-            color: var(--text-secondary);
-        }
-
-        .director-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--accent-subtle);
-            border: 1px solid var(--accent-border);
-            color: var(--accent);
-            font-size: 12.5px;
-            font-weight: 700;
-            padding: 5px 14px;
-            border-radius: var(--radius-full);
-        }
-
-        /* METRICS */
-        .metrics-grid-4 {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
-            margin-bottom: 32px;
-        }
-
-        .metric-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 22px 24px;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .metric-label {
-            font-size: 11.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-        }
-
-        .metric-val {
-            font-size: 32px;
-            font-weight: 900;
-            font-family: 'JetBrains Mono', monospace;
-            color: var(--navy);
-        }
-
-        /* FILTER BAR */
-        .filter-bar {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-        }
-
-        .filter-btn {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-full);
-            padding: 6px 16px;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .filter-btn:hover {
-            color: var(--navy);
-            border-color: var(--border-strong);
-        }
-
-        .filter-btn.active {
-            background: var(--navy);
-            color: #ffffff;
-            border-color: var(--navy);
-        }
-
-        /* COMPLAINT CARDS */
-        .complaints-list {
-            display: flex;
-            flex-direction: column;
-            gap: 22px;
-        }
-
-        .complaint-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 30px 34px;
-            box-shadow: var(--shadow-sm);
-            transition: var(--transition);
-        }
-
-        .complaint-card:hover {
-            border-color: var(--border-strong);
-            box-shadow: var(--shadow-md);
-        }
-
-        .card-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 16px;
-        }
-
-        .student-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: var(--navy);
-            background: var(--canvas);
-            border: 1px solid var(--border);
-            padding: 4px 12px;
-            border-radius: var(--radius-full);
-        }
-
-        .complaint-title {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: -0.3px;
-            color: var(--navy);
-            margin-bottom: 10px;
-        }
-
-        .complaint-desc {
-            font-size: 14px;
-            color: var(--text-secondary);
-            line-height: 1.6;
-            margin-bottom: 20px;
-            white-space: pre-wrap;
-        }
-
-        /* DIRECTIVE FORM */
-        .directive-panel {
-            background: var(--canvas);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 20px 24px;
-            margin-top: 20px;
-        }
-
-        .directive-panel-title {
-            font-size: 12px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--accent);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .directive-inputs {
-            display: grid;
-            grid-template-columns: 1fr 220px auto;
-            gap: 14px;
-            align-items: center;
-        }
-
-        .directive-inputs textarea {
-            height: 44px;
-            min-height: 44px;
-            padding: 10px 14px;
-            font-size: 13.5px;
-            resize: vertical;
-        }
-
-        .evidence-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .evidence-img-thumb {
-            width: 56px;
-            height: 56px;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border);
-            object-fit: cover;
-            transition: var(--transition);
-        }
-
-        .evidence-img-thumb:hover {
-            transform: scale(1.05);
-            border-color: var(--accent);
-        }
-
-        @media (max-width: 960px) {
-            .metrics-grid-4 {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .directive-inputs {
-                grid-template-columns: 1fr;
-            }
-            .exec-header {
-                padding: 24px 20px;
-            }
-        }
-    </style>
-</head>
-<body>
-
-    <!-- NAVBAR -->
-    <header class="rx-navbar">
-        <div class="rx-nav-inner">
-            <a href="{{ url_for('director_dashboard') }}" class="rx-brand">
-                Resolve<span class="mark">X</span>
-            </a>
-
-            <div class="rx-nav-auth">
-                <span class="director-badge">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 14px; height: 14px;">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
-                        <path d="M2 12h20"></path>
-                    </svg>
-                    Campus Director Executive
-                </span>
-                <a href="{{ url_for('director_logout') }}" class="rx-btn rx-btn-secondary rx-btn-sm">
-                    Log Out
-                </a>
-            </div>
+{% block content %}
+<main class="page-wrap">
+    <div class="page-header-card accent-bar">
+        <div>
+            <h1>Campus Grievance Oversight &amp; Executive Directives</h1>
+            <p>Institutional oversight authority for unresolved cases, escalations, and executive remedies.</p>
         </div>
-    </header>
+    </div>
 
-    <main class="exec-container">
+    {{ render_flashes() }}
 
-        <!-- HEADER -->
-        <div class="exec-header">
-            <div class="exec-title-area">
-                <h1>Campus Grievance Oversight & Executive Directives</h1>
-                <p>Institutional oversight authority for unresolved cases, cross-departmental escalations, and executive remedies.</p>
-            </div>
-            <div>
-                <a href="{{ url_for('director_logout') }}" class="rx-btn rx-btn-secondary rx-btn-sm">
-                    End Session
-                </a>
-            </div>
-        </div>
+    <div class="metrics-grid-4">
+        <div class="metric-card"><div class="metric-label">Total Campus Cases</div><div class="metric-val">{{ total_count }}</div></div>
+        <div class="metric-card"><div class="metric-label">Pending Triage</div><div class="metric-val" style="color: var(--status-pending-text);">{{ pending_count }}</div></div>
+        <div class="metric-card"><div class="metric-label">Under Investigation</div><div class="metric-val" style="color: var(--status-progress-text);">{{ progress_count }}</div></div>
+        <div class="metric-card"><div class="metric-label">Resolved &amp; Closed</div><div class="metric-val" style="color: var(--status-resolved-text);">{{ resolved_count }}</div></div>
+    </div>
 
-        <!-- FLASH ALERTS -->
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="flash-container">
-                    {% for category, message in messages %}
-                        <div class="flash-message {{ category }}">
-                            {{ message }}
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterCards('all', this)">All Inquiries ({{ total_count }})</button>
+        <button class="filter-btn" onclick="filterCards('Pending', this)">Pending ({{ pending_count }})</button>
+        <button class="filter-btn" onclick="filterCards('In Progress', this)">In Progress ({{ progress_count }})</button>
+        <button class="filter-btn" onclick="filterCards('Resolved', this)">Resolved ({{ resolved_count }})</button>
+        <button class="filter-btn" onclick="filterCards('Denied', this)">Denied</button>
+    </div>
+
+    {% if complaints %}
+        <div class="complaints-list">
+            {% for c in complaints %}
+                <div class="complaint-card" data-status="{{ c.status }}">
+                    <div class="card-top-bar">
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <span class="font-mono" style="font-size: 13px; font-weight: 800; color: var(--navy);">#CASE-{{ c.complaint_id }}</span>
+                            <span class="student-chip">
+                                {{ c.full_name or 'Student' }}
+                                {% if c.course %}&bull; {{ c.course }}{% endif %}
+                                {% if c.year %}({{ c.year }}){% endif %}
+                            </span>
+                            <span style="font-size: 12px; color: var(--text-muted);">{{ c.created_at.strftime('%b %d, %Y') if c.created_at else '' }}</span>
                         </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
-
-        <!-- METRICS -->
-        <div class="metrics-grid-4">
-            <div class="metric-card">
-                <div class="metric-label">Total Campus Cases</div>
-                <div class="metric-val">{{ total_count }}</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-label">Pending Triage</div>
-                <div class="metric-val" style="color: var(--status-pending-text);">{{ pending_count }}</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-label">Under Investigation</div>
-                <div class="metric-val" style="color: var(--status-progress-text);">{{ progress_count }}</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-label">Resolved & Closed</div>
-                <div class="metric-val" style="color: var(--status-resolved-text);">{{ resolved_count }}</div>
-            </div>
-        </div>
-
-        <!-- FILTERS -->
-        <div class="filter-bar">
-            <button class="filter-btn active" onclick="filterDirector('all')">All Campus Inquiries ({{ total_count }})</button>
-            <button class="filter-btn" onclick="filterDirector('Pending')">Pending ({{ pending_count }})</button>
-            <button class="filter-btn" onclick="filterDirector('In Progress')">In Progress ({{ progress_count }})</button>
-            <button class="filter-btn" onclick="filterDirector('Resolved')">Resolved ({{ resolved_count }})</button>
-            <button class="filter-btn" onclick="filterDirector('Denied')">Denied</button>
-        </div>
-
-        <!-- COMPLAINT LIST -->
-        {% if complaints and complaints|length > 0 %}
-            <div class="complaints-list" id="directorComplaints">
-                {% for c in complaints %}
-                    <div class="complaint-card" data-status="{{ c.status }}">
-                        <div class="card-top">
-                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: var(--navy);">
-                                    #CASE-{{ c.complaint_id }}
-                                </span>
-                                <span class="student-chip">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 12px; height: 12px;">
-                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                        <circle cx="12" cy="7" r="4"></circle>
-                                    </svg>
-                                    {{ c.full_name or 'Student' }}
-                                    {% if c.course %}&bull; {{ c.course }}{% endif %}
-                                    {% if c.year %}({{ c.year }}){% endif %}
-                                </span>
-                                <span style="font-size: 12px; color: var(--text-muted);">
-                                    Filed: {{ c.created_at.strftime('%b %d, %Y') if c.created_at else '' }}
-                                </span>
-                            </div>
-
-                            <div>
-                                {% if c.status == 'Resolved' %}
-                                    <span class="rx-badge badge-resolved">Resolved</span>
-                                {% elif c.status == 'Denied' %}
-                                    <span class="rx-badge badge-denied">Denied</span>
-                                {% elif c.status == 'In Progress' %}
-                                    <span class="rx-badge badge-progress">In Progress</span>
-                                {% else %}
-                                    <span class="rx-badge badge-pending">Pending</span>
-                                {% endif %}
-                            </div>
-                        </div>
-
-                        <h2 class="complaint-title">{{ c.title }}</h2>
-                        <div class="complaint-desc">{{ c.description }}</div>
-
-                        <!-- EVIDENCE -->
-                        {% set has_images = c.image1 or c.image2 or c.image3 or c.image4 or c.image5 %}
-                        {% if has_images or c.video %}
-                            <div class="evidence-row">
-                                {% if c.image1 %}<a href="{{ url_for('static', filename='uploads/images/' ~ c.image1) }}" target="_blank"><img src="{{ url_for('static', filename='uploads/images/' ~ c.image1) }}" class="evidence-img-thumb"></a>{% endif %}
-                                {% if c.image2 %}<a href="{{ url_for('static', filename='uploads/images/' ~ c.image2) }}" target="_blank"><img src="{{ url_for('static', filename='uploads/images/' ~ c.image2) }}" class="evidence-img-thumb"></a>{% endif %}
-                                {% if c.image3 %}<a href="{{ url_for('static', filename='uploads/images/' ~ c.image3) }}" target="_blank"><img src="{{ url_for('static', filename='uploads/images/' ~ c.image3) }}" class="evidence-img-thumb"></a>{% endif %}
-                                {% if c.video %}
-                                    <a href="{{ url_for('static', filename='uploads/videos/' ~ c.video) }}" target="_blank" class="rx-btn rx-btn-secondary rx-btn-sm" style="font-size: 12px;">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 13px; height: 13px;">
-                                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                                        </svg>
-                                        Video Attachment
-                                    </a>
-                                {% endif %}
-                            </div>
-                        {% endif %}
-
-                        <!-- HOD REMARK (IF PRESENT) -->
-                        {% if c.hod_remark %}
-                            <div style="background: var(--canvas); border-left: 3px solid var(--brand-blue); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 14px;">
-                                <div style="font-size: 11px; font-weight: 800; color: var(--brand-blue); text-transform: uppercase; margin-bottom: 3px;">Department HOD Review Note</div>
-                                <div style="font-size: 13px; color: var(--text-primary);">{{ c.hod_remark }}</div>
-                            </div>
-                        {% endif %}
-
-                        <!-- DIRECTIVE FORM -->
-                        <div class="directive-panel">
-                            <div class="directive-panel-title">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 14px; height: 14px;">
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                </svg>
-                                Issue Executive Closing Directive
-                            </div>
-
-                            <form method="POST" action="{{ url_for('director_update_remark', complaint_id=c.complaint_id) }}">
-                                <div class="directive-inputs">
-                                    <textarea
-                                        name="director_remark"
-                                        class="form-control"
-                                        placeholder="Record official directive or resolution verdict..."
-                                        rows="1"
-                                    >{{ c.director_remark or '' }}</textarea>
-
-                                    <select name="status" class="form-control" style="height: 44px;">
-                                        <option value="In Progress" {% if c.status == 'In Progress' %}selected{% endif %}>In Progress</option>
-                                        <option value="Resolved" {% if c.status == 'Resolved' %}selected{% endif %}>Resolved & Closed</option>
-                                        <option value="Denied" {% if c.status == 'Denied' %}selected{% endif %}>Denied</option>
-                                        <option value="Pending" {% if c.status == 'Pending' %}selected{% endif %}>Pending Review</option>
-                                    </select>
-
-                                    <button type="submit" class="rx-btn rx-btn-primary rx-btn-sm" style="height: 44px; padding: 0 18px;">
-                                        Update Directive
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-
+                        {{ status_badge(c.status) }}
                     </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 60px 40px; text-align: center;">
-                <h3 style="font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 6px;">Zero Campus Inquiries</h3>
-                <p style="font-size: 14px; color: var(--text-secondary);">No grievance filings are currently recorded in the campus registry.</p>
-            </div>
-        {% endif %}
 
-    </main>
+                    <h2 class="complaint-title">{{ c.title }}</h2>
+                    <div class="complaint-desc">{{ c.description }}</div>
 
-    <!-- FOOTER -->
-    <footer class="rx-footer">
-        <div class="rx-footer-inner">
-            <div class="rx-footer-copy">
-                ResolveX &copy; 2026. Campus Executive Management System.
-            </div>
-            <div class="rx-footer-links">
-                <a href="{{ url_for('director_dashboard') }}">Director Dashboard</a>
-                <a href="{{ url_for('director_logout') }}">Sign Out</a>
-            </div>
+                    {{ evidence_gallery(c) }}
+
+                    {% if c.hod_remark %}
+                        <div style="background: var(--canvas); border-left: 3px solid var(--brand-blue); border-radius: var(--radius-md); padding: 10px 14px; margin-top: 14px;">
+                            <div style="font-size: 11px; font-weight: 800; color: var(--brand-blue); text-transform: uppercase; margin-bottom: 3px;">Department HOD Review Note</div>
+                            <div style="font-size: 13px;">{{ c.hod_remark }}</div>
+                        </div>
+                    {% endif %}
+
+                    <div class="directive-panel">
+                        <div style="font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: var(--accent); margin-bottom: 10px;">
+                            Issue Executive Closing Directive
+                        </div>
+                        <form method="POST" action="{{ url_for('director_update_remark', complaint_id=c.complaint_id) }}">
+                            <div class="directive-inputs">
+                                <textarea name="director_remark" class="form-control" placeholder="Record official directive or resolution verdict..." rows="1">{{ c.director_remark or '' }}</textarea>
+                                <select name="status" class="form-control" style="height: 44px;">
+                                    {% for st, label in [('In Progress', 'In Progress'), ('Resolved', 'Resolved & Closed'), ('Denied', 'Denied'), ('Pending', 'Pending Review')] %}
+                                        <option value="{{ st }}" {% if c.status == st %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="rx-btn rx-btn-primary rx-btn-sm" style="height: 44px; padding: 0 18px;">Update Directive</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
         </div>
-    </footer>
+    {% else %}
+        <div class="empty-state">
+            <h3 style="font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 6px;">Zero Campus Inquiries</h3>
+            <p style="font-size: 14px; color: var(--text-secondary);">No grievance filings are currently recorded in the campus registry.</p>
+        </div>
+    {% endif %}
+</main>
+{% endblock %}
 
-    <script>
-        function filterDirector(status) {
-            const btns = document.querySelectorAll('.filter-btn');
-            btns.forEach(b => b.classList.remove('active'));
-            event.target.classList.add('active');
-
-            const cards = document.querySelectorAll('.complaint-card');
-            cards.forEach(card => {
-                if (status === 'all' || card.getAttribute('data-status') === status) {
-                    card.style.display = 'block';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        }
-    </script>
-
-</body>
-</html>
+{% block footer_tag %}Campus Executive Management System{% endblock %}

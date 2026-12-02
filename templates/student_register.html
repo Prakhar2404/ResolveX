@@ -1,335 +1,180 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% from "_macros.html" import render_flashes %}
+{% block title %}ResolveX — Student Registration with AI ID Verification{% endblock %}
+{% block head_extra %}
+<style>
+    .reg-container { flex: 1; width: min(1040px, 92%); margin: 36px auto 60px; display: grid; grid-template-columns: 370px 1fr; gap: 34px; align-items: flex-start; }
+    .scanner-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 30px 26px; box-shadow: var(--shadow-md); position: sticky; top: 88px; }
+    .id-drop-zone { border: 2px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--canvas); padding: 26px 18px; text-align: center; cursor: pointer; position: relative; transition: var(--transition); }
+    .id-drop-zone:hover { border-color: var(--accent); background: var(--accent-subtle); }
+    .id-drop-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .id-preview-box { margin-top: 16px; display: none; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px; background: var(--canvas); }
+    .id-preview-box img { width: 100%; max-height: 230px; object-fit: contain; border-radius: var(--radius-sm); display: block; }
+    .scan-status { margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; display: none; align-items: flex-start; gap: 10px; line-height: 1.45; }
+    .scan-status.scanning { display: flex; background: var(--brand-blue-subtle); border: 1px solid var(--brand-blue-border); color: var(--brand-blue); }
+    .scan-status.verified { display: flex; background: var(--status-resolved-bg); border: 1px solid var(--status-resolved-border); color: var(--status-resolved-text); }
+    .scan-status.failed { display: flex; background: var(--status-denied-bg); border: 1px solid var(--status-denied-border); color: var(--status-denied-text); }
+    .spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.75s linear infinite; flex-shrink: 0; margin-top: 2px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .reg-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 36px 34px; box-shadow: var(--shadow-lg); position: relative; }
+    .reg-box::before { content: ""; position: absolute; top: 0; left: 34px; right: 34px; height: 3px; background: var(--accent); border-radius: 0 0 4px 4px; }
+    .locked-field { background: var(--canvas) !important; color: var(--navy) !important; font-family: 'JetBrains Mono', monospace; font-weight: 800; letter-spacing: 1px; border-color: var(--border-strong) !important; cursor: not-allowed; }
+    .ai-filled-pill { display: none; font-size: 10.5px; font-weight: 700; color: var(--status-resolved-text); background: var(--status-resolved-bg); border: 1px solid var(--status-resolved-border); padding: 2px 8px; border-radius: var(--radius-full); margin-left: 8px; }
+    @media (max-width: 900px) { .reg-container { grid-template-columns: 1fr; } .scanner-card { position: static; } }
+</style>
+{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ResolveX — Student Registration</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <style>
-        .register-container {
-            flex: 1;
-            width: min(840px, 92%);
-            margin: 40px auto 70px;
-        }
+{% block nav_right %}
+<a href="{{ url_for('student_login') }}" class="rx-btn rx-btn-secondary rx-btn-sm">Student Sign In</a>
+{% endblock %}
 
-        .register-box {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 44px 40px;
-            box-shadow: var(--shadow-lg);
-            position: relative;
-        }
+{% block content %}
+<main class="reg-container">
+    <aside class="scanner-card">
+        <span class="auth-tag" style="margin-bottom: 12px;">Mandatory Verification</span>
+        <h2 style="font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 8px;">Step 1: Upload Campus ID Card</h2>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 18px;">
+            Upload a sharp photo of your physical Student ID Card. ResolveX AI locks your barcode number as an immutable primary key and pre-fills editable profile fields.
+        </p>
 
-        .register-box::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 36px;
-            right: 36px;
-            height: 3px;
-            background: var(--accent);
-            border-radius: 0 0 4px 4px;
-        }
-
-        .register-header {
-            margin-bottom: 32px;
-            text-align: center;
-        }
-
-        .register-tag {
-            display: inline-block;
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--accent);
-            background: var(--accent-subtle);
-            border: 1px solid var(--accent-border);
-            padding: 4px 12px;
-            border-radius: var(--radius-full);
-            margin-bottom: 12px;
-        }
-
-        .register-header h1 {
-            font-size: 28px;
-            font-weight: 900;
-            color: var(--navy);
-            letter-spacing: -0.6px;
-            margin-bottom: 8px;
-        }
-
-        .register-header p {
-            font-size: 14px;
-            color: var(--text-secondary);
-        }
-
-        .form-grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .register-footer {
-            margin-top: 28px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border-subtle);
-            text-align: center;
-            font-size: 13.5px;
-            color: var(--text-secondary);
-        }
-
-        .register-footer a {
-            color: var(--navy);
-            font-weight: 700;
-        }
-
-        .register-footer a:hover {
-            color: var(--accent);
-        }
-
-        @media (max-width: 680px) {
-            .form-grid-2 {
-                grid-template-columns: 1fr;
-                gap: 16px;
-            }
-
-            .register-box {
-                padding: 30px 22px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <!-- NAVBAR -->
-    <header class="rx-navbar">
-        <div class="rx-nav-inner">
-            <a href="{{ url_for('home') }}" class="rx-brand">
-                Resolve<span class="mark">X</span>
-            </a>
-
-            <a href="{{ url_for('student_login') }}" class="rx-btn rx-btn-secondary rx-btn-sm">
-                Already registered? Sign In &rarr;
-            </a>
+        <div class="id-drop-zone">
+            <input type="file" id="idCardInput" name="id_card_image" form="registerForm" accept="image/png,image/jpeg,image/jpg,image/webp" required>
+            <div style="font-size: 14px; font-weight: 700; color: var(--navy);" id="dropTitle">Click or Drop ID Card Photo</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">PNG, JPG, WEBP showing full barcode</div>
         </div>
-    </header>
 
-    <!-- MAIN FORM -->
-    <main class="register-container">
-        <div class="register-box">
-            <div class="register-header">
-                <span class="register-tag">New Student Registration</span>
-                <h1>Create Your Student Account</h1>
-                <p>Register your official university ID and details to activate grievance filing privileges.</p>
-            </div>
+        <div class="id-preview-box" id="previewBox"><img id="idPreviewImg" src="" alt="ID Card Preview"></div>
+        <div class="scan-status" id="scanStatus"></div>
+    </aside>
 
-            <!-- FLASH MESSAGES -->
-            {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-            <div class="flash-container">
-                {% for category, message in messages %}
-                <div class="flash-message {{ category }}">
-                    {{ message }}
+    <div class="reg-box">
+        <div style="margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+            <h1 style="font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 6px;">Step 2: Review &amp; Complete Account</h1>
+            <p style="font-size: 13.5px; color: var(--text-secondary);">Verify AI-extracted fields below. Editable details can be corrected; your barcode ID remains locked.</p>
+        </div>
+
+        {{ render_flashes() }}
+
+        <form method="POST" action="{{ url_for('student_register') }}" enctype="multipart/form-data" id="registerForm" autocomplete="off">
+            <div class="form-group">
+                <label for="barcode_number">Barcode ID (Primary Key) <span class="req">*</span> <span style="font-size: 10.5px; color: var(--text-muted); margin-left: 6px; text-transform: uppercase;">AI Verified &amp; Locked</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span>
+                    <input type="text" id="barcode_number" name="barcode_number" class="locked-field" placeholder="Upload ID Card on the left to extract..." readonly required>
                 </div>
-                {% endfor %}
             </div>
-            {% endif %}
-            {% endwith %}
 
-            <form method="POST" action="{{ url_for('student_register') }}" autocomplete="off">
-                <div class="form-grid-2">
-                    <!-- FULL NAME -->
-                    <div class="form-group">
-                        <label for="full_name">
-                            Full Legal Name <span class="req">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="12" cy="7" r="4"></circle>
-                                </svg>
-                            </span>
-                            <input type="text" id="full_name" name="full_name" placeholder="e.g. Alex Johnson" required>
-                        </div>
-                    </div>
+            <div class="form-group">
+                <label for="full_name">Full Name <span class="req">*</span> <span class="ai-filled-pill" id="aiNamePill">AI Extracted</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                    <input type="text" id="full_name" name="full_name" placeholder="Auto-filled from ID Card (Editable)" required>
+                </div>
+            </div>
 
-                    <!-- EMAIL -->
-                    <div class="form-group">
-                        <label for="email">
-                            Institutional Email <span class="req">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path
-                                        d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
-                                    </path>
-                                    <polyline points="22,6 12,13 2,6"></polyline>
-                                </svg>
-                            </span>
-                            <input type="email" id="email" name="email" placeholder="e.g. alex@university.edu" required>
-                        </div>
-                    </div>
-
-                    <!-- BARCODE NUMBER -->
-                    <div class="form-group">
-                        <label for="barcode_number">
-                            Barcode / Student ID <span class="req">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-                                    <line x1="7" y1="8" x2="7" y2="16"></line>
-                                    <line x1="11" y1="8" x2="11" y2="16"></line>
-                                    <line x1="15" y1="8" x2="15" y2="12"></line>
-                                    <line x1="17" y1="8" x2="17" y2="16"></line>
-                                </svg>
-                            </span>
-                            <input type="text" id="barcode_number" name="barcode_number" placeholder="e.g. 12345678"
-                                required>
-                        </div>
-                    </div>
-
-                    <!-- CONTACT NUMBER -->
-                    <div class="form-group">
-                        <label for="contact_number">
-                            Contact Phone <span class="req">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path
-                                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
-                                    </path>
-                                </svg>
-                            </span>
-                            <input type="tel" id="contact_number" name="contact_number"
-                                placeholder="e.g. +91 9876543210" required>
-                        </div>
-                    </div>
-
-                    <!-- COURSE -->
-                    <div class="form-group">
-                        <label for="course">
-                            Academic Program / Course <span class="req">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-                                </svg>
-                            </span>
-                            <select id="course" name="course" required>
-                                <option value="" disabled selected>Select registered course</option>
-                                <option value="B.Tech Computer Science">B.Tech Computer Science</option>
-                                <option value="B.Tech Information Tech">B.Tech Information Tech</option>
-                                <option value="B.Tech Mechanical">B.Tech Mechanical</option>
-                                <option value="B.Tech Civil">B.Tech Civil</option>
-                                <option value="B.Tech Electrical">B.Tech Electrical</option>
-                                <option value="BCA">BCA</option>
-                                <option value="MCA">MCA</option>
-                                <option value="MBA">MBA</option>
-                                <option value="BBA">BBA</option>
-                                <option value="Other">Other Program</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- YEAR -->
-                    <div class="form-group">
-                        <label for="year">
-                            Academic Year <span class="req">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                                </svg>
-                            </span>
-                            <select id="year" name="year" required>
-                                <option value="" disabled selected>Select study year</option>
-                                <option value="1st Year">1st Year</option>
-                                <option value="2nd Year">2nd Year</option>
-                                <option value="3rd Year">3rd Year</option>
-                                <option value="4th Year">4th Year</option>
-                                <option value="Postgraduate">Postgraduate</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- PASSWORD -->
-                    <div class="form-group">
-                        <label for="password">
-                            Account Password <span class="req">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                </svg>
-                            </span>
-                            <input type="password" id="password" name="password" placeholder="Create secure password"
-                                required>
-                        </div>
-                    </div>
-
-                    <!-- CONFIRM PASSWORD -->
-                    <div class="form-group">
-                        <label for="confirm_password">
-                            Confirm Password <span class="req">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <span class="input-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                </svg>
-                            </span>
-                            <input type="password" id="confirm_password" name="confirm_password"
-                                placeholder="Re-enter password" required>
-                        </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="course">Course / Branch <span class="req">*</span> <span class="ai-filled-pill" id="aiCoursePill">AI Extracted</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+                        <input type="text" id="course" name="course" placeholder="e.g. B.Tech CS" required>
                     </div>
                 </div>
-
-                <button type="submit" class="rx-btn rx-btn-accent"
-                    style="width: 100%; height: 48px; margin-top: 14px; font-size: 15px;">
-                    Complete Registration &amp; Activate Account
-                </button>
-            </form>
-
-            <div class="register-footer">
-                Already registered with ResolveX?
-                <a href="{{ url_for('student_login') }}">Sign In to Student Portal &rarr;</a>
+                <div class="form-group">
+                    <label for="year">Batch / Year <span class="req">*</span> <span class="ai-filled-pill" id="aiYearPill">AI Extracted</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+                        <input type="text" id="year" name="year" placeholder="e.g. 2023-27" required>
+                    </div>
+                </div>
             </div>
-        </div>
-    </main>
 
-    <!-- FOOTER -->
-    <footer class="rx-footer">
-        <div class="rx-footer-bottom">
-            <span>&copy; 2026 ResolveX. Campus Institutional Governance Protocol.</span>
-            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px;">Student Enrolment
-                Verification</span>
-        </div>
-    </footer>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="contact_number">Student Phone Number <span class="req">*</span> <span class="ai-filled-pill" id="aiPhonePill">AI Extracted</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+                        <input type="text" id="contact_number" name="contact_number" placeholder="10-digit mobile number" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address <span class="req">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+                        <input type="email" id="email" name="email" placeholder="student@institution.edu" required>
+                    </div>
+                </div>
+            </div>
 
-</body>
+            <div class="form-group">
+                <label for="password">Account Password <span class="req">*</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                    <input type="password" id="password" name="password" placeholder="Create a secure password" required>
+                    <button type="button" class="show-password">SHOW</button>
+                </div>
+            </div>
 
-</html>
+            <button type="submit" id="submitBtn" class="rx-btn rx-btn-primary" style="width: 100%; height: 48px; margin-top: 8px;" disabled>Verify &amp; Complete Registration</button>
+        </form>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const idCardInput = document.getElementById('idCardInput');
+    const scanStatus = document.getElementById('scanStatus');
+    const submitBtn = document.getElementById('submitBtn');
+    const barcodeInput = document.getElementById('barcode_number');
+    const fields = [
+        ['full_name', 'aiNamePill'], ['course', 'aiCoursePill'],
+        ['year', 'aiYearPill'], ['contact_number', 'aiPhonePill']
+    ];
+
+    idCardInput.addEventListener('change', async function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('idPreviewImg').src = e.target.result;
+            document.getElementById('previewBox').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+        document.getElementById('dropTitle').textContent = file.name;
+
+        scanStatus.className = 'scan-status scanning';
+        scanStatus.innerHTML = '<div class="spinner"></div><div>AI is scanning ID card barcode &amp; extracting details...</div>';
+        submitBtn.disabled = true;
+        barcodeInput.value = '';
+        fields.forEach(([, pillId]) => document.getElementById(pillId).style.display = 'none');
+
+        const formData = new FormData();
+        formData.append('id_card_image', file);
+
+        try {
+            const resp = await fetch('{{ url_for("api_scan_id_card") }}', { method: 'POST', body: formData });
+            const data = await resp.json();
+            if (data.success && data.barcode_number) {
+                barcodeInput.value = data.barcode_number;
+                fields.forEach(([key, pillId]) => {
+                    if (data[key]) {
+                        document.getElementById(key).value = data[key];
+                        document.getElementById(pillId).style.display = 'inline-block';
+                    }
+                });
+                scanStatus.className = 'scan-status verified';
+                scanStatus.textContent = `Verified Barcode ${data.barcode_number} locked as Primary Key.`;
+                submitBtn.disabled = false;
+            } else {
+                scanStatus.className = 'scan-status failed';
+                scanStatus.textContent = data.error || 'Could not detect barcode. Upload a clearer photo.';
+            }
+        } catch {
+            scanStatus.className = 'scan-status failed';
+            scanStatus.textContent = 'Error connecting to AI verification scanner. Please try again.';
+        }
+    });
+</script>
+{% endblock %}

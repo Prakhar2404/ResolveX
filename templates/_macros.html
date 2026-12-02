@@ -1,0 +1,61 @@
+{% macro render_flashes() %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+{% endmacro %}
+
+{% macro status_badge(status) %}
+    {% if status == 'Resolved' %}
+        <span class="rx-badge badge-resolved">Resolved</span>
+    {% elif status == 'Denied' %}
+        <span class="rx-badge badge-denied">Denied</span>
+    {% elif status == 'In Progress' %}
+        <span class="rx-badge badge-progress">In Progress</span>
+    {% else %}
+        <span class="rx-badge badge-pending">Pending Review</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro evidence_gallery(c) %}
+{% set has_images = c.image1 or c.image2 or c.image3 or c.image4 or c.image5 %}
+{% if has_images or c.video %}
+    <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+        <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 8px;">Submitted Evidence</div>
+        <div class="evidence-row">
+            {% for img in [c.image1, c.image2, c.image3, c.image4, c.image5] if img %}
+                <a href="{{ url_for('static', filename='uploads/images/' ~ img) }}" target="_blank">
+                    <img src="{{ url_for('static', filename='uploads/images/' ~ img) }}" alt="Evidence" class="evidence-thumb">
+                </a>
+            {% endfor %}
+            {% if c.video %}
+                <a href="{{ url_for('static', filename='uploads/videos/' ~ c.video) }}" target="_blank" class="rx-btn rx-btn-secondary rx-btn-sm">
+                    View Video Clip
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+{% endmacro %}
+
+{% macro student_nav(active_tab) %}
+<header class="rx-navbar">
+    <div class="rx-nav-inner">
+        <a href="{{ url_for('student_dashboard') }}" class="rx-brand">Resolve<span class="mark">X</span></a>
+        <div class="rx-nav-links">
+            <a href="{{ url_for('student_dashboard') }}" class="rx-nav-item {% if active_tab == 'dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="{{ url_for('register_complaint') }}" class="rx-nav-item {% if active_tab == 'register' %}active{% endif %}">File Grievance</a>
+            <a href="{{ url_for('student_complaint_history') }}" class="rx-nav-item {% if active_tab == 'history' %}active{% endif %}">History</a>
+            <a href="{{ url_for('student_profile') }}" class="rx-nav-item {% if active_tab == 'profile' %}active{% endif %}">Profile</a>
+        </div>
+        <div class="rx-nav-auth">
+            <a href="{{ url_for('student_logout') }}" class="rx-btn rx-btn-secondary rx-btn-sm">Log Out</a>
+        </div>
+    </div>
+</header>
+{% endmacro %}

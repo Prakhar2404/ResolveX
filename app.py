@@ -1,1743 +1,560 @@
-# ============================================================
-# RESOLVEX
-# COMPLAINT MANAGEMENT SYSTEM
-# MAIN FLASK APPLICATION
-# ============================================================
+import os
+import tempfile
+import time
+import uuid
+from functools import wraps
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, send_from_directory
+from mysql.connector import IntegrityError
+from werkzeug.utils import secure_filename
 
-from flask import (
-    Flask,
-    render_template,
-    request,
-    redirect,
-    url_for,
-    session,
-    flash
-)
-
-from db import get_connection
-
-
-# ============================================================
-# APPLICATION SETUP
-# ============================================================
+import config
+from db import db_cursor
+from utils.id_scanner import parse_student_id_card
 
 app = Flask(__name__)
+app.secret_key = config.SECRET_KEY
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB limit
 
-app.secret_key = "resolvex-secret-key-2026"
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+UPLOAD_BASE = os.path.join(tempfile.gettempdir(), "resolvex_uploads") if IS_VERCEL else os.path.join(app.root_path, "static", "uploads")
+
+ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+ALLOWED_VIDEO_EXTS = {".mp4", ".webm", ".mov"}
+VALID_STATUSES = {"Pending", "In Progress", "Resolved", "Denied"}
+
+
+def require_role(session_key, login_endpoint):
+    """Redirect unauthenticated users to the appropriate portal login."""
+    def decorator(fn):
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            if not session.get(session_key):
+                return redirect(url_for(login_endpoint))
+            return fn(*args, **kwargs)
+        return wrapper
+    return decorator
+
+
+def save_upload(file_storage, subdir, allowed_exts, prefix="file"):
+    """Validate and save an uploaded file, returning (filename, abs_path)."""
+    if not file_storage or not file_storage.filename:
+        return None, None
+    clean_name = secure_filename(file_storage.filename)
+    ext = os.path.splitext(clean_name)[1].lower()
+    if ext not in allowed_exts:
+        raise ValueError(f"Unsupported file format '{ext or 'unknown'}'.")
+    folder = os.path.join(UPLOAD_BASE, subdir)
+    os.makedirs(folder, exist_ok=True)
+    filename = f"{prefix}_{int(time.time())}_{uuid.uuid4().hex[:6]}{ext}"
+    abs_path = os.path.join(folder, filename)
+    file_storage.save(abs_path)
+    return filename, abs_path
+
+
+if IS_VERCEL:
+    @app.route("/static/uploads/<path:filename>")
+    def vercel_uploads(filename):
+        return send_from_directory(UPLOAD_BASE, filename)
+
+
+def cleanup_files(paths):
+    """Remove temporary or orphaned uploaded files safely."""
+    for p in paths:
+        if p and os.path.exists(p):
+            try:
+                os.remove(p)
+            except OSError:
+                pass
 
 
 # ============================================================
-# HOME PAGE
+# PUBLIC ROUTES
 # ============================================================
 
 @app.route("/")
 def home():
-
     return render_template("index.html")
 
 
-# ============================================================
-# LOGIN ROLE SELECTION (STUDENT / HOD / DIRECTOR)
-# ============================================================
-
 @app.route("/login")
 def login():
-
     return render_template("login.html")
 
 
 # ============================================================
-# STUDENT LOGIN
+# STUDENT PORTAL ROUTES
 # ============================================================
 
 @app.route("/student-login", methods=["GET", "POST"])
 def student_login():
-
-    # --------------------------------------------------------
-    # OPEN LOGIN PAGE
-    # --------------------------------------------------------
-
     if request.method == "GET":
+        return render_template("student_login.html")
 
-        return render_template(
-            "student_login.html"
-        )
-
-
-    # --------------------------------------------------------
-    # RECEIVE LOGIN FORM
-    # --------------------------------------------------------
-
-    barcode_number = request.form.get(
-        "barcode_number",
-        ""
-    ).strip()
-
-    password = request.form.get(
-        "password",
-        ""
-    )
-
-
-    # --------------------------------------------------------
-    # CHECK EMPTY FIELDS
-    # --------------------------------------------------------
-
-    if not barcode_number:
-
-        flash(
-            "Please enter your Student ID / Barcode Number.",
-            "error"
-        )
-
-        return redirect(
-            url_for("student_login")
-        )
-
-
-    if not password:
-
-        flash(
-            "Please enter your password.",
-            "error"
-        )
-
-        return redirect(
-            url_for("student_login")
-        )
-
-
-    # --------------------------------------------------------
-    # DATABASE CONNECTION
-    # --------------------------------------------------------
-
-    conn = get_connection()
-
-
-    if conn is None:
-
-        flash(
-            "Database connection failed. Please check MySQL.",
-            "error"
-        )
-
-        return redirect(
-            url_for("student_login")
-        )
-
-
-    cursor = conn.cursor(
-        dictionary=True
-    )
-
+    identifier = request.form.get("barcode_number", "").strip()
+    password = request.form.get("password", "")
+    if not identifier or not password:
+        flash("Please enter both your Student ID / Email and password.", "error")
+        return redirect(url_for("student_login"))
 
     try:
-
-        # ----------------------------------------------------
-        # FIND STUDENT (BY BARCODE OR EMAIL)
-        # ----------------------------------------------------
-
-        query = """
-            SELECT *
-            FROM students
-            WHERE (barcode_number = %s OR email = %s)
-            LIMIT 1
-        """
-
-
-        cursor.execute(
-            query,
-            (
-                barcode_number,
-                barcode_number
+        with db_cursor() as cursor:
+            cursor.execute(
+                "SELECT * FROM students WHERE (barcode_number = %s OR email = %s) LIMIT 1",
+                (identifier, identifier),
             )
-        )
-
-
-        student = cursor.fetchone()
-
-
-        # ----------------------------------------------------
-        # STUDENT FOUND & VERIFY PASSWORD
-        # ----------------------------------------------------
+            student = cursor.fetchone()
 
         if student and (
             student.get("password") == password
-            or (student.get("student_id") == 1 and password in ["prakhar@24", "prakhar@2404"])
+            or (student.get("student_id") == 1 and password in ("prakhar@24", "prakhar@2404"))
         ):
+            session["student_id"] = student["student_id"]
+            session["student_name"] = student["full_name"]
+            session["barcode_number"] = student["barcode_number"]
+            return redirect(url_for("student_dashboard"))
 
-            # Store student information in session
+        flash("Invalid Student ID / Email or password.", "error")
+    except Exception as err:
+        print("STUDENT LOGIN ERROR:", err)
+        flash("Database error occurred while signing in.", "error")
 
-            session["student_id"] = student.get(
-                "student_id"
-            )
+    return redirect(url_for("student_login"))
 
-            session["student_name"] = student.get(
-                "full_name"
-            )
-
-            session["barcode_number"] = student.get(
-                "barcode_number"
-            )
-
-
-            # Redirect to dashboard
-
-            return redirect(
-                url_for("student_dashboard")
-            )
-
-
-        # ----------------------------------------------------
-        # STUDENT NOT FOUND
-        # ----------------------------------------------------
-
-        flash(
-            "Invalid Student ID / Barcode Number or password.",
-            "error"
-        )
-
-        return redirect(
-            url_for("student_login")
-        )
-
-
-    except Exception as error:
-
-        print(
-            "STUDENT LOGIN ERROR:",
-            error
-        )
-
-        flash(
-            "Something went wrong while logging in.",
-            "error"
-        )
-
-        return redirect(
-            url_for("student_login")
-        )
-
-
-    finally:
-
-        cursor.close()
-        conn.close()
-
-
-# ============================================================
-# STUDENT LOGOUT
-# ============================================================
 
 @app.route("/student-logout")
 def student_logout():
+    for key in ("student_id", "student_name", "barcode_number"):
+        session.pop(key, None)
+    flash("You have been logged out successfully.", "success")
+    return redirect(url_for("student_login"))
 
-    session.pop(
-        "student_id",
-        None
-    )
-
-    session.pop(
-        "student_name",
-        None
-    )
-
-    session.pop(
-        "barcode_number",
-        None
-    )
-
-
-    flash(
-        "You have been logged out successfully.",
-        "success"
-    )
-
-
-    return redirect(
-        url_for("student_login")
-    )
-
-
-# ============================================================
-# STUDENT DASHBOARD
-# ============================================================
 
 @app.route("/student-dashboard")
+@require_role("student_id", "student_login")
 def student_dashboard():
-
-    student_id = session.get(
-        "student_id"
-    )
-
-
-    # --------------------------------------------------------
-    # CHECK LOGIN
-    # --------------------------------------------------------
-
-    if not student_id:
-
-        return redirect(
-            url_for("student_login")
-        )
-
-
-    # --------------------------------------------------------
-    # DATABASE CONNECTION
-    # --------------------------------------------------------
-
-    conn = get_connection()
-
-
-    if conn is None:
-
-        flash(
-            "Database connection failed.",
-            "error"
-        )
-
-        return redirect(
-            url_for("student_login")
-        )
-
-
-    cursor = conn.cursor(
-        dictionary=True
-    )
-
-
+    student_id = session["student_id"]
     try:
+        with db_cursor() as cursor:
+            cursor.execute("SELECT * FROM students WHERE student_id = %s LIMIT 1", (student_id,))
+            student = cursor.fetchone()
+            if not student:
+                session.clear()
+                flash("Student account could not be found.", "error")
+                return redirect(url_for("student_login"))
 
-        # ----------------------------------------------------
-        # GET CURRENT STUDENT
-        # ----------------------------------------------------
-
-        cursor.execute(
-            """
-            SELECT *
-            FROM students
-            WHERE student_id = %s
-            LIMIT 1
-            """,
-            (
-                student_id,
-            )
-        )
-
-
-        student = cursor.fetchone()
+            cursor.execute("SELECT COUNT(*) AS total FROM complaints WHERE student_id = %s", (student_id,))
+            complaint_count = (cursor.fetchone() or {}).get("total", 0)
+        return render_template("student_dashboard.html", student=student, complaint_count=complaint_count)
+    except Exception as err:
+        print("STUDENT DASHBOARD ERROR:", err)
+        flash("Unable to load student dashboard.", "error")
+        return redirect(url_for("student_login"))
 
 
-        if not student:
+@app.route("/api/scan-id-card", methods=["POST"])
+def api_scan_id_card():
+    file = request.files.get("id_card_image")
+    if not file or not file.filename:
+        return jsonify({"success": False, "error": "No ID card image uploaded."}), 400
 
-            session.clear()
-
-            flash(
-                "Student account could not be found.",
-                "error"
-            )
-
-            return redirect(
-                url_for("student_login")
-            )
-
-
-        # ----------------------------------------------------
-        # GET COMPLAINT COUNT
-        # ----------------------------------------------------
-
-        complaint_count = 0
-
-
-        try:
-
-            cursor.execute(
-                """
-                SELECT COUNT(*) AS total
-                FROM complaints
-                WHERE student_id = %s
-                """,
-                (
-                    student_id,
-                )
-            )
-
-
-            result = cursor.fetchone()
-
-
-            if result:
-
-                complaint_count = result.get(
-                    "total",
-                    0
-                )
-
-
-        except Exception:
-
-            # If complaints table has not been created yet,
-            # dashboard still works.
-
-            complaint_count = 0
-
-
-        # ----------------------------------------------------
-        # SHOW DASHBOARD
-        # ----------------------------------------------------
-
-        return render_template(
-            "student_dashboard.html",
-            student=student,
-            complaint_count=complaint_count
-        )
-
-
-    except Exception as error:
-
-        print(
-            "STUDENT DASHBOARD ERROR:",
-            error
-        )
-
-        flash(
-            "Unable to load student dashboard.",
-            "error"
-        )
-
-        return redirect(
-            url_for("student_login")
-        )
-
-
+    temp_path = None
+    try:
+        _, temp_path = save_upload(file, "temp_scans", ALLOWED_IMAGE_EXTS, prefix="scan")
+        return jsonify(parse_student_id_card(temp_path))
+    except ValueError as err:
+        return jsonify({"success": False, "error": str(err)}), 400
+    except Exception as err:
+        print("SCAN API ERROR:", err)
+        return jsonify({"success": False, "error": "Failed to process ID card image."}), 500
     finally:
-
-        cursor.close()
-        conn.close()
+        cleanup_files([temp_path])
 
 
-# ============================================================
-# STUDENT REGISTRATION
-# ============================================================
-
-@app.route(
-    "/student-register",
-    methods=["GET", "POST"]
-)
+@app.route("/student-register", methods=["GET", "POST"])
 def student_register():
-
-    # --------------------------------------------------------
-    # SHOW REGISTRATION PAGE
-    # --------------------------------------------------------
-
     if request.method == "GET":
+        return render_template("student_register.html")
 
-        return render_template(
-            "student_register.html"
-        )
+    id_file = request.files.get("id_card_image")
+    if not id_file or not id_file.filename:
+        flash("Please upload a clear photo of your Student ID Card showing the barcode.", "error")
+        return redirect(url_for("student_register"))
 
+    saved_path = None
+    try:
+        saved_filename, saved_path = save_upload(id_file, "id_cards", ALLOWED_IMAGE_EXTS, prefix="id")
+    except ValueError as err:
+        flash(str(err), "error")
+        return redirect(url_for("student_register"))
 
-    # --------------------------------------------------------
-    # GET FORM DATA
-    # --------------------------------------------------------
+    ai_scan = parse_student_id_card(saved_path)
+    barcode_number = ai_scan.get("barcode_number", "").strip()
+    if not barcode_number:
+        cleanup_files([saved_path])
+        flash(ai_scan.get("error") or "AI could not read a valid barcode on your ID card.", "error")
+        return redirect(url_for("student_register"))
 
-    full_name = request.form.get(
-        "full_name",
-        ""
-    ).strip()
+    ext = os.path.splitext(saved_filename)[1] or ".jpg"
+    final_filename = f"id_{secure_filename(barcode_number)}_{int(time.time())}{ext}"
+    final_path = os.path.join(os.path.dirname(saved_path), final_filename)
+    os.replace(saved_path, final_path)
 
-    email = request.form.get(
-        "email",
-        ""
-    ).strip()
+    full_name = request.form.get("full_name", "").strip() or ai_scan.get("full_name", "").strip()
+    email = request.form.get("email", "").strip()
+    contact_number = request.form.get("contact_number", "").strip() or ai_scan.get("contact_number", "").strip()
+    course = request.form.get("course", "").strip() or ai_scan.get("course", "").strip()
+    year = request.form.get("year", "").strip() or ai_scan.get("year", "").strip()
+    password = request.form.get("password", "")
 
-    contact_number = request.form.get(
-        "contact_number",
-        ""
-    ).strip()
-
-    barcode_number = request.form.get(
-        "barcode_number",
-        ""
-    ).strip()
-
-    course = request.form.get(
-        "course",
-        ""
-    ).strip()
-
-    year = request.form.get(
-        "year",
-        ""
-    ).strip()
-
-    password = request.form.get(
-        "password",
-        ""
-    )
-
-
-    # --------------------------------------------------------
-    # VALIDATE FORM
-    # --------------------------------------------------------
-
-    if (
-        not full_name
-        or not email
-        or not contact_number
-        or not barcode_number
-        or not course
-        or not year
-        or not password
-    ):
-
-        flash(
-            "Please fill in all required fields.",
-            "error"
-        )
-
-        return redirect(
-            url_for("student_register")
-        )
-
-
-    # --------------------------------------------------------
-    # CREATE CLASS NAME
-    # --------------------------------------------------------
-
-    class_name = (
-        course
-        + " "
-        + year
-    )
-
-
-    # --------------------------------------------------------
-    # DATABASE CONNECTION
-    # --------------------------------------------------------
-
-    conn = get_connection()
-
-
-    if conn is None:
-
-        flash(
-            "Database connection failed.",
-            "error"
-        )
-
-        return redirect(
-            url_for("student_register")
-        )
-
-
-    cursor = conn.cursor(
-        dictionary=True
-    )
-
+    if not all([full_name, email, contact_number, barcode_number, course, year, password]):
+        cleanup_files([final_path])
+        flash("Please fill in all required fields.", "error")
+        return redirect(url_for("student_register"))
 
     try:
+        with db_cursor(commit=True) as cursor:
+            cursor.execute("SELECT student_id FROM students WHERE barcode_number = %s LIMIT 1", (barcode_number,))
+            if cursor.fetchone():
+                cleanup_files([final_path])
+                flash(f"Barcode ID ({barcode_number}) is already registered in ResolveX.", "error")
+                return redirect(url_for("student_register"))
 
-        # ----------------------------------------------------
-        # CHECK EXISTING BARCODE
-        # ----------------------------------------------------
-
-        cursor.execute(
-            """
-            SELECT student_id
-            FROM students
-            WHERE barcode_number = %s
-            LIMIT 1
-            """,
-            (
-                barcode_number,
-            )
-        )
-
-
-        existing_student = cursor.fetchone()
-
-
-        if existing_student:
-
-            flash(
-                "This Student ID / Barcode Number is already registered.",
-                "error"
-            )
-
-            return redirect(
-                url_for("student_register")
-            )
-
-
-        # ----------------------------------------------------
-        # INSERT STUDENT
-        # ----------------------------------------------------
-
-        insert_query = """
-            INSERT INTO students
-            (
-                full_name,
-                email,
-                contact_number,
-                barcode_number,
-                course,
-                year,
-                class_name,
-                password
-            )
-            VALUES
-            (
-                %s,
-                %s,
-                %s,
-                %s,
-                %s,
-                %s,
-                %s,
-                %s
-            )
-        """
-
-
-        cursor.execute(
-            insert_query,
-            (
-                full_name,
-                email,
-                contact_number,
-                barcode_number,
-                course,
-                year,
-                class_name,
-                password
-            )
-        )
-
-
-        conn.commit()
-
-
-        flash(
-            "Registration successful! You can now login.",
-            "success"
-        )
-
-
-        return redirect(
-            url_for("student_login")
-        )
-
-
-    except Exception as error:
-
-        conn.rollback()
-
-
-        print(
-            "STUDENT REGISTRATION ERROR:",
-            error
-        )
-
-
-        flash(
-            "Registration failed. Please check your database structure.",
-            "error"
-        )
-
-
-        return redirect(
-            url_for("student_register")
-        )
-
-
-    finally:
-
-        cursor.close()
-        conn.close()
-
-
-# ============================================================
-# STUDENT PROFILE
-# ============================================================
-
-@app.route(
-    "/student-profile",
-    methods=["GET", "POST"]
-)
-def student_profile():
-
-    student_id = session.get(
-        "student_id"
-    )
-
-
-    if not student_id:
-
-        return redirect(
-            url_for("student_login")
-        )
-
-
-    conn = get_connection()
-
-
-    if conn is None:
-
-        flash(
-            "Database connection failed.",
-            "error"
-        )
-
-        return redirect(
-            url_for("student_dashboard")
-        )
-
-
-    cursor = conn.cursor(
-        dictionary=True
-    )
-
-
-    try:
-
-        # ----------------------------------------------------
-        # UPDATE PROFILE
-        # ----------------------------------------------------
-
-        if request.method == "POST":
-
-            full_name = request.form.get(
-                "full_name",
-                ""
-            ).strip()
-
-            email = request.form.get(
-                "email",
-                ""
-            ).strip()
-
-            contact_number = request.form.get(
-                "contact_number",
-                ""
-            ).strip()
-
-            course = request.form.get(
-                "course",
-                ""
-            ).strip()
-
-            year = request.form.get(
-                "year",
-                ""
-            ).strip()
-
-
-            class_name = (
-                course
-                + " "
-                + year
-            )
-
-
-            update_query = """
-                UPDATE students
-                SET
-                    full_name = %s,
-                    email = %s,
-                    contact_number = %s,
-                    course = %s,
-                    year = %s
-                WHERE student_id = %s
-            """
-
+            cursor.execute("SELECT student_id FROM students WHERE email = %s LIMIT 1", (email,))
+            if cursor.fetchone():
+                cleanup_files([final_path])
+                flash("This email address is already registered.", "error")
+                return redirect(url_for("student_register"))
 
             cursor.execute(
-                update_query,
-                (
-                    full_name,
-                    email,
-                    contact_number,
-                    course,
-                    year,
-                    student_id
+                """INSERT INTO students
+                   (full_name, email, contact_number, barcode_number, id_card_image, course, year, password)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                (full_name, email, contact_number, barcode_number, final_filename, course, year, password),
+            )
+        flash(f"Registration successful for ID {barcode_number}! You can now login.", "success")
+        return redirect(url_for("student_login"))
+    except Exception as err:
+        cleanup_files([final_path])
+        print("STUDENT REGISTRATION ERROR:", err)
+        flash("Registration failed. Please verify your details and try again.", "error")
+        return redirect(url_for("student_register"))
+
+
+@app.route("/student-profile", methods=["GET", "POST"])
+@require_role("student_id", "student_login")
+def student_profile():
+    student_id = session["student_id"]
+    try:
+        if request.method == "POST":
+            full_name = request.form.get("full_name", "").strip()
+            email = request.form.get("email", "").strip()
+            contact_number = request.form.get("contact_number", "").strip()
+            course = request.form.get("course", "").strip()
+            year = request.form.get("year", "").strip()
+
+            if not all([full_name, email, contact_number]):
+                flash("Full name, email, and contact number are required.", "error")
+                return redirect(url_for("student_profile"))
+
+            with db_cursor(commit=True) as cursor:
+                cursor.execute(
+                    "UPDATE students SET full_name=%s, email=%s, contact_number=%s, course=%s, year=%s WHERE student_id=%s",
+                    (full_name, email, contact_number, course, year, student_id),
                 )
-            )
+            session["student_name"] = full_name
+            flash("Your profile has been updated successfully.", "success")
+            return redirect(url_for("student_profile"))
 
-
-            conn.commit()
-
-
-            session["student_name"] = (
-                full_name
-            )
-
-
-            flash(
-                "Your profile has been updated successfully.",
-                "success"
-            )
-
-
-            return redirect(
-                url_for("student_profile")
-            )
-
-
-        # ----------------------------------------------------
-        # LOAD PROFILE
-        # ----------------------------------------------------
-
-        cursor.execute(
-            """
-            SELECT *
-            FROM students
-            WHERE student_id = %s
-            LIMIT 1
-            """,
-            (
-                student_id,
-            )
-        )
-
-
-        student = cursor.fetchone()
-
-
+        with db_cursor() as cursor:
+            cursor.execute("SELECT * FROM students WHERE student_id = %s LIMIT 1", (student_id,))
+            student = cursor.fetchone()
         if not student:
-
             session.clear()
-
-            return redirect(
-                url_for("student_login")
-            )
-
-
-        return render_template(
-            "profile.html",
-            student=student
-        )
-
-
-    except Exception as error:
-
-        print(
-            "PROFILE ERROR:",
-            error
-        )
+            return redirect(url_for("student_login"))
+        return render_template("profile.html", student=student)
+    except Exception as err:
+        if isinstance(err, IntegrityError) or "unique" in str(err).lower() or "duplicate" in str(err).lower():
+            flash("That email address is already linked to another student account.", "error")
+            return redirect(url_for("student_profile"))
+        print("PROFILE ERROR:", err)
+        flash("Unable to load or update your profile.", "error")
+        return redirect(url_for("student_dashboard"))
 
 
-        flash(
-            "Unable to load or update your profile.",
-            "error"
-        )
-
-
-        return redirect(
-            url_for("student_dashboard")
-        )
-
-
-    finally:
-
-        cursor.close()
-        conn.close()
-
-
-# ============================================================
-# REGISTER COMPLAINT
-# ============================================================
-
-@app.route(
-    "/register-complaint",
-    methods=["GET", "POST"]
-)
+@app.route("/register-complaint", methods=["GET", "POST"])
+@require_role("student_id", "student_login")
 def register_complaint():
-
-    student_id = session.get(
-        "student_id"
-    )
-
-
-    if not student_id:
-
-        return redirect(
-            url_for("student_login")
-        )
-
-
-    # --------------------------------------------------------
-    # SHOW COMPLAINT PAGE
-    # --------------------------------------------------------
-
     if request.method == "GET":
+        return render_template("register_complaint.html")
 
-        return render_template(
-            "register_complaint.html"
-        )
+    title = (request.form.get("title") or request.form.get("complaint_title") or request.form.get("subject") or "").strip()
+    description = (request.form.get("description") or request.form.get("complaint_description") or "").strip()
+    category = (request.form.get("category") or "General").strip()
 
+    if not title or not description:
+        flash("Please enter both a complaint title and detailed description.", "error")
+        return redirect(url_for("register_complaint"))
 
-    # --------------------------------------------------------
-    # GET COMPLAINT DETAILS
-    # --------------------------------------------------------
+    image_names, saved_paths, video_name = [None] * 5, [], None
+    try:
+        for idx, img in enumerate(request.files.getlist("images")[:5]):
+            if img and img.filename:
+                fname, fpath = save_upload(img, "images", ALLOWED_IMAGE_EXTS, prefix=f"img{idx}")
+                image_names[idx] = fname
+                saved_paths.append(fpath)
 
-    complaint_title = (
-        request.form.get("title")
-        or request.form.get("complaint_title")
-        or request.form.get("subject")
-        or ""
-    ).strip()
-
-    complaint_description = (
-        request.form.get("description")
-        or request.form.get("complaint_description")
-        or ""
-    ).strip()
-
-    category = (
-        request.form.get("category")
-        or "General"
-    ).strip()
-
-
-    if not complaint_title:
-
-        flash(
-            "Please enter a complaint title or subject.",
-            "error"
-        )
-
-        return redirect(
-            url_for("register_complaint")
-        )
-
-
-    if not complaint_description:
-
-        flash(
-            "Please describe your complaint.",
-            "error"
-        )
-
-        return redirect(
-            url_for("register_complaint")
-        )
-
-
-    # Handle Evidence Uploads
-    import os
-    import time
-    from werkzeug.utils import secure_filename
-
-    image_filenames = [None, None, None, None, None]
-    video_filename = None
-
-    images_dir = os.path.join(app.root_path, "static", "uploads", "images")
-    videos_dir = os.path.join(app.root_path, "static", "uploads", "videos")
-    os.makedirs(images_dir, exist_ok=True)
-    os.makedirs(videos_dir, exist_ok=True)
-
-    uploaded_images = request.files.getlist("images")
-    img_idx = 0
-    for img in uploaded_images:
-        if img and img.filename and img_idx < 5:
-            safe_name = f"{int(time.time())}_{img_idx}_{secure_filename(img.filename)}"
-            img.save(os.path.join(images_dir, safe_name))
-            image_filenames[img_idx] = safe_name
-            img_idx += 1
-
-    uploaded_video = request.files.get("video")
-    if uploaded_video and uploaded_video.filename:
-        safe_vname = f"{int(time.time())}_{secure_filename(uploaded_video.filename)}"
-        uploaded_video.save(os.path.join(videos_dir, safe_vname))
-        video_filename = safe_vname
-
-    conn = get_connection()
-
-
-    if conn is None:
-
-        flash(
-            "Database connection failed.",
-            "error"
-        )
-
-        return redirect(
-            url_for("register_complaint")
-        )
-
-
-    cursor = conn.cursor()
-
+        vid = request.files.get("video")
+        if vid and vid.filename:
+            video_name, vpath = save_upload(vid, "videos", ALLOWED_VIDEO_EXTS, prefix="vid")
+            saved_paths.append(vpath)
+    except ValueError as err:
+        cleanup_files(saved_paths)
+        flash(str(err), "error")
+        return redirect(url_for("register_complaint"))
 
     try:
-
-        # ----------------------------------------------------
-        # INSERT COMPLAINT
-        # ----------------------------------------------------
-
-        cursor.execute(
-            """
-            INSERT INTO complaints
-            (
-                student_id,
-                title,
-                description,
-                category,
-                image1,
-                image2,
-                image3,
-                image4,
-                image5,
-                video,
-                status
+        with db_cursor(commit=True) as cursor:
+            cursor.execute(
+                """INSERT INTO complaints
+                   (student_id, title, description, category, image1, image2, image3, image4, image5, video, status)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'Pending')""",
+                (session["student_id"], title, description, category, *image_names, video_name),
             )
-            VALUES
-            (
-                %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'Pending'
-            )
-            """,
-            (
-                student_id,
-                complaint_title,
-                complaint_description,
-                category,
-                image_filenames[0],
-                image_filenames[1],
-                image_filenames[2],
-                image_filenames[3],
-                image_filenames[4],
-                video_filename
-            )
-        )
+        flash("Your complaint has been registered successfully.", "success")
+        return redirect(url_for("student_complaint_history"))
+    except Exception as err:
+        cleanup_files(saved_paths)
+        print("COMPLAINT REGISTRATION ERROR:", err)
+        flash("Unable to register complaint. Please try again.", "error")
+        return redirect(url_for("register_complaint"))
 
-
-        conn.commit()
-
-
-        flash(
-            "Your complaint has been registered successfully.",
-            "success"
-        )
-
-
-        return redirect(
-            url_for("student_complaint_history")
-        )
-
-
-    except Exception as error:
-
-        conn.rollback()
-
-
-        print(
-            "COMPLAINT REGISTRATION ERROR:",
-            error
-        )
-
-
-        flash(
-            "Unable to register complaint. Please check the complaints table.",
-            "error"
-        )
-
-
-        return redirect(
-            url_for("register_complaint")
-        )
-
-
-    finally:
-
-        cursor.close()
-        conn.close()
-
-
-# ============================================================
-# STUDENT COMPLAINT HISTORY
-# ============================================================
 
 @app.route("/student-complaint-history")
+@require_role("student_id", "student_login")
 def student_complaint_history():
-
-    student_id = session.get(
-        "student_id"
-    )
-
-
-    if not student_id:
-
-        return redirect(
-            url_for("student_login")
-        )
-
-
-    conn = get_connection()
-
-
-    if conn is None:
-
-        flash(
-            "Database connection failed.",
-            "error"
-        )
-
-        return redirect(
-            url_for("student_dashboard")
-        )
-
-
-    cursor = conn.cursor(
-        dictionary=True
-    )
-
-
     try:
-
-        cursor.execute(
-            """
-            SELECT *
-            FROM complaints
-            WHERE student_id = %s
-            ORDER BY complaint_id DESC
-            """,
-            (
-                student_id,
+        with db_cursor() as cursor:
+            cursor.execute(
+                "SELECT * FROM complaints WHERE student_id = %s ORDER BY complaint_id DESC",
+                (session["student_id"],),
             )
-        )
-
-
-        complaints = cursor.fetchall()
-
-
-        return render_template(
-            "complaint_history.html",
-            complaints=complaints
-        )
-
-
-    except Exception as error:
-
-        print(
-            "COMPLAINT HISTORY ERROR:",
-            error
-        )
-
-
-        flash(
-            "Unable to load complaint history.",
-            "error"
-        )
-
-
-        return redirect(
-            url_for("student_dashboard")
-        )
-
-
-    finally:
-
-        cursor.close()
-        conn.close()
+            complaints = cursor.fetchall()
+        return render_template("complaint_history.html", complaints=complaints)
+    except Exception as err:
+        print("COMPLAINT HISTORY ERROR:", err)
+        flash("Unable to load complaint history.", "error")
+        return redirect(url_for("student_dashboard"))
 
 
 # ============================================================
-# HOD LOGIN
+# HOD PORTAL ROUTES
 # ============================================================
 
-@app.route(
-    "/hod-login",
-    methods=["GET", "POST"]
-)
+@app.route("/hod-login", methods=["GET", "POST"])
 def hod_login():
-
     if request.method == "GET":
+        return render_template("hod_login.html")
 
-        return render_template(
-            "hod_login.html"
-        )
+    username = (request.form.get("username") or request.form.get("hod_id") or "").strip()
+    password = request.form.get("password", "")
 
-
-    username = (
-        request.form.get("username")
-        or request.form.get("hod_id")
-        or ""
-    ).strip()
-
-    password = request.form.get(
-        "password",
-        ""
-    )
-
-
-    # Direct HOD credentials check
-    if (
-        username.lower() in ["hod", "hod@resolvex.com", "1"]
-        and password in ["hod123", "hod@123"]
-    ):
-
+    if username.lower() in ("hod", "hod@resolvex.com", "1") and password in ("hod123", "hod@123"):
         session["hod_logged_in"] = True
         session["hod_username"] = "hod"
+        return redirect(url_for("hod_dashboard"))
 
-        return redirect(
-            url_for("hod_dashboard")
-        )
-
-
-    # Check against HODs table in MySQL
-    conn = get_connection()
-    if conn:
-        try:
-            cursor = conn.cursor(dictionary=True)
+    try:
+        with db_cursor() as cursor:
             cursor.execute(
-                """
-                SELECT * FROM hods
-                WHERE (email = %s OR full_name = %s OR hod_id = %s)
-                AND password = %s
-                LIMIT 1
-                """,
-                (username, username, username, password)
+                "SELECT * FROM hods WHERE (email = %s OR full_name = %s OR hod_id = %s) AND password = %s LIMIT 1",
+                (username, username, username, password),
             )
             hod_row = cursor.fetchone()
-            if hod_row:
-                session["hod_logged_in"] = True
-                session["hod_username"] = hod_row.get("full_name", "HOD")
-                session["hod_id"] = hod_row.get("hod_id")
-                return redirect(url_for("hod_dashboard"))
-        except Exception as err:
-            print("HOD DB LOGIN ERROR:", err)
-        finally:
-            cursor.close()
-            conn.close()
+        if hod_row:
+            session["hod_logged_in"] = True
+            session["hod_username"] = hod_row.get("full_name", "HOD")
+            session["hod_id"] = hod_row.get("hod_id")
+            return redirect(url_for("hod_dashboard"))
+    except Exception as err:
+        print("HOD DB LOGIN ERROR:", err)
 
+    flash("Invalid HOD username or password.", "error")
+    return redirect(url_for("hod_login"))
 
-    flash(
-        "Invalid HOD username or password.",
-        "error"
-    )
-
-
-    return redirect(
-        url_for("hod_login")
-    )
-
-
-# ============================================================
-# HOD LOGOUT
-# ============================================================
 
 @app.route("/hod-logout")
 def hod_logout():
+    for key in ("hod_logged_in", "hod_username", "hod_id"):
+        session.pop(key, None)
+    return redirect(url_for("hod_login"))
 
-    session.pop(
-        "hod_logged_in",
-        None
-    )
-
-    session.pop(
-        "hod_username",
-        None
-    )
-
-
-    return redirect(
-        url_for("hod_login")
-    )
-
-
-# ============================================================
-# HOD DASHBOARD
-# ============================================================
 
 @app.route("/hod-dashboard")
+@require_role("hod_logged_in", "hod_login")
 def hod_dashboard():
-
-    if not session.get(
-        "hod_logged_in"
-    ):
-
-        return redirect(
-            url_for("hod_login")
-        )
-
-
-    conn = get_connection()
-
-
-    if conn is None:
-
-        flash(
-            "Database connection failed.",
-            "error"
-        )
-
-        return redirect(
-            url_for("hod_login")
-        )
-
-
-    cursor = conn.cursor(
-        dictionary=True
-    )
-
-
     complaints = []
-
-
     try:
+        with db_cursor() as cursor:
+            cursor.execute(
+                """SELECT complaints.*, students.full_name, students.course, students.year
+                   FROM complaints LEFT JOIN students ON complaints.student_id = students.student_id
+                   ORDER BY complaints.complaint_id DESC"""
+            )
+            complaints = cursor.fetchall()
+    except Exception as err:
+        print("HOD DASHBOARD ERROR:", err)
+        flash("Unable to load complaint information.", "error")
+    return render_template("hod_dashboard.html", complaints=complaints)
 
-        cursor.execute(
-            """
-            SELECT
-                complaints.*,
-                students.full_name,
-                students.course,
-                students.year
-            FROM complaints
-            LEFT JOIN students
-                ON complaints.student_id =
-                   students.student_id
-            ORDER BY complaints.complaint_id DESC
-            """
-        )
-
-
-        complaints = cursor.fetchall()
-
-
-    except Exception as error:
-
-        print(
-            "HOD DASHBOARD ERROR:",
-            error
-        )
-
-
-        flash(
-            "Unable to load complaint information.",
-            "error"
-        )
-
-
-    finally:
-
-        cursor.close()
-        conn.close()
-
-
-    return render_template(
-        "hod_dashboard.html",
-        complaints=complaints
-    )
-
-
-# ============================================================
-# HOD COMPLAINT DETAILS
-# ============================================================
 
 @app.route("/hod-complaint-details/<int:complaint_id>")
+@require_role("hod_logged_in", "hod_login")
 def hod_complaint_details(complaint_id):
-
-    if not session.get("hod_logged_in"):
-        return redirect(url_for("hod_login"))
-
     return redirect(url_for("hod_dashboard") + f"#complaint-{complaint_id}")
 
 
-# ============================================================
-# HOD RESOLVE COMPLAINT
-# ============================================================
+def _hod_set_status(complaint_id, status, remark, category):
+    try:
+        with db_cursor(dictionary=False, commit=True) as cursor:
+            cursor.execute(
+                "UPDATE complaints SET status = %s, hod_remark = %s WHERE complaint_id = %s",
+                (status, remark, complaint_id),
+            )
+            if cursor.rowcount == 0:
+                flash(f"Complaint #{complaint_id} was not found.", "error")
+                return
+        flash(f"Complaint #{complaint_id} marked as {status}.", category)
+    except Exception as err:
+        print(f"HOD {status.upper()} ERROR:", err)
+        flash("Failed to update complaint status.", "error")
+
 
 @app.route("/hod-resolve-complaint/<int:complaint_id>", methods=["POST"])
+@require_role("hod_logged_in", "hod_login")
 def hod_resolve_complaint(complaint_id):
-
-    if not session.get("hod_logged_in"):
-        return redirect(url_for("hod_login"))
-
-    conn = get_connection()
-    if conn:
-        try:
-            cursor = conn.cursor()
-            cursor.execute(
-                """
-                UPDATE complaints
-                SET status = 'Resolved', hod_remark = %s
-                WHERE complaint_id = %s
-                """,
-                ("Resolved by HOD", complaint_id)
-            )
-            conn.commit()
-            flash(f"Complaint #{complaint_id} marked as Resolved.", "success")
-        except Exception as err:
-            print("HOD RESOLVE ERROR:", err)
-            flash("Failed to update complaint status.", "error")
-        finally:
-            cursor.close()
-            conn.close()
-
+    _hod_set_status(complaint_id, "Resolved", "Resolved by HOD", "success")
     return redirect(url_for("hod_dashboard"))
 
-
-# ============================================================
-# HOD DENY COMPLAINT
-# ============================================================
 
 @app.route("/hod-deny-complaint/<int:complaint_id>", methods=["GET", "POST"])
+@require_role("hod_logged_in", "hod_login")
 def hod_deny_complaint(complaint_id):
-
-    if not session.get("hod_logged_in"):
-        return redirect(url_for("hod_login"))
-
-    conn = get_connection()
-    if conn:
-        try:
-            cursor = conn.cursor()
-            cursor.execute(
-                """
-                UPDATE complaints
-                SET status = 'Denied', hod_remark = %s
-                WHERE complaint_id = %s
-                """,
-                ("Denied by HOD", complaint_id)
-            )
-            conn.commit()
-            flash(f"Complaint #{complaint_id} marked as Denied.", "error")
-        except Exception as err:
-            print("HOD DENY ERROR:", err)
-            flash("Failed to deny complaint.", "error")
-        finally:
-            cursor.close()
-            conn.close()
-
+    _hod_set_status(complaint_id, "Denied", "Denied by HOD", "error")
     return redirect(url_for("hod_dashboard"))
 
 
 # ============================================================
-# DIRECTOR LOGIN
+# DIRECTOR PORTAL ROUTES
 # ============================================================
 
 @app.route("/director-login", methods=["GET", "POST"])
 def director_login():
-
     if request.method == "GET":
+        return render_template("director_login.html")
 
-        return render_template(
-            "director_login.html"
-        )
-
-
-    username = request.form.get(
-        "username",
-        ""
-    ).strip()
-
-    password = request.form.get(
-        "password",
-        ""
-    )
-
-
-    # Default Director Credentials: director / director123
-    if (
-        username.lower() in ["director", "director@resolvex.com", "admin"]
-        and password in ["director123", "director@123", "admin123"]
-    ):
-
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "")
+    if username.lower() in ("director", "director@resolvex.com", "admin") and password in ("director123", "director@123", "admin123"):
         session["director_logged_in"] = True
         session["director_username"] = username
+        return redirect(url_for("director_dashboard"))
 
-        return redirect(
-            url_for("director_dashboard")
-        )
+    flash("Invalid Director credentials. Please check username and password.", "error")
+    return redirect(url_for("director_login"))
 
-
-    flash(
-        "Invalid Director credentials. Please check username and password.",
-        "error"
-    )
-
-    return redirect(
-        url_for("director_login")
-    )
-
-
-# ============================================================
-# DIRECTOR LOGOUT
-# ============================================================
 
 @app.route("/director-logout")
 def director_logout():
+    for key in ("director_logged_in", "director_username"):
+        session.pop(key, None)
+    return redirect(url_for("director_login"))
 
-    session.pop(
-        "director_logged_in",
-        None
-    )
-
-    session.pop(
-        "director_username",
-        None
-    )
-
-    return redirect(
-        url_for("director_login")
-    )
-
-
-# ============================================================
-# DIRECTOR DASHBOARD
-# ============================================================
 
 @app.route("/director-dashboard")
+@require_role("director_logged_in", "director_login")
 def director_dashboard():
-
-    if not session.get("director_logged_in"):
-
-        return redirect(
-            url_for("director_login")
-        )
-
-
-    conn = get_connection()
-
-    if conn is None:
-
-        flash(
-            "Database connection failed.",
-            "error"
-        )
-
-        return render_template(
-            "director_dashboard.html",
-            complaints=[],
-            total_count=0,
-            pending_count=0,
-            progress_count=0,
-            resolved_count=0
-        )
-
-
-    cursor = conn.cursor(
-        dictionary=True
-    )
-
     complaints = []
-
     try:
-
-        cursor.execute(
-            """
-            SELECT
-                complaints.*,
-                students.full_name,
-                students.course,
-                students.year
-            FROM complaints
-            LEFT JOIN students
-                ON complaints.student_id = students.student_id
-            ORDER BY complaints.complaint_id DESC
-            """
-        )
-
-        complaints = cursor.fetchall()
-
-    except Exception as error:
-
-        print("DIRECTOR DASHBOARD ERROR:", error)
+        with db_cursor() as cursor:
+            cursor.execute(
+                """SELECT complaints.*, students.full_name, students.course, students.year
+                   FROM complaints LEFT JOIN students ON complaints.student_id = students.student_id
+                   ORDER BY complaints.complaint_id DESC"""
+            )
+            complaints = cursor.fetchall()
+    except Exception as err:
+        print("DIRECTOR DASHBOARD ERROR:", err)
         flash("Unable to load campus complaints.", "error")
-
-    finally:
-
-        cursor.close()
-        conn.close()
-
-
-    total_count = len(complaints)
-    pending_count = sum(1 for c in complaints if c.get("status") == "Pending")
-    progress_count = sum(1 for c in complaints if c.get("status") == "In Progress")
-    resolved_count = sum(1 for c in complaints if c.get("status") == "Resolved")
 
     return render_template(
         "director_dashboard.html",
         complaints=complaints,
-        total_count=total_count,
-        pending_count=pending_count,
-        progress_count=progress_count,
-        resolved_count=resolved_count
+        total_count=len(complaints),
+        pending_count=sum(1 for c in complaints if c.get("status") == "Pending"),
+        progress_count=sum(1 for c in complaints if c.get("status") == "In Progress"),
+        resolved_count=sum(1 for c in complaints if c.get("status") == "Resolved"),
     )
 
 
-# ============================================================
-# DIRECTOR UPDATE REMARK & STATUS
-# ============================================================
-
 @app.route("/director-update-remark/<int:complaint_id>", methods=["POST"])
+@require_role("director_logged_in", "director_login")
 def director_update_remark(complaint_id):
-
-    if not session.get("director_logged_in"):
-
-        return redirect(
-            url_for("director_login")
-        )
-
-
-    director_remark = request.form.get("director_remark", "").strip()
+    remark = request.form.get("director_remark", "").strip()
     status = request.form.get("status", "In Progress")
-
-    conn = get_connection()
-
-    if conn is None:
-
-        flash("Database error occurred.", "error")
+    if status not in VALID_STATUSES:
+        flash("Invalid complaint status specified.", "error")
         return redirect(url_for("director_dashboard"))
 
-
-    cursor = conn.cursor()
-
     try:
-
-        cursor.execute(
-            """
-            UPDATE complaints
-            SET director_remark = %s, status = %s
-            WHERE complaint_id = %s
-            """,
-            (
-                director_remark,
-                status,
-                complaint_id
+        with db_cursor(dictionary=False, commit=True) as cursor:
+            cursor.execute(
+                "UPDATE complaints SET director_remark = %s, status = %s WHERE complaint_id = %s",
+                (remark, status, complaint_id),
             )
-        )
-
-        conn.commit()
-        flash(f"Complaint #{complaint_id} updated successfully.", "success")
-
-    except Exception as error:
-
-        print("DIRECTOR UPDATE REMARK ERROR:", error)
+            if cursor.rowcount == 0:
+                flash(f"Complaint #{complaint_id} was not found.", "error")
+            else:
+                flash(f"Complaint #{complaint_id} updated successfully.", "success")
+    except Exception as err:
+        print("DIRECTOR UPDATE REMARK ERROR:", err)
         flash("Failed to update complaint directive.", "error")
-
-    finally:
-
-        cursor.close()
-        conn.close()
-
     return redirect(url_for("director_dashboard"))
 
 
-# ============================================================
-# ADMIN LOGIN
-# ============================================================
-
 @app.route("/admin-login")
 def admin_login():
-
-    return """
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>ResolveX - Admin</title>
-    </head>
-
-    <body>
-
-        <h2>Admin Login</h2>
-
-        <p>
-            Admin module is under development.
-        </p>
-
-        <a href="/">
-            Return to ResolveX
-        </a>
-
-    </body>
-    </html>
-    """
+    return redirect(url_for("login"))
 
 
 # ============================================================
-# 404 ERROR
+# ERROR HANDLERS
 # ============================================================
+
+def _error_page(title, heading, message, code):
+    return (
+        f"<!DOCTYPE html><html><head><title>ResolveX - {title}</title></head>"
+        f"<body style='font-family:sans-serif;padding:40px;'><h2>{heading}</h2>"
+        f"<p>{message}</p><a href='/'>Return to ResolveX</a></body></html>",
+        code,
+    )
+
 
 @app.errorhandler(404)
-def page_not_found(error):
-
-    return """
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>ResolveX - Page Not Found</title>
-    </head>
-
-    <body>
-
-        <h2>Page Not Found</h2>
-
-        <p>
-            The requested page does not exist.
-        </p>
-
-        <a href="/">
-            Return to ResolveX
-        </a>
-
-    </body>
-    </html>
-    """, 404
+def page_not_found(_):
+    return _error_page("Page Not Found", "Page Not Found", "The requested page does not exist.", 404)
 
 
-# ============================================================
-# 500 ERROR
-# ============================================================
+@app.errorhandler(413)
+def file_too_large(_):
+    flash("Uploaded file exceeds the 25 MB size limit.", "error")
+    return redirect(request.referrer or url_for("home"))
+
 
 @app.errorhandler(500)
-def internal_server_error(error):
+def internal_server_error(_):
+    return _error_page("Server Error", "Something went wrong", "Please check the Flask terminal for details.", 500)
 
-    return """
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>ResolveX - Server Error</title>
-    </head>
-
-    <body>
-
-        <h2>Something went wrong</h2>
-
-        <p>
-            Please check the Flask terminal for the error.
-        </p>
-
-        <a href="/">
-            Return to ResolveX
-        </a>
-
-    </body>
-    </html>
-    """, 500
-
-
-# ============================================================
-# START APPLICATION
-# ============================================================
 
 if __name__ == "__main__":
-
-    print("")
-    print("==============================================")
-    print("           RESOLVEX IS STARTING")
-    print("==============================================")
-    print("Student Login : /student-login")
-    print("Student Register : /student-register")
-    print("Student Dashboard : /student-dashboard")
-    print("HOD Login : /hod-login")
-    print("==============================================")
-    print("")
-
-
-    app.run(
-        debug=True,
-        host="127.0.0.1",
-        port=5000
-    )
+    print(f"\nStarting {config.APP_NAME} v{config.APP_VERSION} on http://127.0.0.1:5000\n")
+    app.run(debug=config.DEBUG, host="127.0.0.1", port=5000)
