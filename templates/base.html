@@ -60,6 +60,12 @@
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(() => {});
         }
+
+        document.addEventListener('contextmenu', e => {
+            if (!e.target.closest('input, textarea')) {
+                e.preventDefault();
+            }
+        });
     </script>
 
     <!-- MOBILE APP INSTALL POP-OUT -->

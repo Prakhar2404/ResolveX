@@ -75,7 +75,24 @@ body {
     touch-action: manipulation;
 }
 code, kbd, samp, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
-a { color: inherit; text-decoration: none; transition: var(--transition); }
+a {
+    color: inherit;
+    text-decoration: none;
+    transition: var(--transition);
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+a, button, .rx-btn, .rx-back-btn, .rx-tab-item, .rx-nav-item, .rx-nav-link,
+.workflow-card, .hub-card, .portal-entry, .filter-btn {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+input, textarea, select {
+    -webkit-user-select: text;
+    user-select: text;
+}
 
 /* NAVBAR */
 .rx-navbar {
