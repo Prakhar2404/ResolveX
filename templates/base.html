@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#0f172a">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,19 +17,23 @@
     {% block navbar %}
     <header class="rx-navbar">
         <div class="rx-nav-inner">
-            <a href="{{ url_for('home') }}" class="rx-brand">Resolve<span class="mark">X</span></a>
+            <div class="rx-nav-left">
+                {% block nav_back %}{% endblock %}
+                <a href="{{ url_for('home') }}" class="rx-brand">Resolve<span class="mark">X</span></a>
+            </div>
             {% block nav_right %}{% endblock %}
         </div>
     </header>
     {% endblock %}
 
     {% block content %}{% endblock %}
+    {% block mobile_nav %}{% endblock %}
 
     {% block footer %}
     <footer class="rx-footer">
         <div class="rx-footer-inner">
-            <span>ResolveX &copy; 2026. Secure Institutional Grievance System.</span>
-            <span class="font-mono" style="font-size: 11.5px;">{% block footer_tag %}Campus Governance Protocol{% endblock %}</span>
+            <span>ResolveX &copy; 2026</span>
+            <span class="font-mono" style="font-size: 11.5px;">{% block footer_tag %}Institutional Grievance System{% endblock %}</span>
         </div>
     </footer>
     {% endblock %}
@@ -58,18 +62,18 @@
         }
     </script>
 
-    <!-- SMART MOBILE APP INSTALL POP-OUT -->
+    <!-- MOBILE APP INSTALL POP-OUT -->
     <div class="rx-app-popout" id="rxAppPopout" role="dialog" aria-modal="true" aria-labelledby="rxAppTitle">
         <div class="rx-app-card">
             <div class="rx-app-head">
                 <img src="{{ url_for('static', filename='icons/icon-192.png') }}" alt="ResolveX" class="rx-app-icon">
                 <div>
                     <div id="rxAppTitle" style="font-size: 17px; font-weight: 800; color: var(--navy);">Install ResolveX App</div>
-                    <div style="font-size: 12.5px; color: var(--text-secondary);">Fast full-screen campus grievance portal</div>
+                    <div style="font-size: 12.5px; color: var(--text-secondary);">Full-screen campus grievance portal</div>
                 </div>
             </div>
-            <p id="rxAppDesc" style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.5;">
-                Add ResolveX to your phone for instant access, ID card barcode scanning, and live grievance tracking.
+            <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.5;">
+                Install ResolveX on your phone for instant access, ID card verification, and grievance tracking.
             </p>
             <div class="rx-app-actions">
                 <button type="button" id="rxNativeInstallBtn" class="rx-btn rx-btn-accent" style="width: 100%; display: none;">
@@ -82,12 +86,12 @@
                 {% endif %}
                 <div id="rxIosGuide" style="display: none; background: var(--canvas); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; font-size: 13px; color: var(--navy); line-height: 1.55;">
                     <strong>iPhone / iPad Install:</strong><br>
-                    1. Tap the <strong>Share</strong> icon in Safari's toolbar.<br>
-                    2. Scroll down and tap <strong>Add to Home Screen</strong>.
+                    1. Tap the <strong>Share</strong> icon in Safari.<br>
+                    2. Tap <strong>Add to Home Screen</strong>.
                 </div>
                 <div id="rxAndroidManualGuide" style="display: none; background: var(--canvas); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; font-size: 13px; color: var(--navy); line-height: 1.55;">
                     <strong>Install on Android:</strong><br>
-                    Tap your browser's <strong>3-dot menu (&vellip;)</strong> and select <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+                    Tap your browser menu (&vellip;) and select <strong>Install app</strong> or <strong>Add to Home screen</strong>.
                 </div>
                 <button type="button" id="rxDismissPopout" class="rx-btn rx-btn-secondary" style="width: 100%;">
                     Continue in Browser

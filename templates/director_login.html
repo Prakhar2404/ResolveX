@@ -1,17 +1,15 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes %}
-{% block title %}ResolveX — Director Authentication{% endblock %}
+{% from "_macros.html" import render_flashes, back_btn %}
+{% block title %}ResolveX — Director Sign In{% endblock %}
 
-{% block nav_right %}
-<a href="{{ url_for('login') }}" class="rx-btn rx-btn-secondary rx-btn-sm">&larr; Select Role</a>
-{% endblock %}
+{% block nav_back %}{{ back_btn(url_for('login'), 'Portals') }}{% endblock %}
 
 {% block content %}
 <main class="auth-container theme-navy">
     <div class="auth-intro">
         <span class="auth-tag">Tier 3 Authentication</span>
         <h1>Director Executive Governance</h1>
-        <p>Executive administration console for university leadership to review escalated campus disputes, audit resolution performance, and issue institutional directives.</p>
+        <p>Executive console for leadership to review escalated campus disputes, audit performance, and issue institutional directives.</p>
         <div class="auth-highlights">
             <div class="highlight-item"><div class="highlight-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><span>Campus-wide grievance visibility</span></div>
             <div class="highlight-item"><div class="highlight-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><span>Escalated dispute intervention</span></div>
@@ -21,28 +19,27 @@
 
     <div class="auth-box">
         <h2>Director Sign In</h2>
-        <p class="sub">Enter your executive leadership credentials to proceed.</p>
-        <div class="auth-demo-badge">Executive Officer: <b>director</b><br>Password: <b>director123</b></div>
+        <p class="sub">Enter your executive credentials to continue.</p>
         {{ render_flashes() }}
         <form method="POST" action="{{ url_for('director_login') }}" autocomplete="off">
             <div class="form-group">
                 <label for="username">Director Username <span class="req">*</span></label>
                 <div class="input-wrapper">
                     <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
-                    <input type="text" id="username" name="username" placeholder="e.g. director" required autocomplete="username">
+                    <input type="text" id="username" name="username" placeholder="Director Username" required autocomplete="username">
                 </div>
             </div>
             <div class="form-group">
                 <label for="password">Password <span class="req">*</span></label>
                 <div class="input-wrapper">
                     <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-                    <input type="password" id="password" name="password" placeholder="Enter password" required autocomplete="current-password">
+                    <input type="password" id="password" name="password" placeholder="Password" required autocomplete="current-password">
                     <button type="button" class="show-password">SHOW</button>
                 </div>
             </div>
-            <button type="submit" class="rx-btn rx-btn-primary" style="width: 100%; height: 46px; margin-top: 10px;">Sign In to Executive Console</button>
+            <button type="submit" class="rx-btn rx-btn-primary" style="width: 100%; height: 46px; margin-top: 8px;">Sign In</button>
         </form>
-        <div class="auth-footer">Campus Institutional Governance Protocol &bull; ResolveX</div>
+        <div class="auth-footer">Campus Institutional Governance &bull; ResolveX</div>
     </div>
 </main>
 {% endblock %}

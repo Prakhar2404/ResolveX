@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, student_nav %}
+{% from "_macros.html" import render_flashes, student_nav, student_mobile_tabs %}
 {% block title %}ResolveX — File Grievance{% endblock %}
 {% block head_extra %}
 <style>
@@ -116,7 +116,7 @@
 </style>
 {% endblock %}
 
-{% block navbar %}{{ student_nav('register') }}{% endblock %}
+{% block navbar %}{{ student_nav('register', url_for('student_dashboard')) }}{% endblock %}
 
 {% block content %}
 <main class="form-layout">
@@ -240,6 +240,8 @@
     </aside>
 </main>
 {% endblock %}
+
+{% block mobile_nav %}{{ student_mobile_tabs('register') }}{% endblock %}
 
 {% block scripts %}
 <script>

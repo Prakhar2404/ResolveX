@@ -1,39 +1,36 @@
 {% extends "base.html" %}
+{% from "_macros.html" import back_btn %}
 {% block title %}ResolveX — Select Portal{% endblock %}
 {% block head_extra %}
 <style>
-    .portal-hub { flex: 1; width: min(1140px, 92%); margin: 48px auto 64px; }
-    .hub-intro { max-width: 600px; margin-bottom: 40px; }
-    .hub-intro h1 { font-size: clamp(28px, 4vw, 38px); font-weight: 900; letter-spacing: -1px; color: var(--navy); margin-bottom: 10px; line-height: 1.15; }
-    .hub-intro p { font-size: 15px; color: var(--text-secondary); }
-    .hub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-    .hub-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 30px 26px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); transition: var(--transition); }
-    .hub-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--accent); }
-    .hub-icon { width: 46px; height: 46px; border-radius: var(--radius-md); background: var(--canvas); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: var(--navy); }
-    .hub-icon svg { width: 22px; height: 22px; }
+    .portal-hub { flex: 1; width: min(1080px, 92%); margin: 36px auto 56px; }
+    .hub-intro { max-width: 560px; margin-bottom: 32px; }
+    .hub-intro h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 900; letter-spacing: -0.8px; color: var(--navy); margin-bottom: 8px; line-height: 1.15; }
+    .hub-intro p { font-size: 14.5px; color: var(--text-secondary); }
+    .hub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .hub-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 28px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); transition: var(--transition); }
+    .hub-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--accent); }
+    .hub-icon { width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--canvas); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; color: var(--navy); }
+    .hub-icon svg { width: 21px; height: 21px; }
     .hub-badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; padding: 3px 8px; border-radius: var(--radius-sm); margin-bottom: 10px; }
     .badge-s { background: #fff7ed; color: #c2410c; }
     .badge-h { background: #eff6ff; color: #1e3a8a; }
     .badge-d { background: #f1f5f9; color: #0f172a; }
-    .hub-card h2 { font-size: 21px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
-    .hub-card p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 20px; }
-    .demo-pill { background: var(--navy-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 22px; }
-    .demo-pill b { color: var(--navy); }
+    .hub-card h2 { font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .hub-card p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 22px; }
     .hub-action { width: 100%; padding: 11px 16px; border-radius: var(--radius-md); font-size: 13.5px; font-weight: 700; text-align: center; color: #fff; }
     @media (max-width: 900px) { .hub-grid { grid-template-columns: 1fr; max-width: 480px; } }
 </style>
 {% endblock %}
 
-{% block nav_right %}
-<a href="{{ url_for('home') }}" class="rx-btn rx-btn-secondary rx-btn-sm">&larr; Return to Landing</a>
-{% endblock %}
+{% block nav_back %}{{ back_btn(url_for('home'), 'Home') }}{% endblock %}
 
 {% block content %}
 <main class="portal-hub">
     <div class="hub-intro">
         <span class="auth-tag">Authentication Gate</span>
         <h1>Select Authorized Portal</h1>
-        <p>Choose your institutional role to access your dedicated grievance management workspace.</p>
+        <p>Choose your institutional role to sign in to your workspace.</p>
     </div>
 
     <div class="hub-grid">
@@ -42,10 +39,9 @@
                 <div class="hub-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
                 <span class="hub-badge badge-s">Student Access</span>
                 <h2>Student Portal</h2>
-                <p>File grievances with photographic &amp; video evidence, track progress, and review administrative updates.</p>
-                <div class="demo-pill">Demo: ID <b>12345678</b><br>Password: <b>prakhar@24</b></div>
+                <p>File grievances with photo &amp; video evidence, track progress, and view resolution updates.</p>
             </div>
-            <div class="hub-action" style="background: var(--accent);">Proceed as Student &rarr;</div>
+            <div class="hub-action" style="background: var(--accent);">Student Sign In &rarr;</div>
         </a>
 
         <a href="{{ url_for('hod_login') }}" class="hub-card">
@@ -53,10 +49,9 @@
                 <div class="hub-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
                 <span class="hub-badge badge-h">Academic Officer</span>
                 <h2>HOD Portal</h2>
-                <p>Review assigned departmental complaints, issue official remarks, and authorize resolution or denial directives.</p>
-                <div class="demo-pill">Demo: User <b>hod</b><br>Password: <b>hod123</b></div>
+                <p>Review assigned departmental complaints, issue remarks, and authorize resolution directives.</p>
             </div>
-            <div class="hub-action" style="background: var(--brand-blue);">Proceed as HOD &rarr;</div>
+            <div class="hub-action" style="background: var(--brand-blue);">HOD Sign In &rarr;</div>
         </a>
 
         <a href="{{ url_for('director_login') }}" class="hub-card">
@@ -64,10 +59,9 @@
                 <div class="hub-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
                 <span class="hub-badge badge-d">Executive Leadership</span>
                 <h2>Director Portal</h2>
-                <p>Campus-wide oversight of unresolved or escalated grievances, compliance auditing, and executive intervention.</p>
-                <div class="demo-pill">Demo: User <b>director</b><br>Password: <b>director123</b></div>
+                <p>Campus-wide oversight of unresolved grievances, compliance auditing, and executive directives.</p>
             </div>
-            <div class="hub-action" style="background: var(--navy);">Proceed as Director &rarr;</div>
+            <div class="hub-action" style="background: var(--navy);">Director Sign In &rarr;</div>
         </a>
     </div>
 </main>

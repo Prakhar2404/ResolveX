@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, status_badge, evidence_gallery, student_nav %}
+{% from "_macros.html" import render_flashes, status_badge, evidence_gallery, student_nav, student_mobile_tabs %}
 {% block title %}ResolveX — Grievance History{% endblock %}
 {% block head_extra %}
 <style>
@@ -11,7 +11,7 @@
 </style>
 {% endblock %}
 
-{% block navbar %}{{ student_nav('history') }}{% endblock %}
+{% block navbar %}{{ student_nav('history', url_for('student_dashboard')) }}{% endblock %}
 
 {% block content %}
 <main class="page-wrap">
@@ -74,3 +74,5 @@
     {% endif %}
 </main>
 {% endblock %}
+
+{% block mobile_nav %}{{ student_mobile_tabs('history') }}{% endblock %}

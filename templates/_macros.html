@@ -10,6 +10,13 @@
 {% endwith %}
 {% endmacro %}
 
+{% macro back_btn(href, label='Back') %}
+<a href="{{ href }}" class="rx-back-btn" aria-label="{{ label }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    <span>{{ label }}</span>
+</a>
+{% endmacro %}
+
 {% macro status_badge(status) %}
     {% if status == 'Resolved' %}
         <span class="rx-badge badge-resolved">Resolved</span>
@@ -43,10 +50,13 @@
 {% endif %}
 {% endmacro %}
 
-{% macro student_nav(active_tab) %}
+{% macro student_nav(active_tab, back_url=None) %}
 <header class="rx-navbar">
     <div class="rx-nav-inner">
-        <a href="{{ url_for('student_dashboard') }}" class="rx-brand">Resolve<span class="mark">X</span></a>
+        <div class="rx-nav-left">
+            {% if back_url %}{{ back_btn(back_url) }}{% endif %}
+            <a href="{{ url_for('student_dashboard') }}" class="rx-brand">Resolve<span class="mark">X</span></a>
+        </div>
         <div class="rx-nav-links">
             <a href="{{ url_for('student_dashboard') }}" class="rx-nav-item {% if active_tab == 'dashboard' %}active{% endif %}">Dashboard</a>
             <a href="{{ url_for('register_complaint') }}" class="rx-nav-item {% if active_tab == 'register' %}active{% endif %}">File Grievance</a>
@@ -58,4 +68,25 @@
         </div>
     </div>
 </header>
+{% endmacro %}
+
+{% macro student_mobile_tabs(active_tab) %}
+<nav class="rx-mobile-tabs" aria-label="Student Navigation">
+    <a href="{{ url_for('student_dashboard') }}" class="rx-tab-item {% if active_tab == 'dashboard' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Home</span>
+    </a>
+    <a href="{{ url_for('register_complaint') }}" class="rx-tab-item {% if active_tab == 'register' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        <span>File</span>
+    </a>
+    <a href="{{ url_for('student_complaint_history') }}" class="rx-tab-item {% if active_tab == 'history' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>History</span>
+    </a>
+    <a href="{{ url_for('student_profile') }}" class="rx-tab-item {% if active_tab == 'profile' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span>
+    </a>
+</nav>
 {% endmacro %}

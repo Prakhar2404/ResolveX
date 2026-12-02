@@ -1,17 +1,15 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes %}
-{% block title %}ResolveX — Student Authentication{% endblock %}
+{% from "_macros.html" import render_flashes, back_btn %}
+{% block title %}ResolveX — Student Sign In{% endblock %}
 
-{% block nav_right %}
-<a href="{{ url_for('login') }}" class="rx-btn rx-btn-secondary rx-btn-sm">&larr; Select Role</a>
-{% endblock %}
+{% block nav_back %}{{ back_btn(url_for('login'), 'Portals') }}{% endblock %}
 
 {% block content %}
 <main class="auth-container">
     <div class="auth-intro">
         <span class="auth-tag">Tier 1 Authentication</span>
         <h1>Access Your Student Grievance Records</h1>
-        <p>Sign in with your student identification to submit campus grievances with multimedia evidence and track administrative review timelines.</p>
+        <p>Sign in with your verified student credentials to submit campus grievances and track administrative updates.</p>
         <div class="auth-highlights">
             <div class="highlight-item"><div class="highlight-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><span>Photo &amp; Video evidence verification</span></div>
             <div class="highlight-item"><div class="highlight-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><span>Direct HOD assignment notifications</span></div>
@@ -21,28 +19,27 @@
 
     <div class="auth-box">
         <h2>Student Sign In</h2>
-        <p class="sub">Enter your Barcode ID or Email address to proceed.</p>
-        <div class="auth-demo-badge">Registered ID: <b>12345678</b><br>Password: <b>prakhar@24</b></div>
+        <p class="sub">Enter your Barcode ID or Email address to continue.</p>
         {{ render_flashes() }}
         <form method="POST" action="{{ url_for('student_login') }}" autocomplete="off">
             <div class="form-group">
                 <label for="barcode_number">Barcode Number or Email <span class="req">*</span></label>
                 <div class="input-wrapper">
                     <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-                    <input type="text" id="barcode_number" name="barcode_number" placeholder="e.g. 23CS080 or student@email.com" required autocomplete="username">
+                    <input type="text" id="barcode_number" name="barcode_number" placeholder="Barcode Number or Email" required autocomplete="username">
                 </div>
             </div>
             <div class="form-group">
                 <label for="password">Password <span class="req">*</span></label>
                 <div class="input-wrapper">
                     <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-                    <input type="password" id="password" name="password" placeholder="Enter account password" required autocomplete="current-password">
+                    <input type="password" id="password" name="password" placeholder="Password" required autocomplete="current-password">
                     <button type="button" class="show-password">SHOW</button>
                 </div>
             </div>
-            <button type="submit" class="rx-btn rx-btn-accent" style="width: 100%; height: 46px; margin-top: 10px;">Sign In to Student Portal</button>
+            <button type="submit" class="rx-btn rx-btn-accent" style="width: 100%; height: 46px; margin-top: 8px;">Sign In</button>
         </form>
-        <div class="auth-footer">Do not have a registered account? <a href="{{ url_for('student_register') }}">Register with ID Card &rarr;</a></div>
+        <div class="auth-footer">New student? <a href="{{ url_for('student_register') }}">Register with ID Card &rarr;</a></div>
     </div>
 </main>
 {% endblock %}

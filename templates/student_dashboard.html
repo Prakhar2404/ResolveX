@@ -1,32 +1,28 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, student_nav %}
+{% from "_macros.html" import render_flashes, student_nav, student_mobile_tabs %}
 {% block title %}ResolveX — Student Portal{% endblock %}
 {% block head_extra %}
 <style>
     .meta-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 4px 12px; border-radius: var(--radius-full); background: var(--canvas); border: 1px solid var(--border); color: var(--text-secondary); }
     .meta-pill strong { color: var(--text-primary); }
     .meta-pill.accent { background: var(--accent-subtle); border-color: var(--accent-border); color: var(--accent); }
-    .workflow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 40px; }
-    .workflow-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 30px 26px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition); }
+    .workflow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .workflow-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 26px 24px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition); }
     .workflow-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-    .card-icon { width: 48px; height: 48px; border-radius: var(--radius-lg); background: var(--accent-subtle); border: 1px solid var(--accent-border); color: var(--accent); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+    .card-icon { width: 44px; height: 44px; border-radius: var(--radius-lg); background: var(--accent-subtle); border: 1px solid var(--accent-border); color: var(--accent); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
     .workflow-card:nth-child(2) .card-icon { background: var(--brand-blue-subtle); border-color: var(--brand-blue-border); color: var(--brand-blue); }
     .workflow-card:nth-child(3) .card-icon { background: var(--navy-subtle); border-color: var(--border-strong); color: var(--navy); }
-    .card-icon svg { width: 22px; height: 22px; }
-    .workflow-card h3 { font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
-    .workflow-card p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 20px; }
+    .card-icon svg { width: 20px; height: 20px; }
+    .workflow-card h3 { font-size: 17.5px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .workflow-card p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 18px; }
     .card-action { font-size: 13.5px; font-weight: 700; color: var(--accent); }
     .workflow-card:nth-child(2) .card-action { color: var(--brand-blue); }
     .workflow-card:nth-child(3) .card-action { color: var(--navy); }
-    .protocol-banner { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 28px 32px; box-shadow: var(--shadow-sm); }
-    .protocol-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 20px; }
-    .step-item { display: flex; gap: 14px; }
-    .step-num { width: 30px; height: 30px; border-radius: 50%; background: var(--canvas); border: 1px solid var(--border-strong); font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 800; color: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    @media (max-width: 960px) { .workflow-grid, .protocol-steps { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .workflow-grid { grid-template-columns: 1fr; gap: 14px; } }
 </style>
 {% endblock %}
 
-{% block navbar %}{{ student_nav('dashboard') }}{% endblock %}
+{% block navbar %}{{ student_nav('dashboard', url_for('home')) }}{% endblock %}
 
 {% block content %}
 <main class="page-wrap">
@@ -35,10 +31,9 @@
     <section class="page-header-card accent-bar">
         <div>
             <h1>Welcome, {{ student.full_name if student else 'Student' }}</h1>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
                 <span class="meta-pill accent">ID: <strong>{{ student.barcode_number if student else 'Verified' }}</strong></span>
-                <span class="meta-pill">Course: <strong>{{ student.course or 'Academic' }} ({{ student.year or 'General' }})</strong></span>
-                <span class="meta-pill">Email: <strong>{{ student.email if student else '' }}</strong></span>
+                <span class="meta-pill"><strong>{{ student.course or 'Academic' }}</strong> ({{ student.year or 'General' }})</span>
             </div>
         </div>
     </section>
@@ -49,19 +44,14 @@
             <div class="metric-val">{{ complaint_count }}</div>
         </div>
         <div class="metric-card">
-            <div class="metric-label">Resolution SLA</div>
+            <div class="metric-label">Resolution Target</div>
             <div class="metric-val">48h</div>
         </div>
         <div class="metric-card">
-            <div class="metric-label">Escalation Tier</div>
-            <div class="metric-val">Direct</div>
+            <div class="metric-label">Review Authority</div>
+            <div class="metric-val">HOD &amp; Director</div>
         </div>
     </section>
-
-    <div style="margin-bottom: 18px;">
-        <h2 style="font-size: 20px; font-weight: 800; color: var(--navy);">Institutional Grievance Workspace</h2>
-        <p style="font-size: 13.5px; color: var(--text-secondary);">Choose an action to submit or track your academic and campus inquiries.</p>
-    </div>
 
     <section class="workflow-grid">
         <a href="{{ url_for('register_complaint') }}" class="workflow-card">
@@ -89,14 +79,7 @@
             <div class="card-action">Manage Profile &rarr;</div>
         </a>
     </section>
-
-    <section class="protocol-banner">
-        <h3 style="font-size: 16px; font-weight: 800; color: var(--navy);">Campus Grievance Redressal Protocol</h3>
-        <div class="protocol-steps">
-            <div class="step-item"><div class="step-num">01</div><div><h4 style="font-size: 14px;">Formal Registration</h4><p style="font-size: 12.5px; color: var(--text-secondary);">Student submits factual summary and supporting evidence.</p></div></div>
-            <div class="step-item"><div class="step-num">02</div><div><h4 style="font-size: 14px;">Departmental Triage</h4><p style="font-size: 12.5px; color: var(--text-secondary);">Department HOD investigates and initiates corrective action.</p></div></div>
-            <div class="step-item"><div class="step-num">03</div><div><h4 style="font-size: 14px;">Direct Oversight &amp; Closure</h4><p style="font-size: 12.5px; color: var(--text-secondary);">Campus Director oversees escalated matters through closure.</p></div></div>
-        </div>
-    </section>
 </main>
 {% endblock %}
+
+{% block mobile_nav %}{{ student_mobile_tabs('dashboard') }}{% endblock %}

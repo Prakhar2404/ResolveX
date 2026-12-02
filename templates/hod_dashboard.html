@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, status_badge, evidence_gallery %}
+{% from "_macros.html" import render_flashes, status_badge, evidence_gallery, back_btn %}
 {% block title %}ResolveX — HOD Administration Console{% endblock %}
 {% block head_extra %}
 <style>
@@ -10,6 +10,7 @@
 </style>
 {% endblock %}
 
+{% block nav_back %}{{ back_btn(url_for('login'), 'Portals') }}{% endblock %}
 {% block nav_right %}
 <div class="rx-nav-auth">
     <span class="officer-badge">Department Head Console</span>
