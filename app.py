@@ -77,6 +77,50 @@ def cleanup_files(paths):
 # PUBLIC ROUTES
 # ============================================================
 
+_AUTH_COLS_READY = False
+
+
+def ensure_authority_columns():
+    """Safely add optional barcode_number and id_card_image columns to hods & directors."""
+    global _AUTH_COLS_READY
+    if _AUTH_COLS_READY:
+        return
+    alters = [
+        "ALTER TABLE hods ADD COLUMN barcode_number VARCHAR(80)",
+        "ALTER TABLE hods ADD COLUMN id_card_image VARCHAR(255)",
+        "ALTER TABLE directors ADD COLUMN barcode_number VARCHAR(80)",
+        "ALTER TABLE directors ADD COLUMN id_card_image VARCHAR(255)",
+    ]
+    for stmt in alters:
+        try:
+            with db_cursor(commit=True) as cursor:
+                cursor.execute(stmt)
+        except Exception:
+            pass
+    _AUTH_COLS_READY = True
+
+
+def get_public_authorities():
+    """Return public (non-sensitive) HOD and Director profiles for student/public visibility."""
+    ensure_authority_columns()
+    hods, directors = [], []
+    try:
+        with db_cursor() as cursor:
+            cursor.execute(
+                "SELECT hod_id, full_name, department, email, contact_number, barcode_number "
+                "FROM hods ORDER BY hod_id DESC"
+            )
+            hods = cursor.fetchall()
+            cursor.execute(
+                "SELECT director_id, full_name, username, email, contact_number, barcode_number "
+                "FROM directors ORDER BY director_id DESC"
+            )
+            directors = cursor.fetchall()
+    except Exception as err:
+        print("PUBLIC AUTHORITIES ERROR:", err)
+    return {"hods": hods, "directors": directors}
+
+
 @app.context_processor
 def inject_app_download():
     local_apk = os.path.join(app.root_path, "static", "downloads", "ResolveX.apk")
@@ -349,7 +393,7 @@ def enable_account(lock_id):
 
 @app.route("/")
 def home():
-    return render_template("index.html", stats=get_complaint_analytics())
+    return render_template("index.html", stats=get_complaint_analytics(), authorities=get_public_authorities())
 
 
 @app.route("/login")
@@ -707,7 +751,7 @@ def student_profile():
 @require_role("student_id", "student_login")
 def register_complaint():
     if request.method == "GET":
-        return render_template("register_complaint.html")
+        return render_template("register_complaint.html", authorities=get_public_authorities())
 
     title = (request.form.get("title") or request.form.get("complaint_title") or request.form.get("subject") or "").strip()
     description = (request.form.get("description") or request.form.get("complaint_description") or "").strip()
@@ -761,7 +805,7 @@ def student_complaint_history():
                 (session["student_id"],),
             )
             complaints = cursor.fetchall()
-        return render_template("complaint_history.html", complaints=complaints)
+        return render_template("complaint_history.html", complaints=complaints, authorities=get_public_authorities())
     except Exception as err:
         print("COMPLAINT HISTORY ERROR:", err)
         flash("Unable to load complaint history.", "error")
@@ -771,6 +815,71 @@ def student_complaint_history():
 # ============================================================
 # HOD PORTAL ROUTES
 # ============================================================
+
+@app.route("/hod-register", methods=["GET", "POST"])
+def hod_register():
+    ensure_authority_columns()
+    if request.method == "GET":
+        return render_template("hod_register.html")
+
+    full_name = request.form.get("full_name", "").strip()
+    email = request.form.get("email", "").strip()
+    contact_number = request.form.get("contact_number", "").strip()
+    department = request.form.get("department", "").strip()
+    barcode_number = request.form.get("barcode_number", "").strip()
+    password = request.form.get("password", "")
+
+    final_filename, saved_path = None, None
+    id_file = request.files.get("id_card_image")
+    if id_file and id_file.filename:
+        try:
+            saved_filename, saved_path = save_upload(id_file, "id_cards", ALLOWED_IMAGE_EXTS, prefix="hodid")
+            ai_scan = parse_student_id_card(saved_path)
+            if not barcode_number:
+                barcode_number = ai_scan.get("barcode_number", "").strip()
+            if not full_name:
+                full_name = ai_scan.get("full_name", "").strip()
+            if not contact_number:
+                contact_number = ai_scan.get("contact_number", "").strip()
+            if not department:
+                department = ai_scan.get("course", "").strip()
+            final_filename = saved_filename
+        except ValueError as err:
+            flash(str(err), "error")
+            return redirect(url_for("hod_register"))
+
+    if not all([full_name, email, contact_number, department, password]):
+        cleanup_files([saved_path])
+        flash("Please fill in all required HOD profile fields.", "error")
+        return redirect(url_for("hod_register"))
+
+    try:
+        with db_cursor(commit=True) as cursor:
+            cursor.execute("SELECT hod_id FROM hods WHERE email = %s LIMIT 1", (email,))
+            if cursor.fetchone():
+                cleanup_files([saved_path])
+                flash("This email address is already registered as an HOD.", "error")
+                return redirect(url_for("hod_register"))
+            if barcode_number:
+                cursor.execute("SELECT hod_id FROM hods WHERE barcode_number = %s LIMIT 1", (barcode_number,))
+                if cursor.fetchone():
+                    cleanup_files([saved_path])
+                    flash(f"ID / Barcode ({barcode_number}) is already registered for an HOD.", "error")
+                    return redirect(url_for("hod_register"))
+
+            cursor.execute(
+                """INSERT INTO hods (full_name, email, contact_number, department, barcode_number, id_card_image, password)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+                (full_name, email, contact_number, department, barcode_number or None, final_filename, password),
+            )
+        flash("HOD profile created successfully! Your details are now listed for students and you can sign in.", "success")
+        return redirect(url_for("hod_login"))
+    except Exception as err:
+        cleanup_files([saved_path])
+        print("HOD REGISTRATION ERROR:", err)
+        flash("HOD registration failed. Please verify your details and try again.", "error")
+        return redirect(url_for("hod_register"))
+
 
 @app.route("/hod-login", methods=["GET", "POST"])
 def hod_login():
@@ -797,10 +906,11 @@ def hod_login():
         return redirect(url_for("hod_dashboard"))
 
     try:
+        ensure_authority_columns()
         with db_cursor() as cursor:
             cursor.execute(
-                "SELECT * FROM hods WHERE (email = %s OR full_name = %s OR hod_id = %s) AND password = %s LIMIT 1",
-                (username, username, username, password),
+                "SELECT * FROM hods WHERE (email = %s OR full_name = %s OR hod_id = %s OR barcode_number = %s) AND password = %s LIMIT 1",
+                (username, username, username, username, password),
             )
             hod_row = cursor.fetchone()
         if hod_row:
@@ -897,6 +1007,75 @@ def hod_deny_complaint(complaint_id):
 # DIRECTOR PORTAL ROUTES
 # ============================================================
 
+@app.route("/director-register", methods=["GET", "POST"])
+def director_register():
+    ensure_authority_columns()
+    if request.method == "GET":
+        return render_template("director_register.html")
+
+    full_name = request.form.get("full_name", "").strip()
+    username = request.form.get("username", "").strip()
+    email = request.form.get("email", "").strip()
+    contact_number = request.form.get("contact_number", "").strip()
+    barcode_number = request.form.get("barcode_number", "").strip()
+    password = request.form.get("password", "")
+
+    final_filename, saved_path = None, None
+    id_file = request.files.get("id_card_image")
+    if id_file and id_file.filename:
+        try:
+            saved_filename, saved_path = save_upload(id_file, "id_cards", ALLOWED_IMAGE_EXTS, prefix="dirid")
+            ai_scan = parse_student_id_card(saved_path)
+            if not barcode_number:
+                barcode_number = ai_scan.get("barcode_number", "").strip()
+            if not full_name:
+                full_name = ai_scan.get("full_name", "").strip()
+            if not contact_number:
+                contact_number = ai_scan.get("contact_number", "").strip()
+            final_filename = saved_filename
+        except ValueError as err:
+            flash(str(err), "error")
+            return redirect(url_for("director_register"))
+
+    if not username and barcode_number:
+        username = barcode_number
+
+    if not all([full_name, username, email, contact_number, password]):
+        cleanup_files([saved_path])
+        flash("Please fill in all required Director profile fields.", "error")
+        return redirect(url_for("director_register"))
+
+    try:
+        with db_cursor(commit=True) as cursor:
+            cursor.execute(
+                "SELECT director_id FROM directors WHERE email = %s OR username = %s LIMIT 1",
+                (email, username),
+            )
+            if cursor.fetchone():
+                cleanup_files([saved_path])
+                flash("This username or email address is already registered as a Director.", "error")
+                return redirect(url_for("director_register"))
+            if barcode_number:
+                cursor.execute("SELECT director_id FROM directors WHERE barcode_number = %s LIMIT 1", (barcode_number,))
+                if cursor.fetchone():
+                    cleanup_files([saved_path])
+                    flash(f"ID / Barcode ({barcode_number}) is already registered for a Director.", "error")
+                    return redirect(url_for("director_register"))
+
+            cursor.execute(
+                """INSERT INTO directors (full_name, username, email, contact_number, barcode_number, id_card_image, password)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+                (full_name, username, email, contact_number, barcode_number or None, final_filename, password),
+            )
+        flash("Director profile created successfully! Your details are now listed publicly and you can sign in.", "success")
+        return redirect(url_for("director_login"))
+    except Exception as err:
+        cleanup_files([saved_path])
+        print("DIRECTOR REGISTRATION ERROR:", err)
+        flash("Director registration failed. Please verify your details and try again.", "error")
+        return redirect(url_for("director_register"))
+
+
 @app.route("/director-login", methods=["GET", "POST"])
 def director_login():
     if request.method == "GET":
@@ -915,10 +1094,11 @@ def director_login():
         return redirect(url_for("director_login"))
 
     try:
+        ensure_authority_columns()
         with db_cursor() as cursor:
             cursor.execute(
-                "SELECT * FROM directors WHERE (username = %s OR email = %s) AND password = %s LIMIT 1",
-                (username, username, password),
+                "SELECT * FROM directors WHERE (username = %s OR email = %s OR barcode_number = %s) AND password = %s LIMIT 1",
+                (username, username, username, password),
             )
             dir_row = cursor.fetchone()
         if dir_row:

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, status_badge, evidence_gallery, student_nav, student_mobile_tabs %}
+{% from "_macros.html" import render_flashes, status_badge, evidence_gallery, student_nav, student_mobile_tabs, public_authorities_directory %}
 {% block title %}ResolveX — Grievance History{% endblock %}
 {% block head_extra %}
 <style>
@@ -75,6 +75,8 @@
             <a href="{{ url_for('register_complaint') }}" class="rx-btn rx-btn-primary">File First Grievance</a>
         </div>
     {% endif %}
+
+    {{ public_authorities_directory(authorities, title="Assigned Authorities (HOD & Director)", subtitle="Your placed complaints are routed to these Department Heads (HODs) and escalated to the Executive Directors when required.") }}
 </main>
 {% endblock %}
 

@@ -40,7 +40,9 @@
             </div>
             <button type="submit" class="rx-btn rx-btn-primary" style="width: 100%; height: 46px; margin-top: 8px;">Sign In</button>
         </form>
-        <div class="auth-footer">Campus Institutional Governance &bull; ResolveX</div>
+        <div class="auth-footer">
+            New Director? <a href="{{ url_for('director_register') }}">Create Director Profile (ID Scan or Manual) &rarr;</a>
+        </div>
     </div>
 </main>
 {% endblock %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, student_nav, student_mobile_tabs %}
+{% from "_macros.html" import render_flashes, student_nav, student_mobile_tabs, public_authorities_directory %}
 {% block title %}ResolveX — File Grievance{% endblock %}
 {% block head_extra %}
 <style>
@@ -214,6 +214,8 @@
             <button type="submit" class="rx-btn rx-btn-primary" style="width: 100%; height: 48px;">Submit Grievance for
                 Departmental Review</button>
         </form>
+
+        {{ public_authorities_directory(authorities, title="Where Your Complaint Goes (HOD & Director)", subtitle="Your grievance will be visible to these Department Heads (HODs) and escalated to the Campus Directors if unresolved.") }}
     </div>
 
     <aside>

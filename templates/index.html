@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import unresolved_reasons_section %}
+{% from "_macros.html" import unresolved_reasons_section, public_authorities_directory %}
 {% block title %}ResolveX — Campus Grievance Resolution &amp; Institutional Governance{% endblock %}
 {% block head_extra %}
 <style>
@@ -130,6 +130,7 @@
             </div>
 
             {{ unresolved_reasons_section(stats.unresolved_reasons) }}
+            {{ public_authorities_directory(authorities) }}
         </div>
     </section>
 

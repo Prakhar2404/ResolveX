@@ -186,3 +186,69 @@
     {% endif %}
 </section>
 {% endmacro %}
+
+
+{% macro public_authorities_directory(authorities, title="Public Authorities Directory", subtitle="Registered Department Heads (HODs) and Executive Directors handling campus complaints.") %}
+<div class="rx-authorities-box">
+    <div style="margin-bottom: 18px;">
+        <h2 style="font-size: 19px; font-weight: 800; color: var(--navy); margin-bottom: 4px;">{{ title }}</h2>
+        <p style="font-size: 13.5px; color: var(--text-secondary);">{{ subtitle }}</p>
+    </div>
+
+    <div class="rx-authorities-grid">
+        <div>
+            <div class="rx-auth-col-head" style="color: var(--brand-blue);">
+                Tier 2 &bull; Department Heads (HODs) ({{ authorities.hods|length if authorities and authorities.hods else 0 }})
+            </div>
+            {% if authorities and authorities.hods %}
+                <div class="rx-auth-list">
+                    {% for h in authorities.hods %}
+                        <div class="rx-auth-item hod">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <strong style="font-size: 14.5px; color: var(--navy);">{{ h.full_name }}</strong>
+                                <span class="rx-badge badge-progress">{{ h.department or 'Department' }}</span>
+                            </div>
+                            <div class="rx-auth-meta">
+                                <span>Email: <strong>{{ h.email }}</strong></span>
+                                <span>Phone: <strong class="font-mono">{{ h.contact_number }}</strong></span>
+                                {% if h.barcode_number %}
+                                    <span>ID: <strong class="font-mono">{{ h.barcode_number }}</strong></span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="rx-auth-empty">No HOD profiles registered yet.</div>
+            {% endif %}
+        </div>
+
+        <div>
+            <div class="rx-auth-col-head" style="color: var(--navy);">
+                Tier 3 &bull; Executive Directors ({{ authorities.directors|length if authorities and authorities.directors else 0 }})
+            </div>
+            {% if authorities and authorities.directors %}
+                <div class="rx-auth-list">
+                    {% for d in authorities.directors %}
+                        <div class="rx-auth-item director">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <strong style="font-size: 14.5px; color: var(--navy);">{{ d.full_name }}</strong>
+                                <span class="rx-badge" style="background: var(--navy-subtle); color: var(--navy); border-color: var(--border);">Director</span>
+                            </div>
+                            <div class="rx-auth-meta">
+                                <span>Email: <strong>{{ d.email }}</strong></span>
+                                <span>Phone: <strong class="font-mono">{{ d.contact_number }}</strong></span>
+                                {% if d.barcode_number %}
+                                    <span>ID: <strong class="font-mono">{{ d.barcode_number }}</strong></span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="rx-auth-empty">No Director profiles registered yet.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endmacro %}

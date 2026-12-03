@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_flashes, back_btn %}
+{% block title %}ResolveX — HOD Registration{% endblock %}
+{% block head_extra %}
+<style>
+    .reg-container { flex: 1; width: min(1040px, 92%); margin: 36px auto 60px; display: grid; grid-template-columns: 370px 1fr; gap: 34px; align-items: flex-start; }
+    .scanner-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 30px 26px; box-shadow: var(--shadow-md); position: sticky; top: 88px; }
+    .id-drop-zone { border: 2px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--canvas); padding: 26px 18px; text-align: center; cursor: pointer; position: relative; transition: var(--transition); }
+    .id-drop-zone:hover { border-color: var(--brand-blue); background: var(--brand-blue-subtle); }
+    .id-drop-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .id-preview-box { margin-top: 16px; display: none; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px; background: var(--canvas); }
+    .id-preview-box img { width: 100%; max-height: 230px; object-fit: contain; border-radius: var(--radius-sm); display: block; }
+    .scan-status { margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; display: none; align-items: flex-start; gap: 10px; line-height: 1.45; }
+    .scan-status.scanning { display: flex; background: var(--brand-blue-subtle); border: 1px solid var(--brand-blue-border); color: var(--brand-blue); }
+    .scan-status.verified { display: flex; background: var(--status-resolved-bg); border: 1px solid var(--status-resolved-border); color: var(--status-resolved-text); }
+    .scan-status.failed { display: flex; background: var(--status-denied-bg); border: 1px solid var(--status-denied-border); color: var(--status-denied-text); }
+    .spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.75s linear infinite; flex-shrink: 0; margin-top: 2px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .reg-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 36px 34px; box-shadow: var(--shadow-lg); position: relative; }
+    .reg-box::before { content: ""; position: absolute; top: 0; left: 34px; right: 34px; height: 4px; background: var(--brand-blue); border-radius: 0 0 6px 6px; }
+    .ai-filled-pill { display: none; font-size: 10.5px; font-weight: 700; color: var(--status-resolved-text); background: var(--status-resolved-bg); border: 1px solid var(--status-resolved-border); padding: 2px 8px; border-radius: var(--radius-full); margin-left: 8px; }
+    @media (max-width: 900px) { .reg-container { grid-template-columns: 1fr; } .scanner-card { position: static; } }
+</style>
+{% endblock %}
+
+{% block nav_back %}{{ back_btn(url_for('hod_login'), 'Back') }}{% endblock %}
+{% block nav_right %}
+<a href="{{ url_for('hod_login') }}" class="rx-btn rx-btn-secondary rx-btn-sm">HOD Sign In</a>
+{% endblock %}
+
+{% block content %}
+<main class="reg-container theme-blue">
+    <aside class="scanner-card">
+        <span class="auth-tag" style="margin-bottom: 12px;">ID Card Scan or Manual</span>
+        <h2 style="font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 8px;">Option 1: Scan ID Card</h2>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 18px;">
+            Upload your campus/faculty ID card to auto-fill details with AI, or skip this and enter your profile manually on the right.
+        </p>
+
+        <div class="id-drop-zone">
+            <input type="file" id="idCardInput" name="id_card_image" form="hodRegisterForm" accept="image/png,image/jpeg,image/jpg,image/webp">
+            <div style="font-size: 14px; font-weight: 700; color: var(--navy);" id="dropTitle">Click or Drop ID Card Photo</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Optional &bull; PNG, JPG, WEBP</div>
+        </div>
+
+        <div class="id-preview-box" id="previewBox"><img id="idPreviewImg" src="" alt="ID Card Preview"></div>
+        <div class="scan-status" id="scanStatus"></div>
+
+        <div style="margin-top: 16px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--brand-blue-subtle); border: 1px solid var(--brand-blue-border); font-size: 12.5px; color: var(--brand-blue); line-height: 1.5;">
+            <strong>Public Directory Notice:</strong> Your HOD name, department, email, and contact number are displayed publicly so students see which HOD receives their complaint.
+        </div>
+    </aside>
+
+    <div class="reg-box">
+        <div style="margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+            <h1 style="font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 6px;">Create HOD Profile</h1>
+            <p style="font-size: 13.5px; color: var(--text-secondary);">Register via AI ID scan or enter your departmental details manually.</p>
+        </div>
+
+        {{ render_flashes() }}
+
+        <form method="POST" action="{{ url_for('hod_register') }}" enctype="multipart/form-data" id="hodRegisterForm" autocomplete="off">
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="barcode_number">Staff / Barcode ID (Optional) <span class="ai-filled-pill" id="aiBarcodePill">AI Extracted</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span>
+                        <input type="text" id="barcode_number" name="barcode_number" placeholder="Optional ID / Barcode">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="department">Department <span class="req">*</span> <span class="ai-filled-pill" id="aiDeptPill">AI Extracted</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+                        <input type="text" id="department" name="department" placeholder="e.g. Computer Science" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="full_name">HOD Full Name <span class="req">*</span> <span class="ai-filled-pill" id="aiNamePill">AI Extracted</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                    <input type="text" id="full_name" name="full_name" placeholder="Dr. / Prof. Full Name" required>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="contact_number">Contact Number <span class="req">*</span> <span class="ai-filled-pill" id="aiPhonePill">AI Extracted</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+                        <input type="text" id="contact_number" name="contact_number" placeholder="10-digit mobile number" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Official Email <span class="req">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+                        <input type="email" id="email" name="email" placeholder="hod@institution.edu" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Account Password <span class="req">*</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                    <input type="password" id="password" name="password" placeholder="Create Password" required>
+                    <button type="button" class="show-password">SHOW</button>
+                </div>
+            </div>
+
+            <button type="submit" class="rx-btn rx-btn-primary" style="width: 100%; height: 48px; margin-top: 8px; background: var(--brand-blue);">Create HOD Profile</button>
+        </form>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const idCardInput = document.getElementById('idCardInput');
+    const scanStatus = document.getElementById('scanStatus');
+    const mapFields = [
+        ['barcode_number', 'barcode_number', 'aiBarcodePill'],
+        ['full_name', 'full_name', 'aiNamePill'],
+        ['course', 'department', 'aiDeptPill'],
+        ['contact_number', 'contact_number', 'aiPhonePill']
+    ];
+
+    idCardInput.addEventListener('change', async function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('idPreviewImg').src = e.target.result;
+            document.getElementById('previewBox').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+        document.getElementById('dropTitle').textContent = file.name;
+
+        scanStatus.className = 'scan-status scanning';
+        scanStatus.innerHTML = '<div class="spinner"></div><div>Scanning ID card to auto-fill HOD fields...</div>';
+        mapFields.forEach(([, , pill]) => document.getElementById(pill).style.display = 'none');
+
+        const formData = new FormData();
+        formData.append('id_card_image', file);
+        try {
+            const resp = await fetch('{{ url_for("api_scan_id_card") }}', { method: 'POST', body: formData });
+            const data = await resp.json();
+            if (data.success) {
+                mapFields.forEach(([src, dst, pill]) => {
+                    if (data[src]) {
+                        document.getElementById(dst).value = data[src];
+                        document.getElementById(pill).style.display = 'inline-block';
+                    }
+                });
+                scanStatus.className = 'scan-status verified';
+                scanStatus.textContent = 'ID Card scanned. Review or edit any field before submitting.';
+            } else {
+                scanStatus.className = 'scan-status failed';
+                scanStatus.textContent = data.error || 'Could not auto-fill from image. You can still enter fields manually.';
+            }
+        } catch {
+            scanStatus.className = 'scan-status failed';
+            scanStatus.textContent = 'Scanner unavailable. You can complete all fields manually.';
+        }
+    });
+</script>
+{% endblock %}
