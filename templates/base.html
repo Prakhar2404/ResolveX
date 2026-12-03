@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
     <title>{% block title %}ResolveX{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261204c">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261204d">
     {% block head_extra %}{% endblock %}
 </head>
 <body>
@@ -90,15 +90,30 @@
             document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
             const q = (document.querySelector('.rx-search-input')?.value || '').trim().toLowerCase();
-            document.querySelectorAll(selector).forEach(card => {
+            let visible = 0;
+            const cards = document.querySelectorAll(selector);
+            cards.forEach(card => {
                 const statusOk = status === 'all' || card.dataset.status === status;
                 const textOk = !q || card.textContent.toLowerCase().includes(q);
                 const show = statusOk && textOk;
                 card.style.display = show ? 'block' : 'none';
                 if (show) {
                     card.classList.add('in-view');
+                    visible += 1;
                 }
             });
+            const list = document.querySelector('.complaints-list');
+            if (list && cards.length > 0) {
+                let empty = document.getElementById('rxEmptyFilter');
+                if (!empty) {
+                    empty = document.createElement('div');
+                    empty.id = 'rxEmptyFilter';
+                    empty.className = 'rx-empty-filter';
+                    empty.innerHTML = '<strong>No matching complaints found.</strong><div style="margin-top:4px;">Try clearing your search or switching status filters.</div>';
+                    list.after(empty);
+                }
+                empty.style.display = visible === 0 ? 'block' : 'none';
+            }
         }
 
         function liveSearchCards(input, selector = '.complaint-card') {
@@ -206,6 +221,29 @@
             }
             lastTouchEnd = now;
         }, { passive: false });
+    </script>
+
+    <!-- EVIDENCE LIGHTBOX MODAL -->
+    <div class="rx-lightbox" id="rxLightbox" role="dialog" aria-modal="true" aria-label="Evidence Preview" onclick="if(event.target===this)window.closeEvidenceLightbox()">
+        <div class="rx-lightbox-inner">
+            <button type="button" class="rx-lightbox-close" aria-label="Close Preview" onclick="window.closeEvidenceLightbox()">&times;</button>
+            <img id="rxLightboxImg" src="" alt="Submitted Evidence">
+        </div>
+    </div>
+    <script>
+        window.openEvidenceLightbox = function (src) {
+            const lb = document.getElementById('rxLightbox');
+            const img = document.getElementById('rxLightboxImg');
+            if (!lb || !img) return;
+            img.src = src;
+            lb.classList.add('open');
+        };
+        window.closeEvidenceLightbox = function () {
+            document.getElementById('rxLightbox')?.classList.remove('open');
+        };
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') window.closeEvidenceLightbox();
+        });
     </script>
 
     <!-- MOBILE APP INSTALL POP-OUT -->

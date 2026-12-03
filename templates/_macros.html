@@ -3,7 +3,10 @@
     {% if messages %}
         <div class="flash-container">
             {% for category, message in messages %}
-                <div class="flash-message {{ category }}">{{ message }}</div>
+                <div class="flash-message {{ category }}">
+                    <span>{{ message }}</span>
+                    <button type="button" class="rx-toast-close" aria-label="Dismiss" onclick="this.parentElement.remove()">&times;</button>
+                </div>
             {% endfor %}
         </div>
     {% endif %}
@@ -16,6 +19,25 @@
     <span>{{ label }}</span>
 </a>
 {% endmacro %}
+
+{% macro ticket_lifecycle(status) %}
+{% set st = status or 'Pending' %}
+<div class="rx-ticket-track" aria-label="Complaint Lifecycle">
+    <div class="rx-track-step done">
+        <span class="rx-track-dot">&#10003;</span>
+        <span>1. Filed</span>
+    </div>
+    <div class="rx-track-step {% if st in ['Resolved', 'Escalated to Director'] %}done{% elif st == 'Denied' %}denied{% else %}active{% endif %}">
+        <span class="rx-track-dot">{% if st in ['Resolved', 'Escalated to Director'] %}&#10003;{% elif st == 'Denied' %}!{% else %}2{% endif %}</span>
+        <span>2. HOD Triage</span>
+    </div>
+    <div class="rx-track-step {% if st == 'Resolved' %}done{% elif st == 'Denied' %}denied{% elif st == 'Escalated to Director' %}active{% endif %}">
+        <span class="rx-track-dot">{% if st == 'Resolved' %}&#10003;{% elif st == 'Denied' %}!{% else %}3{% endif %}</span>
+        <span>{% if st == 'Denied' %}Closed (Unresolved){% elif st == 'Resolved' %}Closed (Resolved){% else %}3. Director Oversight{% endif %}</span>
+    </div>
+</div>
+{% endmacro %}
+
 
 {% macro status_badge(status) %}
     {% if status == 'Resolved' %}
@@ -38,7 +60,7 @@
         <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 8px;">Submitted Evidence</div>
         <div class="evidence-row">
             {% for img in [c.image1, c.image2, c.image3, c.image4, c.image5] if img %}
-                <a href="{{ url_for('static', filename='uploads/images/' ~ img) }}" target="_blank">
+                <a href="{{ url_for('static', filename='uploads/images/' ~ img) }}" onclick="if(window.openEvidenceLightbox){event.preventDefault();window.openEvidenceLightbox(this.href);}" target="_blank">
                     <img src="{{ url_for('static', filename='uploads/images/' ~ img) }}" alt="Evidence" class="evidence-thumb">
                 </a>
             {% endfor %}

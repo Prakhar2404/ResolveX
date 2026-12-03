@@ -36,6 +36,7 @@
                 <span class="meta-pill"><strong>{{ student.course or 'Academic' }}</strong> ({{ student.year or 'General' }})</span>
             </div>
         </div>
+        <a href="{{ url_for('register_complaint') }}" class="rx-btn rx-btn-accent">+ File New Grievance</a>
     </section>
 
     <section class="metrics-grid">

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, status_badge, evidence_gallery, back_btn, disabled_accounts_section %}
+{% from "_macros.html" import render_flashes, status_badge, ticket_lifecycle, evidence_gallery, back_btn, disabled_accounts_section %}
 {% block title %}ResolveX — Executive Director Oversight{% endblock %}
 {% block head_extra %}
 <style>
@@ -69,6 +69,7 @@
 
                     <h2 class="complaint-title">{{ c.title }}</h2>
                     <div class="complaint-desc">{{ c.description }}</div>
+                    {{ ticket_lifecycle(c.status) }}
 
                     {{ evidence_gallery(c) }}
 

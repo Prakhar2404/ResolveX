@@ -1,13 +1,58 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, status_badge, evidence_gallery, back_btn, disabled_accounts_section %}
+{% from "_macros.html" import render_flashes, status_badge, ticket_lifecycle, evidence_gallery, back_btn, disabled_accounts_section %}
 {% block title %}ResolveX — HOD Administration Console{% endblock %}
 {% block head_extra %}
 <style>
-    .officer-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--brand-blue-subtle); border: 1px solid var(--brand-blue-border); color: var(--brand-blue); font-size: 12.5px; font-weight: 700; padding: 5px 14px; border-radius: var(--radius-full); }
-    .student-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--navy); background: var(--canvas); border: 1px solid var(--border); padding: 4px 12px; border-radius: var(--radius-full); }
-    .remark-box { background: var(--canvas); border: 1px solid var(--border); border-left: 3px solid var(--brand-blue); border-radius: var(--radius-md); padding: 12px 16px; margin: 14px 0; }
-    .hod-action-panel { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
-    .hod-btn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .officer-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--brand-blue-subtle);
+        border: 1px solid var(--brand-blue-border);
+        color: var(--brand-blue);
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 5px 14px;
+        border-radius: var(--radius-full);
+    }
+
+    .student-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--navy);
+        background: var(--canvas);
+        border: 1px solid var(--border);
+        padding: 4px 12px;
+        border-radius: var(--radius-full);
+    }
+
+    .remark-box {
+        background: var(--canvas);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--brand-blue);
+        border-radius: var(--radius-md);
+        padding: 12px 16px;
+        margin: 14px 0;
+    }
+
+    .hod-action-panel {
+        padding-top: 16px;
+        margin-top: 16px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .hod-btn-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
 </style>
 {% endblock %}
 
@@ -24,91 +69,126 @@
     <div class="page-header-card blue-bar">
         <div>
             <h1>Department Grievance Triage &amp; Adjudication</h1>
-            <p>Resolve departmental complaints, escalate complex cases to the Director, or record reasons for unresolvable claims.</p>
+            <p>Resolve departmental complaints, escalate complex cases to the Director, or record reasons for
+                unresolvable claims.</p>
         </div>
     </div>
 
     {{ render_flashes() }}
 
     {% set total_cases = complaints|length %}
-    {% set hod_resolved = complaints | selectattr('status', 'equalto', 'Resolved') | rejectattr('director_remark') | list | length %}
+    {% set hod_resolved = complaints | selectattr('status', 'equalto', 'Resolved') | rejectattr('director_remark') |
+    list | length %}
     {% set hod_escalated = complaints | selectattr('status', 'equalto', 'Escalated to Director') | list | length %}
     {% set hod_denied = complaints | selectattr('status', 'equalto', 'Denied') | list | length %}
 
     <div class="metrics-grid-4">
-        <div class="metric-card"><div class="metric-label">Total Matters</div><div class="metric-val">{{ total_cases }}</div></div>
-        <div class="metric-card"><div class="metric-label">Resolved by HOD</div><div class="metric-val cnt-green">{{ hod_resolved }}</div></div>
-        <div class="metric-card"><div class="metric-label">Escalated to Director</div><div class="metric-val" style="color: var(--status-progress-text);">{{ hod_escalated }}</div></div>
-        <div class="metric-card"><div class="metric-label">Cannot Resolve</div><div class="metric-val cnt-red">{{ hod_denied }}</div></div>
+        <div class="metric-card">
+            <div class="metric-label">Total Matters</div>
+            <div class="metric-val">{{ total_cases }}</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Resolved by HOD</div>
+            <div class="metric-val cnt-green">{{ hod_resolved }}</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Escalated to Director</div>
+            <div class="metric-val" style="color: var(--status-progress-text);">{{ hod_escalated }}</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Cannot Resolve</div>
+            <div class="metric-val cnt-red">{{ hod_denied }}</div>
+        </div>
     </div>
 
     <div class="filter-bar" style="justify-content: space-between;">
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="filter-btn blue active" data-filter="all" onclick="filterCards('all', this)">All ({{ total_cases }})</button>
-            <button class="filter-btn blue" data-filter="Pending" onclick="filterCards('Pending', this)">Pending</button>
-            <button class="filter-btn blue" data-filter="Escalated to Director" onclick="filterCards('Escalated to Director', this)">Escalated ({{ hod_escalated }})</button>
-            <button class="filter-btn blue" data-filter="Resolved" onclick="filterCards('Resolved', this)">Resolved</button>
-            <button class="filter-btn blue" data-filter="Denied" onclick="filterCards('Denied', this)">Cannot Resolve ({{ hod_denied }})</button>
+            <button class="filter-btn blue active" data-filter="all" onclick="filterCards('all', this)">All ({{
+                total_cases }})</button>
+            <button class="filter-btn blue" data-filter="Pending"
+                onclick="filterCards('Pending', this)">Pending</button>
+            <button class="filter-btn blue" data-filter="Escalated to Director"
+                onclick="filterCards('Escalated to Director', this)">Escalated ({{ hod_escalated }})</button>
+            <button class="filter-btn blue" data-filter="Resolved"
+                onclick="filterCards('Resolved', this)">Resolved</button>
+            <button class="filter-btn blue" data-filter="Denied" onclick="filterCards('Denied', this)">Cannot Resolve
+                ({{ hod_denied }})</button>
         </div>
-        <input type="search" class="rx-search-input" placeholder="Search cases or students..." oninput="liveSearchCards(this)">
+        <input type="search" class="rx-search-input" placeholder="Search cases or students..."
+            oninput="liveSearchCards(this)">
     </div>
 
     {% if complaints %}
-        <div class="complaints-list">
-            {% for c in complaints %}
-                <div class="complaint-card" data-status="{{ c.status }}" id="complaint-{{ c.complaint_id }}">
-                    <div class="card-top-bar">
-                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <span class="font-mono" style="font-size: 13px; font-weight: 800; color: var(--navy);">#CASE-{{ c.complaint_id }}</span>
-                            <span class="student-pill">
-                                {{ c.full_name or 'Student #' ~ c.student_id }}
-                                {% if c.course %}&bull; {{ c.course }}{% endif %}
-                                {% if c.year %}({{ c.year }}){% endif %}
-                            </span>
-                            <span style="font-size: 12px; color: var(--text-muted);">{{ c.created_at.strftime('%b %d, %Y') if c.created_at else '' }}</span>
-                        </div>
-                        {{ status_badge(c.status) }}
-                    </div>
-
-                    <h2 class="complaint-title">{{ c.title }}</h2>
-                    <div class="complaint-desc">{{ c.description }}</div>
-
-                    {{ evidence_gallery(c) }}
-
-                    {% if c.hod_remark %}
-                        <div class="remark-box">
-                            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--brand-blue); margin-bottom: 3px;">HOD Remark</div>
-                            <div style="font-size: 13.5px;">{{ c.hod_remark }}</div>
-                        </div>
-                    {% endif %}
-                    {% if c.director_remark %}
-                        <div class="remark-box" style="border-left-color: var(--accent);">
-                            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--accent); margin-bottom: 3px;">Director Directive</div>
-                            <div style="font-size: 13.5px;">{{ c.director_remark }}</div>
-                        </div>
-                    {% endif %}
-
-                    {% if c.status not in ['Resolved', 'Denied', 'Escalated to Director'] %}
-                        <form method="POST" class="hod-action-panel">
-                            <input type="text" name="hod_remark" class="form-control hod-reason-input" placeholder="Enter resolution note, or MANDATORY reason if unable to resolve..." style="height: 42px;">
-                            <div class="hod-btn-row">
-                                <button type="submit" formaction="{{ url_for('hod_resolve_complaint', complaint_id=c.complaint_id) }}" class="rx-btn rx-btn-primary rx-btn-sm" style="background: var(--status-resolved-text);">
-                                    Mark as Resolved
-                                </button>
-                                <button type="submit" onclick="return requireHodReason(this)" formaction="{{ url_for('hod_escalate_complaint', complaint_id=c.complaint_id) }}" class="rx-btn rx-btn-primary rx-btn-sm" style="background: var(--brand-blue);">
-                                    Unable to Resolve &rarr; Escalate to Director
-                                </button>
-                            </div>
-                        </form>
-                    {% endif %}
+    <div class="complaints-list">
+        {% for c in complaints %}
+        <div class="complaint-card" data-status="{{ c.status }}" id="complaint-{{ c.complaint_id }}">
+            <div class="card-top-bar">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span class="font-mono" style="font-size: 13px; font-weight: 800; color: var(--navy);">#CASE-{{
+                        c.complaint_id }}</span>
+                    <span class="student-pill">
+                        {{ c.full_name or 'Student #' ~ c.student_id }}
+                        {% if c.course %}&bull; {{ c.course }}{% endif %}
+                        {% if c.year %}({{ c.year }}){% endif %}
+                    </span>
+                    <span style="font-size: 12px; color: var(--text-muted);">{{ c.created_at.strftime('%b %d, %Y') if
+                        c.created_at else '' }}</span>
                 </div>
-            {% endfor %}
+                {{ status_badge(c.status) }}
+            </div>
+
+            <h2 class="complaint-title">{{ c.title }}</h2>
+            <div class="complaint-desc">{{ c.description }}</div>
+            {{ ticket_lifecycle(c.status) }}
+
+            {{ evidence_gallery(c) }}
+
+            {% if c.hod_remark %}
+            <div class="remark-box">
+                <div
+                    style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--brand-blue); margin-bottom: 3px;">
+                    HOD Remark</div>
+                <div style="font-size: 13.5px;">{{ c.hod_remark }}</div>
+            </div>
+            {% endif %}
+            {% if c.director_remark %}
+            <div class="remark-box" style="border-left-color: var(--accent);">
+                <div
+                    style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--accent); margin-bottom: 3px;">
+                    Director Directive</div>
+                <div style="font-size: 13.5px;">{{ c.director_remark }}</div>
+            </div>
+            {% endif %}
+
+            {% if c.status not in ['Resolved', 'Denied', 'Escalated to Director'] %}
+            <form method="POST" class="hod-action-panel">
+                <input type="text" name="hod_remark" class="form-control hod-reason-input"
+                    placeholder="Enter resolution note, or MANDATORY reason if unable to resolve..."
+                    style="height: 42px;">
+                <div class="hod-btn-row">
+                    <button type="submit"
+                        formaction="{{ url_for('hod_resolve_complaint', complaint_id=c.complaint_id) }}"
+                        class="rx-btn rx-btn-primary rx-btn-sm" style="background: var(--status-resolved-text);">
+                        Mark as Resolved
+                    </button>
+                    <button type="submit" onclick="return requireHodReason(this)"
+                        formaction="{{ url_for('hod_escalate_complaint', complaint_id=c.complaint_id) }}"
+                        class="rx-btn rx-btn-primary rx-btn-sm" style="background: var(--brand-blue);">
+                        Unable to Resolve &rarr; Escalate to Director
+                    </button>
+                </div>
+            </form>
+            {% endif %}
         </div>
+        {% endfor %}
+    </div>
     {% else %}
-        <div class="empty-state">
-            <h3 style="font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 6px;">No Grievances in Queue</h3>
-            <p style="font-size: 14px; color: var(--text-secondary);">Your department currently has zero open matters requiring attention.</p>
-        </div>
+    <div class="empty-state">
+        <h3 style="font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 6px;">No Grievances in Queue
+        </h3>
+        <p style="font-size: 14px; color: var(--text-secondary);">Your department currently has zero open matters
+            requiring attention.</p>
+    </div>
     {% endif %}
 
     {{ disabled_accounts_section(disabled_accounts) }}

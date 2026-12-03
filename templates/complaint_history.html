@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, status_badge, evidence_gallery, student_nav, student_mobile_tabs, public_authorities_directory %}
+{% from "_macros.html" import render_flashes, status_badge, ticket_lifecycle, evidence_gallery, student_nav, student_mobile_tabs, public_authorities_directory %}
 {% block title %}ResolveX — Grievance History{% endblock %}
 {% block head_extra %}
 <style>
@@ -20,6 +20,7 @@
             <h1>Grievance History &amp; Audit Trail</h1>
             <p>Track investigation remarks, review status transitions, and examine administrative outcomes.</p>
         </div>
+        <a href="{{ url_for('register_complaint') }}" class="rx-btn rx-btn-accent rx-btn-sm">+ File New Grievance</a>
     </div>
 
     {{ render_flashes() }}
@@ -50,6 +51,7 @@
 
                     <h2 class="complaint-title">{{ c.title }}</h2>
                     <div class="complaint-desc">{{ c.description }}</div>
+                    {{ ticket_lifecycle(c.status) }}
 
                     {% if c.hod_remark %}
                         <div class="remark-card">
