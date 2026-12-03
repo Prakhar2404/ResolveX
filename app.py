@@ -111,13 +111,20 @@ def get_complaint_analytics():
                 stats["director_resolved"] += 1
         elif st == "Resolved":
             stats["hod_resolved"] += 1
-        if st == "Denied":
+        if st in ("Denied", "Escalated to Director"):
+            if st == "Escalated to Director":
+                reason = hod_rem or "Unable to resolve at departmental level; escalated to Director."
+                by_role = "HOD (Escalated to Director)"
+            else:
+                reason = dir_rem or hod_rem or "Unable to resolve under current campus guidelines."
+                by_role = "Director" if dir_rem else "HOD"
             stats["unresolved_reasons"].append({
                 "complaint_id": c["complaint_id"],
                 "title": c.get("title") or "Untitled Grievance",
                 "category": c.get("category") or "General",
-                "reason": dir_rem or hod_rem or "Unable to resolve under current campus guidelines.",
-                "by_role": "Director" if dir_rem else "HOD",
+                "reason": reason,
+                "by_role": by_role,
+                "status": st,
                 "created_at": c.get("created_at"),
             })
     return stats
@@ -507,7 +514,10 @@ def hod_resolve_complaint(complaint_id):
 @app.route("/hod-escalate-complaint/<int:complaint_id>", methods=["POST"])
 @require_role("hod_logged_in", "hod_login")
 def hod_escalate_complaint(complaint_id):
-    remark = request.form.get("hod_remark", "").strip() or "Escalated to Campus Director by HOD"
+    remark = request.form.get("hod_remark", "").strip()
+    if not remark:
+        flash("Please provide a mandatory reason before escalating a complaint to the Director.", "error")
+        return redirect(url_for("hod_dashboard"))
     _hod_set_status(complaint_id, "Escalated to Director", remark, "success")
     return redirect(url_for("hod_dashboard"))
 
@@ -515,7 +525,10 @@ def hod_escalate_complaint(complaint_id):
 @app.route("/hod-deny-complaint/<int:complaint_id>", methods=["GET", "POST"])
 @require_role("hod_logged_in", "hod_login")
 def hod_deny_complaint(complaint_id):
-    remark = request.form.get("hod_remark", "").strip() or "Unable to resolve at departmental level."
+    remark = request.form.get("hod_remark", "").strip()
+    if not remark:
+        flash("Please provide a mandatory reason when a complaint cannot be resolved.", "error")
+        return redirect(url_for("hod_dashboard"))
     _hod_set_status(complaint_id, "Denied", remark, "error")
     return redirect(url_for("hod_dashboard"))
 

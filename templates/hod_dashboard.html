@@ -87,16 +87,13 @@
 
                     {% if c.status not in ['Resolved', 'Denied', 'Escalated to Director'] %}
                         <form method="POST" class="hod-action-panel">
-                            <input type="text" name="hod_remark" class="form-control" placeholder="Enter resolution note, escalation reason, or why it cannot be resolved..." style="height: 42px;">
+                            <input type="text" name="hod_remark" class="form-control hod-reason-input" placeholder="Enter resolution note, or MANDATORY reason if unable to resolve..." style="height: 42px;">
                             <div class="hod-btn-row">
                                 <button type="submit" formaction="{{ url_for('hod_resolve_complaint', complaint_id=c.complaint_id) }}" class="rx-btn rx-btn-primary rx-btn-sm" style="background: var(--status-resolved-text);">
                                     Mark as Resolved
                                 </button>
-                                <button type="submit" formaction="{{ url_for('hod_escalate_complaint', complaint_id=c.complaint_id) }}" class="rx-btn rx-btn-primary rx-btn-sm" style="background: var(--brand-blue);">
-                                    Escalate to Director
-                                </button>
-                                <button type="submit" formaction="{{ url_for('hod_deny_complaint', complaint_id=c.complaint_id) }}" class="rx-btn rx-btn-secondary rx-btn-sm" style="color: var(--status-denied-text);">
-                                    Cannot Resolve (Record Reason)
+                                <button type="submit" onclick="return requireHodReason(this)" formaction="{{ url_for('hod_escalate_complaint', complaint_id=c.complaint_id) }}" class="rx-btn rx-btn-primary rx-btn-sm" style="background: var(--brand-blue);">
+                                    Unable to Resolve &rarr; Escalate to Director
                                 </button>
                             </div>
                         </form>
@@ -114,3 +111,17 @@
 {% endblock %}
 
 {% block footer_tag %}Academic Department Adjudication Console{% endblock %}
+{% block scripts %}
+<script>
+    function requireHodReason(btn) {
+        const input = btn.closest('form').querySelector('.hod-reason-input');
+        if (!input || !input.value.trim()) {
+            input.style.borderColor = '#b91c1c';
+            input.placeholder = 'Reason is REQUIRED to escalate to Director...';
+            input.focus();
+            return false;
+        }
+        return true;
+    }
+</script>
+{% endblock %}

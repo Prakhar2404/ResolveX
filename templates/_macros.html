@@ -108,7 +108,7 @@
                 <div class="rx-reason-item">
                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
                         <strong style="font-size: 14.5px; color: var(--navy);">#CASE-{{ r.complaint_id }} &bull; {{ r.title }}</strong>
-                        <span class="rx-badge badge-denied">Closed by {{ r.by_role }}</span>
+                        <span class="rx-badge {{ 'badge-progress' if r.status == 'Escalated to Director' else 'badge-denied' }}">{{ r.by_role }}</span>
                     </div>
                     <div style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.5;">
                         <strong style="color: var(--status-denied-text);">Reason:</strong> {{ r.reason }}
