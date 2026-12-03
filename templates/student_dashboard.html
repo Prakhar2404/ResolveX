@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, student_nav, student_mobile_tabs %}
+{% from "_macros.html" import render_flashes, student_nav, student_mobile_tabs, unresolved_reasons_section %}
 {% block title %}ResolveX — Student Portal{% endblock %}
 {% block head_extra %}
 <style>
@@ -79,6 +79,8 @@
             <div class="card-action">Manage Profile &rarr;</div>
         </a>
     </section>
+
+    {{ unresolved_reasons_section(stats.unresolved_reasons) }}
 </main>
 {% endblock %}
 

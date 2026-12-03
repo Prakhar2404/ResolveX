@@ -6,14 +6,15 @@
     .officer-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--brand-blue-subtle); border: 1px solid var(--brand-blue-border); color: var(--brand-blue); font-size: 12.5px; font-weight: 700; padding: 5px 14px; border-radius: var(--radius-full); }
     .student-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--navy); background: var(--canvas); border: 1px solid var(--border); padding: 4px 12px; border-radius: var(--radius-full); }
     .remark-box { background: var(--canvas); border: 1px solid var(--border); border-left: 3px solid var(--brand-blue); border-radius: var(--radius-md); padding: 12px 16px; margin: 14px 0; }
-    .action-row { display: flex; align-items: center; gap: 12px; padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .hod-action-panel { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .hod-btn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 </style>
 {% endblock %}
 
 {% block nav_back %}{{ back_btn(url_for('login'), 'Portals') }}{% endblock %}
 {% block nav_right %}
 <div class="rx-nav-auth">
-    <span class="officer-badge">Department Head Console</span>
+    <span class="officer-badge">HOD Console</span>
     <a href="{{ url_for('hod_logout') }}" class="rx-btn rx-btn-secondary rx-btn-sm">Log Out</a>
 </div>
 {% endblock %}
@@ -23,27 +24,30 @@
     <div class="page-header-card blue-bar">
         <div>
             <h1>Department Grievance Triage &amp; Adjudication</h1>
-            <p>Investigate claims, examine submitted media, and record departmental findings.</p>
+            <p>Resolve departmental complaints, escalate complex cases to the Director, or record reasons for unresolvable claims.</p>
         </div>
     </div>
 
     {{ render_flashes() }}
 
     {% set total_cases = complaints|length %}
-    {% set pending_cases = complaints | selectattr('status', 'equalto', 'Pending') | list | length %}
-    {% set resolved_cases = complaints | selectattr('status', 'equalto', 'Resolved') | list | length %}
+    {% set hod_resolved = complaints | selectattr('status', 'equalto', 'Resolved') | rejectattr('director_remark') | list | length %}
+    {% set hod_escalated = complaints | selectattr('status', 'equalto', 'Escalated to Director') | list | length %}
+    {% set hod_denied = complaints | selectattr('status', 'equalto', 'Denied') | list | length %}
 
-    <div class="metrics-grid">
-        <div class="metric-card"><div class="metric-label">Total Assigned Matters</div><div class="metric-val">{{ total_cases }}</div></div>
-        <div class="metric-card"><div class="metric-label">Pending Investigation</div><div class="metric-val" style="color: var(--status-pending-text);">{{ pending_cases }}</div></div>
-        <div class="metric-card"><div class="metric-label">Successfully Resolved</div><div class="metric-val" style="color: var(--status-resolved-text);">{{ resolved_cases }}</div></div>
+    <div class="metrics-grid-4">
+        <div class="metric-card"><div class="metric-label">Total Matters</div><div class="metric-val">{{ total_cases }}</div></div>
+        <div class="metric-card"><div class="metric-label">Resolved by HOD</div><div class="metric-val cnt-green">{{ hod_resolved }}</div></div>
+        <div class="metric-card"><div class="metric-label">Escalated to Director</div><div class="metric-val" style="color: var(--status-progress-text);">{{ hod_escalated }}</div></div>
+        <div class="metric-card"><div class="metric-label">Cannot Resolve</div><div class="metric-val cnt-red">{{ hod_denied }}</div></div>
     </div>
 
     <div class="filter-bar">
-        <button class="filter-btn blue active" onclick="filterCards('all', this)">All Matters ({{ total_cases }})</button>
-        <button class="filter-btn blue" onclick="filterCards('Pending', this)">Pending Action ({{ pending_cases }})</button>
-        <button class="filter-btn blue" onclick="filterCards('Resolved', this)">Resolved ({{ resolved_cases }})</button>
-        <button class="filter-btn blue" onclick="filterCards('Denied', this)">Denied</button>
+        <button class="filter-btn blue active" onclick="filterCards('all', this)">All ({{ total_cases }})</button>
+        <button class="filter-btn blue" onclick="filterCards('Pending', this)">Pending</button>
+        <button class="filter-btn blue" onclick="filterCards('Escalated to Director', this)">Escalated ({{ hod_escalated }})</button>
+        <button class="filter-btn blue" onclick="filterCards('Resolved', this)">Resolved</button>
+        <button class="filter-btn blue" onclick="filterCards('Denied', this)">Cannot Resolve ({{ hod_denied }})</button>
     </div>
 
     {% if complaints %}
@@ -70,26 +74,32 @@
 
                     {% if c.hod_remark %}
                         <div class="remark-box">
-                            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--brand-blue); margin-bottom: 3px;">HOD Investigation Remark</div>
+                            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--brand-blue); margin-bottom: 3px;">HOD Remark</div>
                             <div style="font-size: 13.5px;">{{ c.hod_remark }}</div>
                         </div>
                     {% endif %}
                     {% if c.director_remark %}
                         <div class="remark-box" style="border-left-color: var(--accent);">
-                            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--accent); margin-bottom: 3px;">Director Executive Directive</div>
+                            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--accent); margin-bottom: 3px;">Director Directive</div>
                             <div style="font-size: 13.5px;">{{ c.director_remark }}</div>
                         </div>
                     {% endif %}
 
-                    {% if c.status not in ['Resolved', 'Denied'] %}
-                        <div class="action-row">
-                            <form method="POST" action="{{ url_for('hod_resolve_complaint', complaint_id=c.complaint_id) }}">
-                                <button type="submit" class="rx-btn rx-btn-primary rx-btn-sm" style="background: var(--status-resolved-text);">Mark as Resolved</button>
-                            </form>
-                            <form method="POST" action="{{ url_for('hod_deny_complaint', complaint_id=c.complaint_id) }}">
-                                <button type="submit" class="rx-btn rx-btn-secondary rx-btn-sm" style="color: var(--status-denied-text);">Deny Grievance</button>
-                            </form>
-                        </div>
+                    {% if c.status not in ['Resolved', 'Denied', 'Escalated to Director'] %}
+                        <form method="POST" class="hod-action-panel">
+                            <input type="text" name="hod_remark" class="form-control" placeholder="Enter resolution note, escalation reason, or why it cannot be resolved..." style="height: 42px;">
+                            <div class="hod-btn-row">
+                                <button type="submit" formaction="{{ url_for('hod_resolve_complaint', complaint_id=c.complaint_id) }}" class="rx-btn rx-btn-primary rx-btn-sm" style="background: var(--status-resolved-text);">
+                                    Mark as Resolved
+                                </button>
+                                <button type="submit" formaction="{{ url_for('hod_escalate_complaint', complaint_id=c.complaint_id) }}" class="rx-btn rx-btn-primary rx-btn-sm" style="background: var(--brand-blue);">
+                                    Escalate to Director
+                                </button>
+                                <button type="submit" formaction="{{ url_for('hod_deny_complaint', complaint_id=c.complaint_id) }}" class="rx-btn rx-btn-secondary rx-btn-sm" style="color: var(--status-denied-text);">
+                                    Cannot Resolve (Record Reason)
+                                </button>
+                            </div>
+                        </form>
                     {% endif %}
                 </div>
             {% endfor %}

@@ -533,3 +533,24 @@ input, textarea, select {
 .rx-app-icon { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--border); }
 .rx-app-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 
+/* LIVE RESOLUTION COUNTERS & REASONS LIST */
+.cnt-green { color: #15803d; font-weight: 900; }
+.cnt-red { color: #b91c1c; font-weight: 900; }
+.cnt-bracket { color: var(--text-muted); font-weight: 700; }
+.rx-reasons-box {
+    margin-top: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 26px 28px;
+    box-shadow: var(--shadow-sm);
+}
+.rx-reasons-list { display: flex; flex-direction: column; gap: 12px; }
+.rx-reason-item {
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--status-denied-text);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+}
+

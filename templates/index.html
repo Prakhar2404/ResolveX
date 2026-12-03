@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import unresolved_reasons_section %}
 {% block title %}ResolveX — Campus Grievance Resolution &amp; Institutional Governance{% endblock %}
 {% block head_extra %}
 <style>
@@ -98,6 +99,32 @@
                     <div><strong style="font-size: 13.5px;">Director Executive Oversight</strong><p style="font-size: 12.5px; color: var(--text-secondary);">Awaiting instrument calibration sign-off</p></div>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- LIVE INSTITUTIONAL RESOLUTION COUNTERS & REASONS -->
+    <section class="section-band" style="padding: 20px 0 56px;">
+        <div class="section-inner">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Complaints Placed by Students</div>
+                    <div class="metric-val">{{ stats.total_placed }}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Resolved by HOD</div>
+                    <div class="metric-val">
+                        <span class="cnt-bracket">[</span><span class="cnt-green">{{ stats.hod_resolved }}</span><span class="cnt-bracket">/</span><span class="cnt-red">{{ stats.hod_total }}</span><span class="cnt-bracket">]</span>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Resolved by Director</div>
+                    <div class="metric-val">
+                        <span class="cnt-bracket">[</span><span class="cnt-green">{{ stats.director_resolved }}</span><span class="cnt-bracket">/</span><span class="cnt-red">{{ stats.director_total }}</span><span class="cnt-bracket">]</span>
+                    </div>
+                </div>
+            </div>
+
+            {{ unresolved_reasons_section(stats.unresolved_reasons) }}
         </div>
     </section>
 

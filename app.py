@@ -20,7 +20,7 @@ UPLOAD_BASE = os.path.join(tempfile.gettempdir(), "resolvex_uploads") if IS_VERC
 
 ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 ALLOWED_VIDEO_EXTS = {".mp4", ".webm", ".mov"}
-VALID_STATUSES = {"Pending", "In Progress", "Resolved", "Denied"}
+VALID_STATUSES = {"Pending", "In Progress", "Escalated to Director", "Resolved", "Denied"}
 
 
 def require_role(session_key, login_endpoint):
@@ -78,9 +78,54 @@ def inject_app_download():
     return {"apk_url": apk_url}
 
 
+def get_complaint_analytics():
+    """Return live resolution counters and unresolved/denied reasons across all complaints."""
+    stats = {
+        "total_placed": 0, "hod_resolved": 0, "hod_total": 0,
+        "hod_escalated": 0, "director_resolved": 0, "director_total": 0,
+        "unresolved_reasons": [],
+    }
+    try:
+        with db_cursor() as cursor:
+            cursor.execute(
+                "SELECT complaint_id, title, category, status, hod_remark, director_remark, created_at "
+                "FROM complaints ORDER BY complaint_id DESC"
+            )
+            rows = cursor.fetchall()
+    except Exception as err:
+        print("ANALYTICS ERROR:", err)
+        return stats
+
+    stats["total_placed"] = len(rows)
+    stats["hod_total"] = len(rows)
+    for c in rows:
+        st = c.get("status") or "Pending"
+        hod_rem = (c.get("hod_remark") or "").strip()
+        dir_rem = (c.get("director_remark") or "").strip()
+        is_esc = st == "Escalated to Director"
+        if is_esc:
+            stats["hod_escalated"] += 1
+        if is_esc or dir_rem:
+            stats["director_total"] += 1
+            if st == "Resolved":
+                stats["director_resolved"] += 1
+        elif st == "Resolved":
+            stats["hod_resolved"] += 1
+        if st == "Denied":
+            stats["unresolved_reasons"].append({
+                "complaint_id": c["complaint_id"],
+                "title": c.get("title") or "Untitled Grievance",
+                "category": c.get("category") or "General",
+                "reason": dir_rem or hod_rem or "Unable to resolve under current campus guidelines.",
+                "by_role": "Director" if dir_rem else "HOD",
+                "created_at": c.get("created_at"),
+            })
+    return stats
+
+
 @app.route("/")
 def home():
-    return render_template("index.html")
+    return render_template("index.html", stats=get_complaint_analytics())
 
 
 @app.route("/login")
@@ -161,7 +206,12 @@ def student_dashboard():
 
             cursor.execute("SELECT COUNT(*) AS total FROM complaints WHERE student_id = %s", (student_id,))
             complaint_count = (cursor.fetchone() or {}).get("total", 0)
-        return render_template("student_dashboard.html", student=student, complaint_count=complaint_count)
+        return render_template(
+            "student_dashboard.html",
+            student=student,
+            complaint_count=complaint_count,
+            stats=get_complaint_analytics(),
+        )
     except Exception as err:
         print("STUDENT DASHBOARD ERROR:", err)
         flash("Unable to load student dashboard.", "error")
@@ -449,14 +499,24 @@ def _hod_set_status(complaint_id, status, remark, category):
 @app.route("/hod-resolve-complaint/<int:complaint_id>", methods=["POST"])
 @require_role("hod_logged_in", "hod_login")
 def hod_resolve_complaint(complaint_id):
-    _hod_set_status(complaint_id, "Resolved", "Resolved by HOD", "success")
+    remark = request.form.get("hod_remark", "").strip() or "Resolved by HOD"
+    _hod_set_status(complaint_id, "Resolved", remark, "success")
+    return redirect(url_for("hod_dashboard"))
+
+
+@app.route("/hod-escalate-complaint/<int:complaint_id>", methods=["POST"])
+@require_role("hod_logged_in", "hod_login")
+def hod_escalate_complaint(complaint_id):
+    remark = request.form.get("hod_remark", "").strip() or "Escalated to Campus Director by HOD"
+    _hod_set_status(complaint_id, "Escalated to Director", remark, "success")
     return redirect(url_for("hod_dashboard"))
 
 
 @app.route("/hod-deny-complaint/<int:complaint_id>", methods=["GET", "POST"])
 @require_role("hod_logged_in", "hod_login")
 def hod_deny_complaint(complaint_id):
-    _hod_set_status(complaint_id, "Denied", "Denied by HOD", "error")
+    remark = request.form.get("hod_remark", "").strip() or "Unable to resolve at departmental level."
+    _hod_set_status(complaint_id, "Denied", remark, "error")
     return redirect(url_for("hod_dashboard"))
 
 

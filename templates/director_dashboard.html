@@ -40,10 +40,11 @@
 
     <div class="filter-bar">
         <button class="filter-btn active" onclick="filterCards('all', this)">All Inquiries ({{ total_count }})</button>
+        <button class="filter-btn" onclick="filterCards('Escalated to Director', this)">Escalated</button>
         <button class="filter-btn" onclick="filterCards('Pending', this)">Pending ({{ pending_count }})</button>
         <button class="filter-btn" onclick="filterCards('In Progress', this)">In Progress ({{ progress_count }})</button>
         <button class="filter-btn" onclick="filterCards('Resolved', this)">Resolved ({{ resolved_count }})</button>
-        <button class="filter-btn" onclick="filterCards('Denied', this)">Denied</button>
+        <button class="filter-btn" onclick="filterCards('Denied', this)">Cannot Resolve</button>
     </div>
 
     {% if complaints %}
@@ -83,7 +84,7 @@
                             <div class="directive-inputs">
                                 <textarea name="director_remark" class="form-control" placeholder="Record official directive or resolution verdict..." rows="1">{{ c.director_remark or '' }}</textarea>
                                 <select name="status" class="form-control" style="height: 44px;">
-                                    {% for st, label in [('In Progress', 'In Progress'), ('Resolved', 'Resolved & Closed'), ('Denied', 'Denied'), ('Pending', 'Pending Review')] %}
+                                    {% for st, label in [('In Progress', 'In Progress'), ('Escalated to Director', 'Escalated to Director'), ('Resolved', 'Resolved & Closed'), ('Denied', 'Cannot Resolve (Record Reason)'), ('Pending', 'Pending Review')] %}
                                         <option value="{{ st }}" {% if c.status == st %}selected{% endif %}>{{ label }}</option>
                                     {% endfor %}
                                 </select>
