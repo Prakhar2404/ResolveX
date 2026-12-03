@@ -29,26 +29,27 @@
     <div class="page-header-card accent-bar">
         <div>
             <h1>Super Admin Control Center</h1>
-            <p>Full institutional authority: override any grievance, manage students &amp; HODs, or jump into any console.</p>
+            <p>Full institutional authority: view and manage all complaints, students, HODs, and Directors.</p>
         </div>
     </div>
 
     {{ render_flashes() }}
 
     <div class="metrics-grid-4">
-        <div class="metric-card"><div class="metric-label">Total Complaints</div><div class="metric-val">{{ complaints|length }}</div></div>
-        <div class="metric-card"><div class="metric-label">Registered Students</div><div class="metric-val">{{ students|length }}</div></div>
-        <div class="metric-card"><div class="metric-label">HOD Accounts</div><div class="metric-val">{{ hods|length }}</div></div>
-        <div class="metric-card"><div class="metric-label">Escalated / Denied</div><div class="metric-val cnt-red">{{ stats.unresolved_reasons|length }}</div></div>
+        <div class="metric-card"><div class="metric-label">Complaints</div><div class="metric-val">{{ complaints|length }}</div></div>
+        <div class="metric-card"><div class="metric-label">Students</div><div class="metric-val">{{ students|length }}</div></div>
+        <div class="metric-card"><div class="metric-label">HODs</div><div class="metric-val">{{ hods|length }}</div></div>
+        <div class="metric-card"><div class="metric-label">Directors</div><div class="metric-val">{{ directors|length }}</div></div>
     </div>
 
     <div class="admin-tabs">
-        <button type="button" class="admin-tab-btn active" onclick="openAdminTab('complaints', this)">All Complaints ({{ complaints|length }})</button>
-        <button type="button" class="admin-tab-btn" onclick="openAdminTab('students', this)">Manage Students ({{ students|length }})</button>
-        <button type="button" class="admin-tab-btn" onclick="openAdminTab('hods', this)">Manage HODs ({{ hods|length }})</button>
+        <button type="button" class="admin-tab-btn active" onclick="openAdminTab('complaints', this)">Complaints History ({{ complaints|length }})</button>
+        <button type="button" class="admin-tab-btn" onclick="openAdminTab('students', this)">Students ({{ students|length }})</button>
+        <button type="button" class="admin-tab-btn" onclick="openAdminTab('hods', this)">HODs ({{ hods|length }})</button>
+        <button type="button" class="admin-tab-btn" onclick="openAdminTab('directors', this)">Directors ({{ directors|length }})</button>
     </div>
 
-    <!-- TAB 1: COMPLAINTS -->
+    <!-- TAB 1: COMPLAINTS HISTORY -->
     <section id="tab-complaints" class="admin-panel active">
         {% if complaints %}
             <div class="complaints-list">
@@ -57,7 +58,10 @@
                         <div class="card-top-bar">
                             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                                 <span class="font-mono" style="font-size: 13px; font-weight: 800;">#CASE-{{ c.complaint_id }}</span>
-                                <span style="font-size: 12.5px; color: var(--text-secondary);">{{ c.full_name or 'Student #' ~ c.student_id }} ({{ c.barcode_number or 'N/A' }})</span>
+                                <span style="font-size: 12.5px; color: var(--text-secondary);">
+                                    {{ c.full_name or 'Student #' ~ c.student_id }} ({{ c.barcode_number or 'N/A' }}) &bull; {{ c.category or 'General' }}
+                                </span>
+                                <span style="font-size: 12px; color: var(--text-muted);">{{ c.created_at.strftime('%b %d, %Y') if c.created_at else '' }}</span>
                             </div>
                             {{ status_badge(c.status) }}
                         </div>
@@ -84,7 +88,7 @@
         {% endif %}
     </section>
 
-    <!-- TAB 2: STUDENTS -->
+    <!-- TAB 2: STUDENTS DATA -->
     <section id="tab-students" class="admin-panel">
         <div class="admin-form-card">
             <h3 style="font-size: 16px; font-weight: 800; color: var(--navy); margin-bottom: 14px;">Add Student Manually</h3>
@@ -107,7 +111,10 @@
                 <div>
                     <strong style="color: var(--navy);">{{ s.full_name }}</strong>
                     <span class="font-mono" style="font-size: 12px; color: var(--accent); margin-left: 8px;">{{ s.barcode_number }}</span>
-                    <div style="font-size: 12.5px; color: var(--text-secondary);">{{ s.email }} &bull; {{ s.contact_number }} &bull; {{ s.course or 'N/A' }} ({{ s.year or 'N/A' }})</div>
+                    <div style="font-size: 12.5px; color: var(--text-secondary);">
+                        ID #{{ s.student_id }} &bull; {{ s.email }} &bull; {{ s.contact_number }} &bull; {{ s.course or 'N/A' }} ({{ s.year or 'N/A' }})
+                        {% if s.id_card_image %}&bull; <a href="{{ url_for('static', filename='uploads/id_cards/' ~ s.id_card_image) }}" target="_blank" style="color: var(--brand-blue); font-weight: 700;">View ID Card</a>{% endif %}
+                    </div>
                 </div>
                 <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                     <form method="POST" action="{{ url_for('admin_reset_student_password', student_id=s.student_id) }}" style="display: flex; gap: 6px;">
@@ -122,7 +129,7 @@
         {% endfor %}
     </section>
 
-    <!-- TAB 3: HODS -->
+    <!-- TAB 3: HODS DATA -->
     <section id="tab-hods" class="admin-panel">
         <div class="admin-form-card">
             <h3 style="font-size: 16px; font-weight: 800; color: var(--navy); margin-bottom: 14px;">Create HOD Account</h3>
@@ -142,12 +149,46 @@
             <div class="row-card">
                 <div>
                     <strong style="color: var(--navy);">{{ h.full_name }}</strong>
-                    <div style="font-size: 12.5px; color: var(--text-secondary);">{{ h.email }} &bull; {{ h.department or 'Department' }} &bull; {{ h.contact_number or 'No Phone' }}</div>
+                    <div style="font-size: 12.5px; color: var(--text-secondary);">HOD #{{ h.hod_id }} &bull; {{ h.email }} &bull; {{ h.department or 'Department' }} &bull; {{ h.contact_number or 'No Phone' }}</div>
                 </div>
                 <form method="POST" action="{{ url_for('admin_delete_hod', hod_id=h.hod_id) }}">
                     <button type="submit" onclick="return confirm('Delete HOD {{ h.full_name }}?')" class="rx-btn rx-btn-secondary rx-btn-sm" style="color: var(--status-denied-text);">Delete</button>
                 </form>
             </div>
+        {% else %}
+            <div class="empty-state">No custom HOD accounts in database (default login: hod).</div>
+        {% endfor %}
+    </section>
+
+    <!-- TAB 4: DIRECTORS DATA -->
+    <section id="tab-directors" class="admin-panel">
+        <div class="admin-form-card">
+            <h3 style="font-size: 16px; font-weight: 800; color: var(--navy); margin-bottom: 14px;">Add Director Account</h3>
+            <form method="POST" action="{{ url_for('admin_add_director') }}">
+                <div class="form-grid-2">
+                    <div class="form-group"><label>Director Full Name *</label><input type="text" name="full_name" class="form-control" required></div>
+                    <div class="form-group"><label>Username *</label><input type="text" name="username" class="form-control" required></div>
+                    <div class="form-group"><label>Email *</label><input type="email" name="email" class="form-control" required></div>
+                    <div class="form-group"><label>Phone</label><input type="text" name="contact_number" class="form-control"></div>
+                </div>
+                <div class="form-group"><label>Password *</label><input type="text" name="password" class="form-control" required></div>
+                <button type="submit" class="rx-btn rx-btn-primary rx-btn-sm">Create Director Account</button>
+            </form>
+        </div>
+
+        {% for d in directors %}
+            <div class="row-card">
+                <div>
+                    <strong style="color: var(--navy);">{{ d.full_name }}</strong>
+                    <span class="font-mono" style="font-size: 12px; color: var(--brand-blue); margin-left: 8px;">@{{ d.username }}</span>
+                    <div style="font-size: 12.5px; color: var(--text-secondary);">Director #{{ d.director_id }} &bull; {{ d.email }} &bull; {{ d.contact_number or 'No Phone' }}</div>
+                </div>
+                <form method="POST" action="{{ url_for('admin_delete_director', director_id=d.director_id) }}">
+                    <button type="submit" onclick="return confirm('Delete Director {{ d.full_name }}?')" class="rx-btn rx-btn-secondary rx-btn-sm" style="color: var(--status-denied-text);">Delete</button>
+                </form>
+            </div>
+        {% else %}
+            <div class="empty-state">No Director accounts found.</div>
         {% endfor %}
     </section>
 </main>

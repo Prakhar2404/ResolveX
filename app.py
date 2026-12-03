@@ -544,10 +544,24 @@ def director_login():
 
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
-    if username.lower() in ("director", "director@resolvex.com") and password in ("director123", "director@123"):
-        session["director_logged_in"] = True
-        session["director_username"] = username
-        return redirect(url_for("director_dashboard"))
+
+    try:
+        with db_cursor() as cursor:
+            cursor.execute(
+                "SELECT * FROM directors WHERE (username = %s OR email = %s) AND password = %s LIMIT 1",
+                (username, username, password),
+            )
+            dir_row = cursor.fetchone()
+        if dir_row:
+            session["director_logged_in"] = True
+            session["director_username"] = dir_row.get("full_name", username)
+            return redirect(url_for("director_dashboard"))
+    except Exception as err:
+        print("DIRECTOR DB LOGIN ERROR:", err)
+        if username.lower() in ("director", "director@resolvex.com") and password in ("director123", "director@123"):
+            session["director_logged_in"] = True
+            session["director_username"] = username
+            return redirect(url_for("director_dashboard"))
 
     flash("Invalid Director credentials. Please check username and password.", "error")
     return redirect(url_for("director_login"))
@@ -641,11 +655,11 @@ def admin_logout():
 @app.route("/admin-dashboard")
 @require_role("admin_logged_in", "admin_login")
 def admin_dashboard():
-    complaints, students, hods = [], [], []
+    complaints, students, hods, directors = [], [], [], []
     try:
         with db_cursor() as cursor:
             cursor.execute(
-                """SELECT complaints.*, students.full_name, students.barcode_number
+                """SELECT complaints.*, students.full_name, students.barcode_number, students.email AS student_email
                    FROM complaints LEFT JOIN students ON complaints.student_id = students.student_id
                    ORDER BY complaints.complaint_id DESC"""
             )
@@ -654,6 +668,8 @@ def admin_dashboard():
             students = cursor.fetchall()
             cursor.execute("SELECT * FROM hods ORDER BY hod_id DESC")
             hods = cursor.fetchall()
+            cursor.execute("SELECT * FROM directors ORDER BY director_id DESC")
+            directors = cursor.fetchall()
     except Exception as err:
         print("ADMIN DASHBOARD ERROR:", err)
         flash("Unable to load full system records.", "error")
@@ -663,6 +679,7 @@ def admin_dashboard():
         complaints=complaints,
         students=students,
         hods=hods,
+        directors=directors,
         stats=get_complaint_analytics(),
     )
 
@@ -812,6 +829,43 @@ def admin_delete_hod(hod_id):
     except Exception as err:
         print("ADMIN DELETE HOD ERROR:", err)
         flash("Failed to delete HOD.", "error")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin-add-director", methods=["POST"])
+@require_role("admin_logged_in", "admin_login")
+def admin_add_director():
+    full_name = request.form.get("full_name", "").strip()
+    username = request.form.get("username", "").strip()
+    email = request.form.get("email", "").strip()
+    contact = request.form.get("contact_number", "").strip()
+    password = request.form.get("password", "").strip()
+    if not all([full_name, username, email, password]):
+        flash("Director name, username, email, and password are required.", "error")
+        return redirect(url_for("admin_dashboard"))
+    try:
+        with db_cursor(commit=True) as cursor:
+            cursor.execute(
+                "INSERT INTO directors (full_name, username, email, contact_number, password) VALUES (%s, %s, %s, %s, %s)",
+                (full_name, username, email, contact, password),
+            )
+        flash(f"Director '{full_name}' created.", "success")
+    except Exception as err:
+        print("ADMIN ADD DIRECTOR ERROR:", err)
+        flash("Could not create Director (username or email may already exist).", "error")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin-delete-director/<int:director_id>", methods=["POST"])
+@require_role("admin_logged_in", "admin_login")
+def admin_delete_director(director_id):
+    try:
+        with db_cursor(dictionary=False, commit=True) as cursor:
+            cursor.execute("DELETE FROM directors WHERE director_id = %s", (director_id,))
+        flash(f"Director #{director_id} deleted.", "success")
+    except Exception as err:
+        print("ADMIN DELETE DIRECTOR ERROR:", err)
+        flash("Failed to delete Director.", "error")
     return redirect(url_for("admin_dashboard"))
 
 
