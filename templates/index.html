@@ -5,7 +5,7 @@
 <style>
     .landing-hero { padding: 68px 0 84px; width: min(1240px, 92%); margin: 0 auto; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; }
     .hero-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--navy); background: var(--navy-subtle); border: 1px solid var(--border); padding: 5px 12px; border-radius: var(--radius-full); margin-bottom: 22px; }
-    .hero-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .hero-tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: rxPulseRing 2.2s infinite; }
     .landing-hero h1 { font-size: clamp(2.3rem, 4vw, 3.4rem); font-weight: 900; line-height: 1.12; letter-spacing: -1.2px; color: var(--navy); margin-bottom: 18px; }
     .landing-hero h1 .highlight { color: var(--accent); }
     .hero-lead { font-size: 16px; line-height: 1.65; color: var(--text-secondary); margin-bottom: 30px; max-width: 560px; }
@@ -13,14 +13,19 @@
     .hero-trust-bar span { display: inline-flex; align-items: center; gap: 6px; }
     .hero-trust-bar svg { width: 15px; height: 15px; color: var(--accent); }
 
-    .preview-case { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); padding: 30px; position: relative; }
+    .preview-case { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); padding: 30px; position: relative; transition: var(--transition); }
+    .preview-case:hover { transform: translateY(-3px); border-color: var(--border-hover); }
     .preview-case::before { content: ""; position: absolute; inset: 0 30px auto; height: 3px; background: linear-gradient(90deg, var(--accent), var(--brand-blue)); border-radius: 0 0 4px 4px; }
     .preview-case-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); }
-    .timeline-steps { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
-    .timeline-step { display: grid; grid-template-columns: 22px 1fr; gap: 14px; }
-    .step-indicator { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+    .timeline-steps { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .timeline-step { display: grid; grid-template-columns: 22px 1fr; gap: 14px; padding: 9px 10px; border-radius: var(--radius-md); cursor: pointer; border: 1px solid transparent; transition: var(--transition); }
+    .timeline-step:hover { background: var(--canvas); border-color: var(--border); }
+    .timeline-step.active-step { background: var(--accent-subtle); border-color: var(--accent-border); }
+    .step-indicator { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; margin-top: 2px; transition: var(--transition); }
     .step-indicator.done { background: var(--accent); color: #fff; }
     .step-indicator.done svg { width: 11px; height: 11px; stroke-width: 3; }
+    .portal-entry > span:last-child { transition: transform 0.2s ease, color 0.2s ease; display: inline-block; }
+    .portal-entry:hover > span:last-child { transform: translateX(4px); color: var(--accent) !important; }
 
     .section-band { padding: 72px 0; }
     .section-band.white { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
@@ -82,20 +87,20 @@
                     <span class="font-mono" style="font-size: 12px; font-weight: 700; color: var(--navy); background: var(--navy-subtle); padding: 4px 8px; border-radius: var(--radius-sm);">CASE #RX-1042</span>
                     <h3 style="font-size: 16px; font-weight: 800; color: var(--navy); margin-top: 8px;">Laboratory Equipment Calibration Defect</h3>
                 </div>
-                <span class="rx-badge badge-progress">In Progress</span>
+                <span class="rx-badge badge-progress" id="rxPreviewBadge">In Progress</span>
             </div>
             <p style="font-size: 13px; color: var(--text-secondary);">Spectrophotometer in Chemical Lab 304 fails optical wavelength check during practical assignments.</p>
-            <div class="timeline-steps">
-                <div class="timeline-step">
+            <div class="timeline-steps" id="rxPreviewSteps">
+                <div class="timeline-step" data-step="0" data-badge="Verified" data-cls="badge-pending" onclick="selectPreviewStep(this)">
                     <div class="step-indicator done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></div>
                     <div><strong style="font-size: 13.5px;">Logged by Student</strong><p style="font-size: 12.5px; color: var(--text-secondary);">Evidence verified &bull; ID #23CS080</p></div>
                 </div>
-                <div class="timeline-step">
+                <div class="timeline-step active-step" data-step="1" data-badge="In Progress" data-cls="badge-progress" onclick="selectPreviewStep(this)">
                     <div class="step-indicator done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></div>
                     <div><strong style="font-size: 13.5px;">Assigned to HOD Chemistry</strong><p style="font-size: 12.5px; color: var(--text-secondary);">Departmental investigation dispatched</p></div>
                 </div>
-                <div class="timeline-step">
-                    <div class="step-indicator"></div>
+                <div class="timeline-step" data-step="2" data-badge="Resolved" data-cls="badge-resolved" onclick="selectPreviewStep(this)">
+                    <div class="step-indicator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg></div>
                     <div><strong style="font-size: 13.5px;">Director Executive Oversight</strong><p style="font-size: 12.5px; color: var(--text-secondary);">Awaiting instrument calibration sign-off</p></div>
                 </div>
             </div>
@@ -194,6 +199,24 @@
         </div>
     </section>
 </main>
+<script>
+    function selectPreviewStep(el) {
+        const idx = parseInt(el.dataset.step || '0', 10);
+        const badge = document.getElementById('rxPreviewBadge');
+        document.querySelectorAll('#rxPreviewSteps .timeline-step').forEach((step, i) => {
+            step.classList.toggle('active-step', i === idx);
+            const dot = step.querySelector('.step-indicator');
+            const svg = dot?.querySelector('svg');
+            const done = i <= idx;
+            dot?.classList.toggle('done', done);
+            if (svg) svg.style.display = done ? 'block' : 'none';
+        });
+        if (badge) {
+            badge.textContent = el.dataset.badge || 'In Progress';
+            badge.className = 'rx-badge ' + (el.dataset.cls || 'badge-progress');
+        }
+    }
+</script>
 {% endblock %}
 
 {% block footer_tag %}Campus Institutional Governance Protocol{% endblock %}
