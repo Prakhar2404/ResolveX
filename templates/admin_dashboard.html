@@ -3,33 +3,38 @@
 {% block title %}ResolveX — Super Admin Console{% endblock %}
 {% block head_extra %}
 <style>
-    .admin-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .admin-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
     .admin-tab-btn { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-full); padding: 8px 18px; font-size: 13px; font-weight: 700; color: var(--text-secondary); cursor: pointer; }
     .admin-tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
     .admin-panel { display: none; }
     .admin-panel.active { display: block; }
-    .admin-form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm); }
-    .row-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
-    .override-grid { display: grid; grid-template-columns: 1fr 1fr 190px auto auto; gap: 10px; align-items: center; margin-top: 14px; }
+    .admin-form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 22px; margin-bottom: 20px; box-shadow: var(--shadow-sm); }
+    .row-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .override-grid { display: grid; grid-template-columns: 1fr 1fr 180px auto auto; gap: 10px; align-items: center; margin-top: 14px; }
+    .role-switch-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     @media (max-width: 960px) { .override-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+        .admin-tabs { display: none; }
+        .admin-form-card { padding: 18px 16px; }
+    }
 </style>
 {% endblock %}
 
 {% block nav_back %}{{ back_btn(url_for('login'), 'Portals') }}{% endblock %}
 {% block nav_right %}
-<div class="rx-nav-auth">
-    <a href="{{ url_for('admin_switch_role', role='hod') }}" class="rx-btn rx-btn-secondary rx-btn-sm">HOD Mode</a>
-    <a href="{{ url_for('admin_switch_role', role='director') }}" class="rx-btn rx-btn-secondary rx-btn-sm">Director Mode</a>
-    <a href="{{ url_for('admin_logout') }}" class="rx-btn rx-btn-primary rx-btn-sm">Log Out</a>
-</div>
+<a href="{{ url_for('admin_logout') }}" class="rx-btn rx-btn-primary rx-btn-sm">Log Out</a>
 {% endblock %}
 
 {% block content %}
 <main class="page-wrap">
     <div class="page-header-card accent-bar">
         <div>
-            <h1>Super Admin Control Center</h1>
-            <p>Full institutional authority: view and manage all complaints, students, HODs, and Directors.</p>
+            <h1>Super Admin Control</h1>
+            <p>Manage all complaints, students, HODs, and Directors.</p>
+            <div class="role-switch-bar">
+                <a href="{{ url_for('admin_switch_role', role='hod') }}" class="rx-btn rx-btn-secondary rx-btn-sm">Open HOD Mode</a>
+                <a href="{{ url_for('admin_switch_role', role='director') }}" class="rx-btn rx-btn-secondary rx-btn-sm">Open Director Mode</a>
+            </div>
         </div>
     </div>
 
@@ -43,10 +48,10 @@
     </div>
 
     <div class="admin-tabs">
-        <button type="button" class="admin-tab-btn active" onclick="openAdminTab('complaints', this)">Complaints History ({{ complaints|length }})</button>
-        <button type="button" class="admin-tab-btn" onclick="openAdminTab('students', this)">Students ({{ students|length }})</button>
-        <button type="button" class="admin-tab-btn" onclick="openAdminTab('hods', this)">HODs ({{ hods|length }})</button>
-        <button type="button" class="admin-tab-btn" onclick="openAdminTab('directors', this)">Directors ({{ directors|length }})</button>
+        <button type="button" class="admin-tab-btn active" data-tab="complaints" onclick="openAdminTab('complaints')">Complaints ({{ complaints|length }})</button>
+        <button type="button" class="admin-tab-btn" data-tab="students" onclick="openAdminTab('students')">Students ({{ students|length }})</button>
+        <button type="button" class="admin-tab-btn" data-tab="hods" onclick="openAdminTab('hods')">HODs ({{ hods|length }})</button>
+        <button type="button" class="admin-tab-btn" data-tab="directors" onclick="openAdminTab('directors')">Directors ({{ directors|length }})</button>
     </div>
 
     <!-- TAB 1: COMPLAINTS HISTORY -->
@@ -56,7 +61,7 @@
                 {% for c in complaints %}
                     <div class="complaint-card">
                         <div class="card-top-bar">
-                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                 <span class="font-mono" style="font-size: 13px; font-weight: 800;">#CASE-{{ c.complaint_id }}</span>
                                 <span style="font-size: 12.5px; color: var(--text-secondary);">
                                     {{ c.full_name or 'Student #' ~ c.student_id }} ({{ c.barcode_number or 'N/A' }}) &bull; {{ c.category or 'General' }}
@@ -108,7 +113,7 @@
 
         {% for s in students %}
             <div class="row-card">
-                <div>
+                <div style="min-width: 0; flex: 1 1 220px;">
                     <strong style="color: var(--navy);">{{ s.full_name }}</strong>
                     <span class="font-mono" style="font-size: 12px; color: var(--accent); margin-left: 8px;">{{ s.barcode_number }}</span>
                     <div style="font-size: 12.5px; color: var(--text-secondary);">
@@ -116,9 +121,9 @@
                         {% if s.id_card_image %}&bull; <a href="{{ url_for('static', filename='uploads/id_cards/' ~ s.id_card_image) }}" target="_blank" style="color: var(--brand-blue); font-weight: 700;">View ID Card</a>{% endif %}
                     </div>
                 </div>
-                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    <form method="POST" action="{{ url_for('admin_reset_student_password', student_id=s.student_id) }}" style="display: flex; gap: 6px;">
-                        <input type="text" name="new_password" class="form-control" placeholder="New Password" required style="height: 36px; width: 140px; font-size: 12.5px;">
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%;">
+                    <form method="POST" action="{{ url_for('admin_reset_student_password', student_id=s.student_id) }}" style="display: flex; gap: 6px; flex: 1; min-width: 180px;">
+                        <input type="text" name="new_password" class="form-control" placeholder="New Password" required style="height: 36px; flex: 1; min-width: 100px; font-size: 13px;">
                         <button type="submit" class="rx-btn rx-btn-secondary rx-btn-sm">Reset Pwd</button>
                     </form>
                     <form method="POST" action="{{ url_for('admin_delete_student', student_id=s.student_id) }}">
@@ -147,7 +152,7 @@
 
         {% for h in hods %}
             <div class="row-card">
-                <div>
+                <div style="min-width: 0; flex: 1 1 200px;">
                     <strong style="color: var(--navy);">{{ h.full_name }}</strong>
                     <div style="font-size: 12.5px; color: var(--text-secondary);">HOD #{{ h.hod_id }} &bull; {{ h.email }} &bull; {{ h.department or 'Department' }} &bull; {{ h.contact_number or 'No Phone' }}</div>
                 </div>
@@ -178,7 +183,7 @@
 
         {% for d in directors %}
             <div class="row-card">
-                <div>
+                <div style="min-width: 0; flex: 1 1 200px;">
                     <strong style="color: var(--navy);">{{ d.full_name }}</strong>
                     <span class="font-mono" style="font-size: 12px; color: var(--brand-blue); margin-left: 8px;">@{{ d.username }}</span>
                     <div style="font-size: 12.5px; color: var(--text-secondary);">Director #{{ d.director_id }} &bull; {{ d.email }} &bull; {{ d.contact_number or 'No Phone' }}</div>
@@ -194,13 +199,36 @@
 </main>
 {% endblock %}
 
+{% block mobile_nav %}
+<nav class="rx-mobile-tabs" aria-label="Admin Navigation">
+    <button type="button" class="rx-tab-item active" data-tab="complaints" onclick="openAdminTab('complaints')" style="background:none;border:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Cases</span>
+    </button>
+    <button type="button" class="rx-tab-item" data-tab="students" onclick="openAdminTab('students')" style="background:none;border:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Students</span>
+    </button>
+    <button type="button" class="rx-tab-item" data-tab="hods" onclick="openAdminTab('hods')" style="background:none;border:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <span>HODs</span>
+    </button>
+    <button type="button" class="rx-tab-item" data-tab="directors" onclick="openAdminTab('directors')" style="background:none;border:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Directors</span>
+    </button>
+</nav>
+{% endblock %}
+
 {% block scripts %}
 <script>
-    function openAdminTab(tab, btn) {
-        document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+    function openAdminTab(tab) {
+        document.querySelectorAll('.admin-tab-btn, .rx-tab-item').forEach(el => {
+            el.classList.toggle('active', el.dataset.tab === tab);
+        });
         document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
         document.getElementById('tab-' + tab).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 </script>
 {% endblock %}
