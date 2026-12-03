@@ -544,7 +544,7 @@ def director_login():
 
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
-    if username.lower() in ("director", "director@resolvex.com", "admin") and password in ("director123", "director@123", "admin123"):
+    if username.lower() in ("director", "director@resolvex.com") and password in ("director123", "director@123"):
         session["director_logged_in"] = True
         session["director_username"] = username
         return redirect(url_for("director_dashboard"))
@@ -611,9 +611,208 @@ def director_update_remark(complaint_id):
     return redirect(url_for("director_dashboard"))
 
 
-@app.route("/admin-login")
+# ============================================================
+# SUPER ADMIN PORTAL (FULL SYSTEM CONTROL)
+# ============================================================
+
+@app.route("/admin-login", methods=["GET", "POST"])
 def admin_login():
-    return redirect(url_for("login"))
+    if request.method == "GET":
+        return render_template("admin_login.html")
+
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "")
+    if username.lower() in ("admin", "superadmin", "admin@resolvex.com") and password in ("admin123", "Admin@2026", "superadmin123"):
+        session["admin_logged_in"] = True
+        session["admin_username"] = username
+        return redirect(url_for("admin_dashboard"))
+
+    flash("Invalid Super Admin credentials.", "error")
+    return redirect(url_for("admin_login"))
+
+
+@app.route("/admin-logout")
+def admin_logout():
+    for key in ("admin_logged_in", "admin_username"):
+        session.pop(key, None)
+    return redirect(url_for("admin_login"))
+
+
+@app.route("/admin-dashboard")
+@require_role("admin_logged_in", "admin_login")
+def admin_dashboard():
+    complaints, students, hods = [], [], []
+    try:
+        with db_cursor() as cursor:
+            cursor.execute(
+                """SELECT complaints.*, students.full_name, students.barcode_number
+                   FROM complaints LEFT JOIN students ON complaints.student_id = students.student_id
+                   ORDER BY complaints.complaint_id DESC"""
+            )
+            complaints = cursor.fetchall()
+            cursor.execute("SELECT * FROM students ORDER BY student_id DESC")
+            students = cursor.fetchall()
+            cursor.execute("SELECT * FROM hods ORDER BY hod_id DESC")
+            hods = cursor.fetchall()
+    except Exception as err:
+        print("ADMIN DASHBOARD ERROR:", err)
+        flash("Unable to load full system records.", "error")
+
+    return render_template(
+        "admin_dashboard.html",
+        complaints=complaints,
+        students=students,
+        hods=hods,
+        stats=get_complaint_analytics(),
+    )
+
+
+@app.route("/admin-switch-role/<role>")
+@require_role("admin_logged_in", "admin_login")
+def admin_switch_role(role):
+    if role == "hod":
+        session["hod_logged_in"] = True
+        session["hod_username"] = "Super Admin (HOD Mode)"
+        return redirect(url_for("hod_dashboard"))
+    if role == "director":
+        session["director_logged_in"] = True
+        session["director_username"] = "Super Admin (Director Mode)"
+        return redirect(url_for("director_dashboard"))
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin-update-complaint/<int:complaint_id>", methods=["POST"])
+@require_role("admin_logged_in", "admin_login")
+def admin_update_complaint(complaint_id):
+    status = request.form.get("status", "Pending")
+    hod_remark = request.form.get("hod_remark", "").strip()
+    director_remark = request.form.get("director_remark", "").strip()
+    if status not in VALID_STATUSES:
+        flash("Invalid complaint status.", "error")
+        return redirect(url_for("admin_dashboard"))
+    try:
+        with db_cursor(dictionary=False, commit=True) as cursor:
+            cursor.execute(
+                "UPDATE complaints SET status = %s, hod_remark = %s, director_remark = %s WHERE complaint_id = %s",
+                (status, hod_remark, director_remark, complaint_id),
+            )
+        flash(f"Complaint #{complaint_id} updated by Super Admin.", "success")
+    except Exception as err:
+        print("ADMIN UPDATE COMPLAINT ERROR:", err)
+        flash("Failed to update complaint.", "error")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin-delete-complaint/<int:complaint_id>", methods=["POST"])
+@require_role("admin_logged_in", "admin_login")
+def admin_delete_complaint(complaint_id):
+    try:
+        with db_cursor(dictionary=False, commit=True) as cursor:
+            cursor.execute("DELETE FROM complaints WHERE complaint_id = %s", (complaint_id,))
+        flash(f"Complaint #{complaint_id} permanently deleted.", "success")
+    except Exception as err:
+        print("ADMIN DELETE COMPLAINT ERROR:", err)
+        flash("Failed to delete complaint.", "error")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin-add-student", methods=["POST"])
+@require_role("admin_logged_in", "admin_login")
+def admin_add_student():
+    full_name = request.form.get("full_name", "").strip()
+    email = request.form.get("email", "").strip()
+    contact = request.form.get("contact_number", "").strip()
+    barcode = request.form.get("barcode_number", "").strip()
+    course = request.form.get("course", "").strip()
+    year = request.form.get("year", "").strip()
+    password = request.form.get("password", "").strip()
+    if not all([full_name, email, contact, barcode, password]):
+        flash("Name, email, phone, barcode, and password are required.", "error")
+        return redirect(url_for("admin_dashboard"))
+    try:
+        with db_cursor(commit=True) as cursor:
+            cursor.execute(
+                """INSERT INTO students (full_name, email, contact_number, barcode_number, course, year, password)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+                (full_name, email, contact, barcode, course, year, password),
+            )
+        flash(f"Student {full_name} ({barcode}) created.", "success")
+    except Exception as err:
+        print("ADMIN ADD STUDENT ERROR:", err)
+        flash("Could not add student (email or barcode may already exist).", "error")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin-reset-student-password/<int:student_id>", methods=["POST"])
+@require_role("admin_logged_in", "admin_login")
+def admin_reset_student_password(student_id):
+    new_pwd = request.form.get("new_password", "").strip()
+    if not new_pwd:
+        flash("Please enter a new password.", "error")
+        return redirect(url_for("admin_dashboard"))
+    try:
+        with db_cursor(dictionary=False, commit=True) as cursor:
+            cursor.execute("UPDATE students SET password = %s WHERE student_id = %s", (new_pwd, student_id))
+        flash(f"Password updated for Student #{student_id}.", "success")
+    except Exception as err:
+        print("ADMIN RESET PWD ERROR:", err)
+        flash("Failed to reset student password.", "error")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin-delete-student/<int:student_id>", methods=["POST"])
+@require_role("admin_logged_in", "admin_login")
+def admin_delete_student(student_id):
+    try:
+        with db_cursor(commit=True) as cursor:
+            cursor.execute("SELECT id_card_image FROM students WHERE student_id = %s", (student_id,))
+            row = cursor.fetchone()
+            cursor.execute("DELETE FROM complaints WHERE student_id = %s", (student_id,))
+            cursor.execute("DELETE FROM students WHERE student_id = %s", (student_id,))
+        if row and row.get("id_card_image"):
+            cleanup_files([os.path.join(UPLOAD_BASE, "id_cards", row["id_card_image"])])
+        flash(f"Student #{student_id} and their grievances deleted.", "success")
+    except Exception as err:
+        print("ADMIN DELETE STUDENT ERROR:", err)
+        flash("Failed to delete student.", "error")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin-add-hod", methods=["POST"])
+@require_role("admin_logged_in", "admin_login")
+def admin_add_hod():
+    full_name = request.form.get("full_name", "").strip()
+    email = request.form.get("email", "").strip()
+    department = request.form.get("department", "").strip()
+    contact = request.form.get("contact_number", "").strip()
+    password = request.form.get("password", "").strip()
+    if not all([full_name, email, password]):
+        flash("HOD name, email, and password are required.", "error")
+        return redirect(url_for("admin_dashboard"))
+    try:
+        with db_cursor(commit=True) as cursor:
+            cursor.execute(
+                "INSERT INTO hods (full_name, email, contact_number, department, password) VALUES (%s, %s, %s, %s, %s)",
+                (full_name, email, contact, department, password),
+            )
+        flash(f"HOD account '{full_name}' created.", "success")
+    except Exception as err:
+        print("ADMIN ADD HOD ERROR:", err)
+        flash("Could not create HOD account (email may already exist).", "error")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin-delete-hod/<int:hod_id>", methods=["POST"])
+@require_role("admin_logged_in", "admin_login")
+def admin_delete_hod(hod_id):
+    try:
+        with db_cursor(dictionary=False, commit=True) as cursor:
+            cursor.execute("DELETE FROM hods WHERE hod_id = %s", (hod_id,))
+        flash(f"HOD #{hod_id} deleted.", "success")
+    except Exception as err:
+        print("ADMIN DELETE HOD ERROR:", err)
+        flash("Failed to delete HOD.", "error")
+    return redirect(url_for("admin_dashboard"))
 
 
 # ============================================================

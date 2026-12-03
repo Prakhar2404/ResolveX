@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_flashes, back_btn %}
+{% block title %}ResolveX — Super Admin Sign In{% endblock %}
+
+{% block nav_back %}{{ back_btn(url_for('login'), 'Portals') }}{% endblock %}
+
+{% block content %}
+<main class="auth-container theme-navy">
+    <div class="auth-intro">
+        <span class="auth-tag">Root Authority</span>
+        <h1>Super Admin Control Center</h1>
+        <p>Unrestricted system administration: manage student and HOD accounts, override or delete any grievance, and switch into any portal instantly.</p>
+        <div class="auth-highlights">
+            <div class="highlight-item"><div class="highlight-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><span>Full CRUD over Complaints, Students &amp; HODs</span></div>
+            <div class="highlight-item"><div class="highlight-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><span>Override status, remarks &amp; reset passwords</span></div>
+            <div class="highlight-item"><div class="highlight-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><span>1-Click jump into HOD &amp; Director consoles</span></div>
+        </div>
+    </div>
+
+    <div class="auth-box">
+        <h2>Super Admin Sign In</h2>
+        <p class="sub">Enter administrator credentials to access full system control.</p>
+        {{ render_flashes() }}
+        <form method="POST" action="{{ url_for('admin_login') }}" autocomplete="off">
+            <div class="form-group">
+                <label for="username">Admin Username <span class="req">*</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.2 2 7L12 16l-6.5 4.2 2-7L2 9h7z"/></svg></span>
+                    <input type="text" id="username" name="username" placeholder="Admin Username" required autocomplete="username">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="password">Password <span class="req">*</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                    <input type="password" id="password" name="password" placeholder="Password" required autocomplete="current-password">
+                    <button type="button" class="show-password">SHOW</button>
+                </div>
+            </div>
+            <button type="submit" class="rx-btn rx-btn-primary" style="width: 100%; height: 46px; margin-top: 8px;">Sign In as Super Admin</button>
+        </form>
+        <div class="auth-footer">Root System Governance &bull; ResolveX</div>
+    </div>
+</main>
+{% endblock %}
+
+{% block footer_tag %}Root Authority Gate{% endblock %}
