@@ -1,5 +1,5 @@
-const CACHE_NAME = 'resolvex-v3';
-const ASSETS = ['/static/css/style.css?v=20261204b', '/static/icons/icon-192.png', '/static/icons/icon-512.png'];
+const CACHE_NAME = 'resolvex-v4';
+const ASSETS = ['/static/css/style.css?v=20261204c', '/static/icons/icon-192.png', '/static/icons/icon-512.png'];
 
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).catch(() => {}));

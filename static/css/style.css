@@ -471,7 +471,7 @@ input, textarea, select {
     width: min(1240px, 92%);
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
     gap: 28px;
     align-items: start;
 }
@@ -570,7 +570,7 @@ main { animation: rxFadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @media (max-width: 900px) {
     .metrics-grid, .form-grid-2 { grid-template-columns: 1fr; }
     .metrics-grid-4 { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .rx-footer-grid { grid-template-columns: 1fr; gap: 22px; }
+    .rx-footer-grid { grid-template-columns: repeat(2, 1fr); gap: 22px; }
     .metric-card { padding: 16px; }
     .metric-val { font-size: 24px; }
     .page-header-card { padding: 20px 18px; }
@@ -582,11 +582,15 @@ main { animation: rxFadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @media (max-width: 768px) {
     body { padding-bottom: 68px; }
     .rx-nav-links { display: none; }
-    .rx-footer { display: none; }
+    .rx-footer { padding: 30px 0 84px; }
     .page-wrap { margin: 20px auto 28px; }
     .complaint-card, .profile-form-card, .form-card, .auth-box { padding: 22px 18px; }
     .form-control, .input-wrapper input, .input-wrapper select, .input-wrapper textarea { font-size: 16px; }
     .rx-footer-inner { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 520px) {
+    .rx-footer-grid { grid-template-columns: 1fr; gap: 20px; }
+    .officer-badge, .director-badge, .rx-brand-badge { display: none; }
 }
 
 /* MOBILE BOTTOM TAB BAR */

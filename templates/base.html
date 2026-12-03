@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
     <title>{% block title %}ResolveX{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261204b">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261204c">
     {% block head_extra %}{% endblock %}
 </head>
 <body>
@@ -35,8 +35,8 @@
         <div class="rx-footer-grid">
             <div>
                 <a href="{{ url_for('home') }}" class="rx-brand">Resolve<span class="mark">X</span></a>
-                <p style="font-size: 13px; color: #94a3b8; margin-top: 8px; max-width: 320px; line-height: 1.55;">
-                    Authenticated campus grievance resolution with transparent HOD triage and Director oversight.
+                <p style="font-size: 13px; color: #94a3b8; margin-top: 8px; max-width: 300px; line-height: 1.55;">
+                    Authenticated campus grievance resolution with AI ID verification, transparent HOD triage, and Director oversight.
                 </p>
             </div>
             <div>
@@ -49,10 +49,19 @@
                 </div>
             </div>
             <div>
-                <div class="rx-footer-title">Quick Actions</div>
+                <div class="rx-footer-title">Registration &amp; Access</div>
                 <div class="rx-footer-links">
-                    <a href="{{ url_for('student_register') }}">Register with ID Card</a>
-                    <a href="{{ url_for('forgot_password') }}">Reset Password</a>
+                    <a href="{{ url_for('student_register') }}">Student ID Registration</a>
+                    <a href="{{ url_for('hod_register') }}">HOD Registration</a>
+                    <a href="{{ url_for('director_register') }}">Director Registration</a>
+                    <a href="{{ url_for('forgot_password') }}">Forgot / Reset Password</a>
+                </div>
+            </div>
+            <div>
+                <div class="rx-footer-title">Directory &amp; App</div>
+                <div class="rx-footer-links">
+                    <a href="{{ url_for('home') }}#authorities">HOD &amp; Director Directory</a>
+                    <a href="{{ url_for('home') }}#stats">Live Resolution Metrics</a>
                     <button type="button" class="rx-footer-link-btn" onclick="window.openAppInstaller && window.openAppInstaller()">Install Mobile App</button>
                 </div>
             </div>

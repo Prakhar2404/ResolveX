@@ -55,11 +55,14 @@
     <div class="rx-nav-inner">
         <a href="{{ url_for('home') }}" class="rx-brand">Resolve<span class="mark">X</span><span class="rx-brand-badge">Institutional</span></a>
         <nav class="rx-nav-links">
+            <a href="#stats" class="rx-nav-link">Live Metrics</a>
+            <a href="#authorities" class="rx-nav-link">Authorities</a>
             <a href="#architecture" class="rx-nav-link">Architecture</a>
             <a href="#workflow" class="rx-nav-link">Workflow</a>
             <a href="#portals" class="rx-nav-link">Portals</a>
         </nav>
         <div class="rx-nav-actions">
+            <a href="{{ url_for('student_register') }}" class="rx-btn rx-btn-secondary rx-btn-sm">Register</a>
             <a href="{{ url_for('login') }}" class="rx-btn rx-btn-primary rx-btn-sm">Login</a>
         </div>
     </div>
@@ -108,7 +111,7 @@
     </section>
 
     <!-- LIVE INSTITUTIONAL RESOLUTION COUNTERS & REASONS -->
-    <section class="section-band" style="padding: 20px 0 56px;">
+    <section id="stats" class="section-band" style="padding: 20px 0 56px;">
         <div class="section-inner">
             <div class="metrics-grid">
                 <div class="metric-card">
@@ -130,7 +133,7 @@
             </div>
 
             {{ unresolved_reasons_section(stats.unresolved_reasons) }}
-            {{ public_authorities_directory(authorities) }}
+            <div id="authorities">{{ public_authorities_directory(authorities) }}</div>
         </div>
     </section>
 
