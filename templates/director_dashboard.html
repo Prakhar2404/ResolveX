@@ -38,13 +38,16 @@
         <div class="metric-card"><div class="metric-label">Resolved &amp; Closed</div><div class="metric-val" style="color: var(--status-resolved-text);">{{ resolved_count }}</div></div>
     </div>
 
-    <div class="filter-bar">
-        <button class="filter-btn active" onclick="filterCards('all', this)">All Inquiries ({{ total_count }})</button>
-        <button class="filter-btn" onclick="filterCards('Escalated to Director', this)">Escalated</button>
-        <button class="filter-btn" onclick="filterCards('Pending', this)">Pending ({{ pending_count }})</button>
-        <button class="filter-btn" onclick="filterCards('In Progress', this)">In Progress ({{ progress_count }})</button>
-        <button class="filter-btn" onclick="filterCards('Resolved', this)">Resolved ({{ resolved_count }})</button>
-        <button class="filter-btn" onclick="filterCards('Denied', this)">Cannot Resolve</button>
+    <div class="filter-bar" style="justify-content: space-between;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="filter-btn active" data-filter="all" onclick="filterCards('all', this)">All ({{ total_count }})</button>
+            <button class="filter-btn" data-filter="Escalated to Director" onclick="filterCards('Escalated to Director', this)">Escalated</button>
+            <button class="filter-btn" data-filter="Pending" onclick="filterCards('Pending', this)">Pending ({{ pending_count }})</button>
+            <button class="filter-btn" data-filter="In Progress" onclick="filterCards('In Progress', this)">In Progress ({{ progress_count }})</button>
+            <button class="filter-btn" data-filter="Resolved" onclick="filterCards('Resolved', this)">Resolved ({{ resolved_count }})</button>
+            <button class="filter-btn" data-filter="Denied" onclick="filterCards('Denied', this)">Cannot Resolve</button>
+        </div>
+        <input type="search" class="rx-search-input" placeholder="Search campus cases..." oninput="liveSearchCards(this)">
     </div>
 
     {% if complaints %}

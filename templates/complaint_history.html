@@ -24,12 +24,15 @@
 
     {{ render_flashes() }}
 
-    <div class="filter-bar">
-        <button class="filter-btn active" onclick="filterCards('all', this)">All Grievances ({{ complaints|length }})</button>
-        <button class="filter-btn" onclick="filterCards('Pending', this)">Pending</button>
-        <button class="filter-btn" onclick="filterCards('In Progress', this)">In Progress</button>
-        <button class="filter-btn" onclick="filterCards('Resolved', this)">Resolved</button>
-        <button class="filter-btn" onclick="filterCards('Denied', this)">Denied</button>
+    <div class="filter-bar" style="justify-content: space-between;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="filter-btn active" data-filter="all" onclick="filterCards('all', this)">All ({{ complaints|length }})</button>
+            <button class="filter-btn" data-filter="Pending" onclick="filterCards('Pending', this)">Pending</button>
+            <button class="filter-btn" data-filter="In Progress" onclick="filterCards('In Progress', this)">In Progress</button>
+            <button class="filter-btn" data-filter="Resolved" onclick="filterCards('Resolved', this)">Resolved</button>
+            <button class="filter-btn" data-filter="Denied" onclick="filterCards('Denied', this)">Denied</button>
+        </div>
+        <input type="search" class="rx-search-input" placeholder="Search cases..." oninput="liveSearchCards(this)">
     </div>
 
     {% if complaints %}

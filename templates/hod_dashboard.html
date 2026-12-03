@@ -42,12 +42,15 @@
         <div class="metric-card"><div class="metric-label">Cannot Resolve</div><div class="metric-val cnt-red">{{ hod_denied }}</div></div>
     </div>
 
-    <div class="filter-bar">
-        <button class="filter-btn blue active" onclick="filterCards('all', this)">All ({{ total_cases }})</button>
-        <button class="filter-btn blue" onclick="filterCards('Pending', this)">Pending</button>
-        <button class="filter-btn blue" onclick="filterCards('Escalated to Director', this)">Escalated ({{ hod_escalated }})</button>
-        <button class="filter-btn blue" onclick="filterCards('Resolved', this)">Resolved</button>
-        <button class="filter-btn blue" onclick="filterCards('Denied', this)">Cannot Resolve ({{ hod_denied }})</button>
+    <div class="filter-bar" style="justify-content: space-between;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="filter-btn blue active" data-filter="all" onclick="filterCards('all', this)">All ({{ total_cases }})</button>
+            <button class="filter-btn blue" data-filter="Pending" onclick="filterCards('Pending', this)">Pending</button>
+            <button class="filter-btn blue" data-filter="Escalated to Director" onclick="filterCards('Escalated to Director', this)">Escalated ({{ hod_escalated }})</button>
+            <button class="filter-btn blue" data-filter="Resolved" onclick="filterCards('Resolved', this)">Resolved</button>
+            <button class="filter-btn blue" data-filter="Denied" onclick="filterCards('Denied', this)">Cannot Resolve ({{ hod_denied }})</button>
+        </div>
+        <input type="search" class="rx-search-input" placeholder="Search cases or students..." oninput="liveSearchCards(this)">
     </div>
 
     {% if complaints %}
