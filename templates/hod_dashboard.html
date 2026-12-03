@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, status_badge, evidence_gallery, back_btn %}
+{% from "_macros.html" import render_flashes, status_badge, evidence_gallery, back_btn, disabled_accounts_section %}
 {% block title %}ResolveX — HOD Administration Console{% endblock %}
 {% block head_extra %}
 <style>
@@ -107,6 +107,8 @@
             <p style="font-size: 14px; color: var(--text-secondary);">Your department currently has zero open matters requiring attention.</p>
         </div>
     {% endif %}
+
+    {{ disabled_accounts_section(disabled_accounts) }}
 </main>
 {% endblock %}
 

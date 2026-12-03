@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, status_badge, evidence_gallery, back_btn %}
+{% from "_macros.html" import render_flashes, status_badge, evidence_gallery, back_btn, disabled_accounts_section %}
 {% block title %}ResolveX — Executive Director Oversight{% endblock %}
 {% block head_extra %}
 <style>
@@ -101,6 +101,8 @@
             <p style="font-size: 14px; color: var(--text-secondary);">No grievance filings are currently recorded in the campus registry.</p>
         </div>
     {% endif %}
+
+    {{ disabled_accounts_section(disabled_accounts) }}
 </main>
 {% endblock %}
 

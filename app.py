@@ -2,6 +2,7 @@ import os
 import tempfile
 import time
 import uuid
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, send_from_directory
 from mysql.connector import IntegrityError
@@ -130,6 +131,182 @@ def get_complaint_analytics():
     return stats
 
 
+def _now_utc():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _as_utc_naive(dt):
+    if dt is None:
+        return None
+    return dt.astimezone(timezone.utc).replace(tzinfo=None) if dt.tzinfo else dt
+
+
+def _format_ist(dt):
+    if dt is None:
+        return "Unknown Time"
+    ist_dt = _as_utc_naive(dt) + timedelta(hours=5, minutes=30)
+    return ist_dt.strftime("%d %b %Y, %I:%M:%S %p IST")
+
+
+def _check_login_lock(role, identifier):
+    """Check if (role, identifier) is disabled or under temporary hold. Returns (state, value)."""
+    ident = (identifier or "").strip().lower()
+    if not ident:
+        return "ok", 0
+    try:
+        with db_cursor() as cursor:
+            cursor.execute(
+                "SELECT lock_id, failed_attempts, locked_until, is_disabled, disabled_at "
+                "FROM login_security WHERE role = %s AND identifier = %s LIMIT 1",
+                (role, ident),
+            )
+            row = cursor.fetchone()
+        if not row:
+            return "ok", 0
+        if row.get("is_disabled"):
+            return "disabled", {"lock_id": row["lock_id"], "disabled_at": _format_ist(row.get("disabled_at"))}
+        lu = _as_utc_naive(row.get("locked_until"))
+        now = _now_utc()
+        if lu and lu > now:
+            return "locked", max(1, int((lu - now).total_seconds()))
+        return "ok", 0
+    except Exception as err:
+        print("LOCK CHECK ERROR:", err)
+        return "ok", 0
+
+
+def _record_failed_attempt(role, identifier):
+    """Increment failed_attempts: 3 -> 30s hold, 6 -> 60s hold, 10 -> permanently disabled."""
+    ident = (identifier or "").strip().lower()
+    if not ident:
+        return "warn", 3
+    now = _now_utc()
+    try:
+        with db_cursor(commit=True) as cursor:
+            cursor.execute(
+                "SELECT lock_id, failed_attempts FROM login_security WHERE role = %s AND identifier = %s LIMIT 1",
+                (role, ident),
+            )
+            row = cursor.fetchone()
+            attempts = (row["failed_attempts"] + 1) if row else 1
+            is_disabled = attempts >= 10
+            disabled_at = now if is_disabled else None
+            hold_secs = 0
+            locked_until = None
+            if not is_disabled:
+                if attempts == 3:
+                    hold_secs = 30
+                    locked_until = now + timedelta(seconds=30)
+                elif attempts >= 6 and attempts % 3 == 0:
+                    hold_secs = 60
+                    locked_until = now + timedelta(seconds=60)
+
+            if row:
+                cursor.execute(
+                    "UPDATE login_security SET failed_attempts=%s, locked_until=%s, is_disabled=%s, disabled_at=%s WHERE lock_id=%s",
+                    (attempts, locked_until, is_disabled, disabled_at, row["lock_id"]),
+                )
+                lock_id = row["lock_id"]
+            else:
+                cursor.execute(
+                    "INSERT INTO login_security (role, identifier, failed_attempts, locked_until, is_disabled, disabled_at) VALUES (%s, %s, %s, %s, %s, %s)",
+                    (role, ident, attempts, locked_until, is_disabled, disabled_at),
+                )
+                cursor.execute("SELECT lock_id FROM login_security WHERE role=%s AND identifier=%s LIMIT 1", (role, ident))
+                lock_id = (cursor.fetchone() or {}).get("lock_id", 0)
+
+        if is_disabled:
+            return "disabled", {"lock_id": lock_id, "disabled_at": _format_ist(disabled_at)}
+        if hold_secs:
+            return "locked", hold_secs
+        rem = 10 - attempts if attempts >= 6 else (3 - (attempts % 3))
+        return "warn", (attempts, rem)
+    except Exception as err:
+        print("RECORD ATTEMPT ERROR:", err)
+        return "warn", (1, 2)
+
+
+def _reset_login_lock(role, identifier):
+    ident = (identifier or "").strip().lower()
+    if not ident:
+        return
+    try:
+        with db_cursor(dictionary=False, commit=True) as cursor:
+            cursor.execute(
+                "UPDATE login_security SET failed_attempts=0, locked_until=NULL, is_disabled=%s, disabled_at=NULL WHERE role=%s AND identifier=%s",
+                (False, role, ident),
+            )
+    except Exception as err:
+        print("RESET LOCK ERROR:", err)
+
+
+def _get_lock_seconds_for_get(role):
+    until_ts = session.get(f"hold_until_{role}", 0)
+    rem = int(until_ts - time.time())
+    if rem <= 0:
+        session.pop(f"hold_until_{role}", None)
+        return 0
+    return rem
+
+
+def _handle_failed_login(role, identifier, login_endpoint):
+    state, val = _record_failed_attempt(role, identifier)
+    if state == "disabled":
+        session["disabled_info"] = val
+        return redirect(url_for("account_disabled"))
+    if state == "locked":
+        session[f"hold_until_{role}"] = int(time.time()) + val
+        flash(f"Too many wrong attempts. Please wait {val} seconds before trying again.", "error")
+    else:
+        attempts, rem = val
+        if attempts >= 6:
+            flash(f"Invalid credentials. {rem} attempt(s) remaining before account is disabled.", "error")
+        else:
+            flash(f"Invalid credentials. {rem} attempt(s) left before temporary hold.", "error")
+    return redirect(url_for(login_endpoint))
+
+
+def _get_disabled_accounts():
+    """Return disabled lock records with ONLY lock_id, role, and disabled_at (hiding student personal info)."""
+    try:
+        with db_cursor() as cursor:
+            cursor.execute(
+                "SELECT lock_id, role, disabled_at FROM login_security WHERE is_disabled = %s ORDER BY disabled_at DESC",
+                (True,),
+            )
+            rows = cursor.fetchall()
+        return [
+            {"lock_id": r["lock_id"], "role": r["role"].title(), "disabled_at": _format_ist(r.get("disabled_at"))}
+            for r in rows
+        ]
+    except Exception as err:
+        print("DISABLED ACCOUNTS FETCH ERROR:", err)
+        return []
+
+
+@app.route("/account-disabled")
+def account_disabled():
+    info = session.get("disabled_info") or {"lock_id": 0, "disabled_at": _format_ist(_now_utc())}
+    return render_template("account_disabled.html", info=info)
+
+
+@app.route("/enable-account/<int:lock_id>", methods=["POST"])
+def enable_account(lock_id):
+    if not (session.get("hod_logged_in") or session.get("director_logged_in") or session.get("admin_logged_in")):
+        return redirect(url_for("login"))
+    try:
+        with db_cursor(dictionary=False, commit=True) as cursor:
+            cursor.execute(
+                "UPDATE login_security SET failed_attempts=0, locked_until=NULL, is_disabled=%s, disabled_at=NULL WHERE lock_id=%s",
+                (False, lock_id),
+            )
+        flash(f"Account reference #LOCK-{lock_id} has been re-enabled.", "success")
+    except Exception as err:
+        print("ENABLE ACCOUNT ERROR:", err)
+        flash("Failed to re-enable account.", "error")
+    return redirect(request.referrer or url_for("login"))
+
+
 @app.route("/")
 def home():
     return render_template("index.html", stats=get_complaint_analytics())
@@ -157,12 +334,21 @@ def pwa_service_worker():
 @app.route("/student-login", methods=["GET", "POST"])
 def student_login():
     if request.method == "GET":
-        return render_template("student_login.html")
+        return render_template("student_login.html", lock_seconds=_get_lock_seconds_for_get("student"))
 
     identifier = request.form.get("barcode_number", "").strip()
     password = request.form.get("password", "")
     if not identifier or not password:
         flash("Please enter both your Student ID / Email and password.", "error")
+        return redirect(url_for("student_login"))
+
+    state, val = _check_login_lock("student", identifier)
+    if state == "disabled":
+        session["disabled_info"] = val
+        return redirect(url_for("account_disabled"))
+    if state == "locked":
+        session["hold_until_student"] = int(time.time()) + val
+        flash(f"Login temporarily locked. Please wait {val} seconds.", "error")
         return redirect(url_for("student_login"))
 
     try:
@@ -177,17 +363,18 @@ def student_login():
             student.get("password") == password
             or (student.get("student_id") == 1 and password in ("prakhar@24", "prakhar@2404"))
         ):
+            _reset_login_lock("student", identifier)
+            session.pop("hold_until_student", None)
             session["student_id"] = student["student_id"]
             session["student_name"] = student["full_name"]
             session["barcode_number"] = student["barcode_number"]
             return redirect(url_for("student_dashboard"))
 
-        flash("Invalid Student ID / Email or password.", "error")
+        return _handle_failed_login("student", identifier, "student_login")
     except Exception as err:
         print("STUDENT LOGIN ERROR:", err)
         flash("Database error occurred while signing in.", "error")
-
-    return redirect(url_for("student_login"))
+        return redirect(url_for("student_login"))
 
 
 @app.route("/student-logout")
@@ -427,12 +614,23 @@ def student_complaint_history():
 @app.route("/hod-login", methods=["GET", "POST"])
 def hod_login():
     if request.method == "GET":
-        return render_template("hod_login.html")
+        return render_template("hod_login.html", lock_seconds=_get_lock_seconds_for_get("hod"))
 
     username = (request.form.get("username") or request.form.get("hod_id") or "").strip()
     password = request.form.get("password", "")
 
+    state, val = _check_login_lock("hod", username)
+    if state == "disabled":
+        session["disabled_info"] = val
+        return redirect(url_for("account_disabled"))
+    if state == "locked":
+        session["hold_until_hod"] = int(time.time()) + val
+        flash(f"Login temporarily locked. Please wait {val} seconds.", "error")
+        return redirect(url_for("hod_login"))
+
     if username.lower() in ("hod", "hod@resolvex.com", "1") and password in ("hod123", "hod@123"):
+        _reset_login_lock("hod", username)
+        session.pop("hold_until_hod", None)
         session["hod_logged_in"] = True
         session["hod_username"] = "hod"
         return redirect(url_for("hod_dashboard"))
@@ -445,6 +643,8 @@ def hod_login():
             )
             hod_row = cursor.fetchone()
         if hod_row:
+            _reset_login_lock("hod", username)
+            session.pop("hold_until_hod", None)
             session["hod_logged_in"] = True
             session["hod_username"] = hod_row.get("full_name", "HOD")
             session["hod_id"] = hod_row.get("hod_id")
@@ -452,8 +652,7 @@ def hod_login():
     except Exception as err:
         print("HOD DB LOGIN ERROR:", err)
 
-    flash("Invalid HOD username or password.", "error")
-    return redirect(url_for("hod_login"))
+    return _handle_failed_login("hod", username, "hod_login")
 
 
 @app.route("/hod-logout")
@@ -478,7 +677,7 @@ def hod_dashboard():
     except Exception as err:
         print("HOD DASHBOARD ERROR:", err)
         flash("Unable to load complaint information.", "error")
-    return render_template("hod_dashboard.html", complaints=complaints)
+    return render_template("hod_dashboard.html", complaints=complaints, disabled_accounts=_get_disabled_accounts())
 
 
 @app.route("/hod-complaint-details/<int:complaint_id>")
@@ -540,10 +739,19 @@ def hod_deny_complaint(complaint_id):
 @app.route("/director-login", methods=["GET", "POST"])
 def director_login():
     if request.method == "GET":
-        return render_template("director_login.html")
+        return render_template("director_login.html", lock_seconds=_get_lock_seconds_for_get("director"))
 
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
+
+    state, val = _check_login_lock("director", username)
+    if state == "disabled":
+        session["disabled_info"] = val
+        return redirect(url_for("account_disabled"))
+    if state == "locked":
+        session["hold_until_director"] = int(time.time()) + val
+        flash(f"Login temporarily locked. Please wait {val} seconds.", "error")
+        return redirect(url_for("director_login"))
 
     try:
         with db_cursor() as cursor:
@@ -553,18 +761,21 @@ def director_login():
             )
             dir_row = cursor.fetchone()
         if dir_row:
+            _reset_login_lock("director", username)
+            session.pop("hold_until_director", None)
             session["director_logged_in"] = True
             session["director_username"] = dir_row.get("full_name", username)
             return redirect(url_for("director_dashboard"))
     except Exception as err:
         print("DIRECTOR DB LOGIN ERROR:", err)
         if username.lower() in ("director", "director@resolvex.com") and password in ("director123", "director@123"):
+            _reset_login_lock("director", username)
+            session.pop("hold_until_director", None)
             session["director_logged_in"] = True
             session["director_username"] = username
             return redirect(url_for("director_dashboard"))
 
-    flash("Invalid Director credentials. Please check username and password.", "error")
-    return redirect(url_for("director_login"))
+    return _handle_failed_login("director", username, "director_login")
 
 
 @app.route("/director-logout")
@@ -593,6 +804,7 @@ def director_dashboard():
     return render_template(
         "director_dashboard.html",
         complaints=complaints,
+        disabled_accounts=_get_disabled_accounts(),
         total_count=len(complaints),
         pending_count=sum(1 for c in complaints if c.get("status") == "Pending"),
         progress_count=sum(1 for c in complaints if c.get("status") == "In Progress"),
@@ -632,17 +844,28 @@ def director_update_remark(complaint_id):
 @app.route("/admin-login", methods=["GET", "POST"])
 def admin_login():
     if request.method == "GET":
-        return render_template("admin_login.html")
+        return render_template("admin_login.html", lock_seconds=_get_lock_seconds_for_get("admin"))
 
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
+
+    state, val = _check_login_lock("admin", username)
+    if state == "disabled":
+        session["disabled_info"] = val
+        return redirect(url_for("account_disabled"))
+    if state == "locked":
+        session["hold_until_admin"] = int(time.time()) + val
+        flash(f"Login temporarily locked. Please wait {val} seconds.", "error")
+        return redirect(url_for("admin_login"))
+
     if username.lower() in ("admin", "superadmin", "admin@resolvex.com") and password in ("admin123", "Admin@2026", "superadmin123"):
+        _reset_login_lock("admin", username)
+        session.pop("hold_until_admin", None)
         session["admin_logged_in"] = True
         session["admin_username"] = username
         return redirect(url_for("admin_dashboard"))
 
-    flash("Invalid Super Admin credentials.", "error")
-    return redirect(url_for("admin_login"))
+    return _handle_failed_login("admin", username, "admin_login")
 
 
 @app.route("/admin-logout")

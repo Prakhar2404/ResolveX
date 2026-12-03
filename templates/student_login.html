@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, back_btn %}
+{% from "_macros.html" import render_flashes, back_btn, login_hold_banner %}
 {% block title %}ResolveX — Student Sign In{% endblock %}
 
 {% block nav_back %}{{ back_btn(url_for('login'), 'Portals') }}{% endblock %}
@@ -21,6 +21,7 @@
         <h2>Student Sign In</h2>
         <p class="sub">Enter your Barcode ID or Email address to continue.</p>
         {{ render_flashes() }}
+        {{ login_hold_banner(lock_seconds) }}
         <form method="POST" action="{{ url_for('student_login') }}" autocomplete="off">
             <div class="form-group">
                 <label for="barcode_number">Barcode Number or Email <span class="req">*</span></label>

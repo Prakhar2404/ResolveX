@@ -62,3 +62,15 @@ CREATE TABLE IF NOT EXISTS `complaints` (
   KEY `student_id` (`student_id`),
   CONSTRAINT `complaints_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `students` (`student_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `login_security` (
+  `lock_id` int NOT NULL AUTO_INCREMENT,
+  `role` varchar(30) NOT NULL,
+  `identifier` varchar(150) NOT NULL,
+  `failed_attempts` int NOT NULL DEFAULT 0,
+  `locked_until` datetime DEFAULT NULL,
+  `is_disabled` tinyint(1) NOT NULL DEFAULT 0,
+  `disabled_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`lock_id`),
+  UNIQUE KEY `uq_role_ident` (`role`, `identifier`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

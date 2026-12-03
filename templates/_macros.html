@@ -123,3 +123,66 @@
     {% endif %}
 </section>
 {% endmacro %}
+
+{% macro login_hold_banner(lock_seconds) %}
+{% if lock_seconds and lock_seconds > 0 %}
+<div id="rxHoldBanner" data-seconds="{{ lock_seconds }}" style="background: var(--status-pending-bg); border: 1px solid var(--status-pending-border); color: var(--status-pending-text); border-radius: var(--radius-md); padding: 12px 14px; font-size: 13.5px; font-weight: 700; margin-bottom: 16px;">
+    Too many incorrect attempts. Please wait <span id="rxHoldTimer" class="font-mono">{{ lock_seconds }}</span>s before trying again.
+</div>
+<script>
+    (function () {
+        const banner = document.getElementById('rxHoldBanner');
+        const timerEl = document.getElementById('rxHoldTimer');
+        const form = banner.closest('.auth-box')?.querySelector('form');
+        const submitBtn = form?.querySelector('button[type="submit"]');
+        let secs = parseInt(banner.dataset.seconds || '0', 10);
+        if (submitBtn) submitBtn.disabled = true;
+        const iv = setInterval(() => {
+            secs -= 1;
+            if (secs <= 0) {
+                clearInterval(iv);
+                banner.style.display = 'none';
+                if (submitBtn) submitBtn.disabled = false;
+            } else {
+                timerEl.textContent = secs;
+            }
+        }, 1000);
+    })();
+</script>
+{% endif %}
+{% endmacro %}
+
+{% macro disabled_accounts_section(disabled_accounts) %}
+<section class="rx-reasons-box" style="margin-top: 28px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+        <div>
+            <h3 style="font-size: 17px; font-weight: 800; color: var(--navy);">Disabled Accounts (Security Lockout)</h3>
+            <p style="font-size: 13px; color: var(--text-secondary);">User personal details are hidden for privacy. Match the account by its exact disabled timestamp.</p>
+        </div>
+        <span class="rx-badge badge-denied">{{ disabled_accounts|length }} Disabled</span>
+    </div>
+    {% if disabled_accounts %}
+        <div class="rx-reasons-list">
+            {% for acc in disabled_accounts %}
+                <div class="rx-reason-item" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <strong style="font-size: 14px; color: var(--navy);">#LOCK-{{ acc.lock_id }} &bull; {{ acc.role }} Account</strong>
+                        <div style="font-size: 13px; color: var(--text-secondary); margin-top: 3px;">
+                            Disabled At: <span class="font-mono" style="color: var(--status-denied-text); font-weight: 700;">{{ acc.disabled_at }}</span>
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ url_for('enable_account', lock_id=acc.lock_id) }}">
+                        <button type="submit" class="rx-btn rx-btn-primary rx-btn-sm" style="background: var(--status-resolved-text);">
+                            Enable Account
+                        </button>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="font-size: 13.5px; color: var(--text-muted); padding: 14px; background: var(--canvas); border-radius: var(--radius-md); border: 1px solid var(--border);">
+            No accounts are currently disabled.
+        </div>
+    {% endif %}
+</section>
+{% endmacro %}

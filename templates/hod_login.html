@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, back_btn %}
+{% from "_macros.html" import render_flashes, back_btn, login_hold_banner %}
 {% block title %}ResolveX — HOD Sign In{% endblock %}
 
 {% block nav_back %}{{ back_btn(url_for('login'), 'Portals') }}{% endblock %}
@@ -21,6 +21,7 @@
         <h2>HOD Sign In</h2>
         <p class="sub">Enter your departmental credentials to continue.</p>
         {{ render_flashes() }}
+        {{ login_hold_banner(lock_seconds) }}
         <form method="POST" action="{{ url_for('hod_login') }}" autocomplete="off">
             <div class="form-group">
                 <label for="username">HOD Username or ID <span class="req">*</span></label>

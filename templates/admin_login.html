@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, back_btn %}
+{% from "_macros.html" import render_flashes, back_btn, login_hold_banner %}
 {% block title %}ResolveX — Super Admin Sign In{% endblock %}
 
 {% block nav_back %}{{ back_btn(url_for('login'), 'Portals') }}{% endblock %}
@@ -21,6 +21,7 @@
         <h2>Super Admin Sign In</h2>
         <p class="sub">Enter administrator credentials to access full system control.</p>
         {{ render_flashes() }}
+        {{ login_hold_banner(lock_seconds) }}
         <form method="POST" action="{{ url_for('admin_login') }}" autocomplete="off">
             <div class="form-group">
                 <label for="username">Admin Username <span class="req">*</span></label>

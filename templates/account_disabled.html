@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import back_btn %}
+{% block title %}ResolveX — Account Disabled &amp; Contact Us{% endblock %}
+
+{% block nav_back %}{{ back_btn(url_for('login'), 'Portals') }}{% endblock %}
+
+{% block content %}
+<main class="page-wrap" style="max-width: 600px;">
+    <div class="auth-box" style="text-align: center;">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--status-denied-bg); color: var(--status-denied-text); border: 1px solid var(--status-denied-border); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 26px; height: 26px;">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+        </div>
+        <h1 style="font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 10px;">Account Temporarily Disabled</h1>
+        <p style="font-size: 14.5px; color: var(--status-denied-text); font-weight: 600; margin-bottom: 18px;">
+            This ID is disabled due to frequent unauthorized access. Please contact the HOD or Director to re-enable your account.
+        </p>
+
+        <div style="background: var(--canvas); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 22px; text-align: left;">
+            <div style="font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 8px;">Verification Details (Share with HOD / Director)</div>
+            <div style="font-size: 13.5px; color: var(--navy); margin-bottom: 6px;">
+                <strong>Disabled Time:</strong> <span class="font-mono" style="color: var(--status-denied-text);">{{ info.disabled_at }}</span>
+            </div>
+            <div style="font-size: 13px; color: var(--text-secondary);">
+                <strong>Reference:</strong> <span class="font-mono">#LOCK-{{ info.lock_id }}</span>
+            </div>
+        </div>
+
+        <div style="background: var(--navy-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; font-size: 13px; color: var(--text-secondary); text-align: left; margin-bottom: 22px; line-height: 1.6;">
+            <strong style="color: var(--navy);">Contact Administration:</strong><br>
+            Visit your Department Head (HOD) or the Campus Director Office and provide the exact <strong>Disabled Time</strong> above so they can verify and re-enable your access.
+        </div>
+
+        <a href="{{ url_for('login') }}" class="rx-btn rx-btn-primary" style="width: 100%;">Return to Portals</a>
+    </div>
+</main>
+{% endblock %}
+
+{% block footer_tag %}Account Security Lock{% endblock %}

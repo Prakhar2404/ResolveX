@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import render_flashes, back_btn %}
+{% from "_macros.html" import render_flashes, back_btn, login_hold_banner %}
 {% block title %}ResolveX — Director Sign In{% endblock %}
 
 {% block nav_back %}{{ back_btn(url_for('login'), 'Portals') }}{% endblock %}
@@ -21,6 +21,7 @@
         <h2>Director Sign In</h2>
         <p class="sub">Enter your executive credentials to continue.</p>
         {{ render_flashes() }}
+        {{ login_hold_banner(lock_seconds) }}
         <form method="POST" action="{{ url_for('director_login') }}" autocomplete="off">
             <div class="form-group">
                 <label for="username">Director Username <span class="req">*</span></label>
