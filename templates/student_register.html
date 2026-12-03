@@ -107,6 +107,28 @@
                 </div>
             </div>
 
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="security_question">Security Question <span class="req">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+                        <select id="security_question" name="security_question" required>
+                            <option value="" disabled selected>Select Security Question</option>
+                            <option value="What is your pet name?">What is your pet name?</option>
+                            <option value="From which school have you completed your 12th class?">From which school have you completed your 12th class?</option>
+                            <option value="What is your favourite city?">What is your favourite city?</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="security_answer">Security Answer (max 50 chars) <span class="req">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>
+                        <input type="text" id="security_answer" name="security_answer" placeholder="Answer (up to 50 characters)" maxlength="50" required>
+                    </div>
+                </div>
+            </div>
+
             <div class="form-group">
                 <label for="password">Account Password <span class="req">*</span></label>
                 <div class="input-wrapper">

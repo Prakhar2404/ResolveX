@@ -22,6 +22,11 @@ UPLOAD_BASE = os.path.join(tempfile.gettempdir(), "resolvex_uploads") if IS_VERC
 ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 ALLOWED_VIDEO_EXTS = {".mp4", ".webm", ".mov"}
 VALID_STATUSES = {"Pending", "In Progress", "Escalated to Director", "Resolved", "Denied"}
+SECURITY_QUESTIONS = (
+    "What is your pet name?",
+    "From which school have you completed your 12th class?",
+    "What is your favourite city?",
+)
 
 
 def require_role(session_key, login_endpoint):
@@ -233,11 +238,46 @@ def _reset_login_lock(role, identifier):
     try:
         with db_cursor(dictionary=False, commit=True) as cursor:
             cursor.execute(
-                "UPDATE login_security SET failed_attempts=0, locked_until=NULL, is_disabled=%s, disabled_at=NULL WHERE role=%s AND identifier=%s",
+                "UPDATE login_security SET failed_attempts=0, reset_attempts=0, locked_until=NULL, is_disabled=%s, disabled_at=NULL WHERE role=%s AND identifier=%s",
                 (False, role, ident),
             )
     except Exception as err:
         print("RESET LOCK ERROR:", err)
+
+
+def _record_failed_reset_attempt(identifier):
+    """Track wrong security question answers (3 tries -> account disabled)."""
+    ident = (identifier or "").strip().lower()
+    now = _now_utc()
+    try:
+        with db_cursor(commit=True) as cursor:
+            cursor.execute(
+                "SELECT lock_id, reset_attempts FROM login_security WHERE role='student' AND identifier=%s LIMIT 1",
+                (ident,),
+            )
+            row = cursor.fetchone()
+            attempts = (row["reset_attempts"] + 1) if row else 1
+            is_disabled = attempts >= 3
+            disabled_at = now if is_disabled else None
+            if row:
+                cursor.execute(
+                    "UPDATE login_security SET reset_attempts=%s, is_disabled=%s, disabled_at=%s WHERE lock_id=%s",
+                    (attempts, is_disabled, disabled_at, row["lock_id"]),
+                )
+                lock_id = row["lock_id"]
+            else:
+                cursor.execute(
+                    "INSERT INTO login_security (role, identifier, failed_attempts, reset_attempts, is_disabled, disabled_at) VALUES ('student', %s, 0, %s, %s, %s)",
+                    (ident, attempts, is_disabled, disabled_at),
+                )
+                cursor.execute("SELECT lock_id FROM login_security WHERE role='student' AND identifier=%s LIMIT 1", (ident,))
+                lock_id = (cursor.fetchone() or {}).get("lock_id", 0)
+        if is_disabled:
+            return "disabled", {"lock_id": lock_id, "disabled_at": _format_ist(disabled_at)}
+        return "warn", 3 - attempts
+    except Exception as err:
+        print("RESET ATTEMPT ERROR:", err)
+        return "warn", 2
 
 
 def _get_lock_seconds_for_get(role):
@@ -297,7 +337,7 @@ def enable_account(lock_id):
     try:
         with db_cursor(dictionary=False, commit=True) as cursor:
             cursor.execute(
-                "UPDATE login_security SET failed_attempts=0, locked_until=NULL, is_disabled=%s, disabled_at=NULL WHERE lock_id=%s",
+                "UPDATE login_security SET failed_attempts=0, reset_attempts=0, locked_until=NULL, is_disabled=%s, disabled_at=NULL WHERE lock_id=%s",
                 (False, lock_id),
             )
         flash(f"Account reference #LOCK-{lock_id} has been re-enabled.", "success")
@@ -375,6 +415,120 @@ def student_login():
         print("STUDENT LOGIN ERROR:", err)
         flash("Database error occurred while signing in.", "error")
         return redirect(url_for("student_login"))
+
+
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    if request.method == "GET":
+        session.pop("reset_lookup_student_id", None)
+        session.pop("reset_verified_student_id", None)
+        return render_template("forgot_password.html", step="lookup")
+
+    step = request.form.get("step", "lookup")
+
+    if step == "lookup":
+        ident = request.form.get("identifier", "").strip()
+        if not ident:
+            flash("Please enter your Barcode Number or Email.", "error")
+            return redirect(url_for("forgot_password"))
+
+        state, val = _check_login_lock("student", ident)
+        if state == "disabled":
+            session["disabled_info"] = val
+            return redirect(url_for("account_disabled"))
+
+        try:
+            with db_cursor() as cursor:
+                cursor.execute(
+                    "SELECT student_id, barcode_number, email, security_question FROM students WHERE (barcode_number=%s OR email=%s) LIMIT 1",
+                    (ident, ident),
+                )
+                stu = cursor.fetchone()
+        except Exception as err:
+            print("FORGOT LOOKUP ERROR:", err)
+            stu = None
+
+        if not stu:
+            flash("No student account found with that Barcode Number or Email.", "error")
+            return redirect(url_for("forgot_password"))
+
+        # Check lock on canonical barcode as well
+        state_b, val_b = _check_login_lock("student", stu["barcode_number"])
+        if state_b == "disabled":
+            session["disabled_info"] = val_b
+            return redirect(url_for("account_disabled"))
+
+        if not stu.get("security_question"):
+            flash("No security question configured for this account. Please contact HOD or Director.", "error")
+            return redirect(url_for("forgot_password"))
+
+        session["reset_lookup_student_id"] = stu["student_id"]
+        return render_template("forgot_password.html", step="question", question=stu["security_question"])
+
+    if step == "verify_answer":
+        sid = session.get("reset_lookup_student_id")
+        if not sid:
+            return redirect(url_for("forgot_password"))
+        answer = request.form.get("security_answer", "").strip()
+        if not answer or len(answer) > 50:
+            flash("Please enter an answer (maximum 50 characters).", "error")
+            with db_cursor() as cursor:
+                cursor.execute("SELECT security_question FROM students WHERE student_id=%s", (sid,))
+                q = (cursor.fetchone() or {}).get("security_question", "")
+            return render_template("forgot_password.html", step="question", question=q)
+
+        with db_cursor() as cursor:
+            cursor.execute("SELECT barcode_number, security_question, security_answer FROM students WHERE student_id=%s LIMIT 1", (sid,))
+            stu = cursor.fetchone()
+        if not stu:
+            return redirect(url_for("forgot_password"))
+
+        state, val = _check_login_lock("student", stu["barcode_number"])
+        if state == "disabled":
+            session["disabled_info"] = val
+            return redirect(url_for("account_disabled"))
+
+        if answer.lower() == (stu.get("security_answer") or "").strip().lower():
+            session.pop("reset_lookup_student_id", None)
+            session["reset_verified_student_id"] = sid
+            _reset_login_lock("student", stu["barcode_number"])
+            return render_template("forgot_password.html", step="reset")
+
+        r_state, r_val = _record_failed_reset_attempt(stu["barcode_number"])
+        if r_state == "disabled":
+            session.pop("reset_lookup_student_id", None)
+            session["disabled_info"] = r_val
+            return redirect(url_for("account_disabled"))
+
+        flash(f"Incorrect security answer. {r_val} attempt(s) remaining before ID is disabled.", "error")
+        return render_template("forgot_password.html", step="question", question=stu["security_question"])
+
+    if step == "reset":
+        sid = session.get("reset_verified_student_id")
+        if not sid:
+            return redirect(url_for("forgot_password"))
+        new_pwd = request.form.get("new_password", "")
+        confirm_pwd = request.form.get("confirm_password", "")
+        if not new_pwd or new_pwd != confirm_pwd:
+            flash("Passwords do not match or cannot be empty.", "error")
+            return render_template("forgot_password.html", step="reset")
+
+        try:
+            with db_cursor(commit=True) as cursor:
+                cursor.execute("SELECT barcode_number FROM students WHERE student_id=%s", (sid,))
+                stu = cursor.fetchone()
+                cursor.execute("UPDATE students SET password=%s WHERE student_id=%s", (new_pwd, sid))
+            if stu:
+                _reset_login_lock("student", stu["barcode_number"])
+            session.pop("reset_verified_student_id", None)
+            flash("Password reset successfully! You can now sign in.", "success")
+            return redirect(url_for("student_login"))
+        except Exception as err:
+            print("PASSWORD RESET ERROR:", err)
+            flash("Failed to update password.", "error")
+            return render_template("forgot_password.html", step="reset")
+
+    return redirect(url_for("forgot_password"))
 
 
 @app.route("/student-logout")
@@ -465,11 +619,18 @@ def student_register():
     contact_number = request.form.get("contact_number", "").strip() or ai_scan.get("contact_number", "").strip()
     course = request.form.get("course", "").strip() or ai_scan.get("course", "").strip()
     year = request.form.get("year", "").strip() or ai_scan.get("year", "").strip()
+    security_question = request.form.get("security_question", "").strip()
+    security_answer = request.form.get("security_answer", "").strip()
     password = request.form.get("password", "")
 
-    if not all([full_name, email, contact_number, barcode_number, course, year, password]):
+    if not all([full_name, email, contact_number, barcode_number, course, year, security_question, security_answer, password]):
         cleanup_files([final_path])
-        flash("Please fill in all required fields.", "error")
+        flash("Please fill in all required fields including your security question and answer.", "error")
+        return redirect(url_for("student_register"))
+
+    if security_question not in SECURITY_QUESTIONS or len(security_answer) > 50:
+        cleanup_files([final_path])
+        flash("Select a valid security question and keep the answer within 50 characters.", "error")
         return redirect(url_for("student_register"))
 
     try:
@@ -488,9 +649,9 @@ def student_register():
 
             cursor.execute(
                 """INSERT INTO students
-                   (full_name, email, contact_number, barcode_number, id_card_image, course, year, password)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
-                (full_name, email, contact_number, barcode_number, final_filename, course, year, password),
+                   (full_name, email, contact_number, barcode_number, id_card_image, course, year, security_question, security_answer, password)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                (full_name, email, contact_number, barcode_number, final_filename, course, year, security_question, security_answer, password),
             )
         flash(f"Registration successful for ID {barcode_number}! You can now login.", "success")
         return redirect(url_for("student_login"))

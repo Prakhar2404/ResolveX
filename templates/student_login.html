@@ -40,6 +40,9 @@
             </div>
             <button type="submit" class="rx-btn rx-btn-accent" style="width: 100%; height: 46px; margin-top: 8px;">Sign In</button>
         </form>
+        <div style="text-align: right; margin-top: 12px;">
+            <a href="{{ url_for('forgot_password') }}" style="font-size: 13px; font-weight: 700; color: var(--brand-blue);">Forgot Password?</a>
+        </div>
         <div class="auth-footer">New student? <a href="{{ url_for('student_register') }}">Register with ID Card &rarr;</a></div>
     </div>
 </main>
